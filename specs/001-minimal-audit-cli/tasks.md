@@ -178,7 +178,7 @@ backed by a failing test and exits 1 (quickstart.md scenarios 6–9).
 - [ ] T051 [P] [US3] [FR-006] [FR-011] Write failing tests for the TRX reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R9) in internal/results/trx/trx_test.go
 - [ ] T052 [P] [US3] [FR-006] [FR-011] Write failing tests for the JUnit XML reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R10) in internal/results/junit/junit_test.go
 - [ ] T053 [P] [US3] [FR-010] [FR-011] Create fixtures testdata/fixtures/task-failing-test, testdata/fixtures/task-partial-evidence, testdata/fixtures/theory-one-case-fails and testdata/fixtures/trx-and-junit
-- [ ] T054 [P] [US3] [FR-010] [FR-011] Write failing rule tests (passing evidence, failing/skipped/missing results, partial evidence, task without `[FR-NNN]` ignored, pending task ignored, cited requirement that does not exist, aggregate outcome across files) in internal/rules/unproven_task_test.go
+- [ ] T054 [P] [US3] [FR-010] [FR-011] Write failing rule tests (passing evidence, failing/skipped/missing results, partial evidence, task without `[FR-NNN]` ignored, pending task ignored, cited requirement that does not exist, aggregate outcome across files, result entry for a test that no longer exists in the source is ignored) in internal/rules/unproven_task_test.go
 - [ ] T055 [P] [US3] [FR-010] Write failing end-to-end tests with golden reports for the four fixtures in cmd/aprumo/run_us3_test.go
 
 ### Implementation for User Story 3
