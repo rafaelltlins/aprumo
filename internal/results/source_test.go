@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/rafaelltlins/aprumo/internal/core"
 )
 
 func files(t *testing.T, s *Source) []string {
@@ -28,11 +30,12 @@ func files(t *testing.T, s *Source) []string {
 }
 
 // Spec: 001/FR-006
+// Spec: 002/FR-008
 func TestDefaultDiscovery(t *testing.T) {
-	// *.trx anywhere (but not under bin/), JUnit *.xml only under TestResults,
-	// other XML under TestResults ignored.
+	// *.trx anywhere (but not under bin/), JUnit *.xml and Go *.json streams
+	// only under TestResults, other XML and JSON under TestResults ignored.
 	got := files(t, New(filepath.Join("testdata", "repo")))
-	want := []string{"ci/TestResults/junit.xml", "tests/A/TestResults/run.trx"}
+	want := []string{"ci/TestResults/go-test.json", "ci/TestResults/junit.xml", "tests/A/TestResults/run.trx"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("files = %v, want %v", got, want)
 	}
@@ -47,7 +50,7 @@ func TestGlobs(t *testing.T) {
 
 	// With globs, every matched file must be a result file.
 	s = &Source{Root: filepath.Join("testdata", "repo"), Globs: []string{"**/coverage.xml"}}
-	if _, err := s.Results(); err == nil || !strings.Contains(err.Error(), "ci/TestResults/coverage.xml: not a TRX or JUnit XML") {
+	if _, err := s.Results(); err == nil || !strings.Contains(err.Error(), "ci/TestResults/coverage.xml: not a TRX, JUnit XML or Go test JSON") {
 		t.Errorf("error = %v", err)
 	}
 
@@ -63,5 +66,63 @@ func TestUnparsableFileIsAnError(t *testing.T) {
 	_, err := New(filepath.Join("testdata", "bad")).Results()
 	if err == nil || !strings.Contains(err.Error(), "TestResults/broken.xml") {
 		t.Errorf("error = %v, want one naming TestResults/broken.xml", err)
+	}
+}
+
+// Spec: 002/FR-008
+// Spec: 002/FR-013
+func TestGoJSONFiles(t *testing.T) {
+	root := filepath.Join("testdata", "gojson")
+	// A .json file with no "{" line is a valid, empty stream.
+	s := New(root)
+	if res, err := s.Results(); err != nil || len(res) != 0 {
+		t.Errorf("Results = %v, %v; want none", res, err)
+	}
+	if want := []string{"TestResults/empty.json", "TestResults/text.json"}; !reflect.DeepEqual(s.InputFiles(), want) {
+		t.Errorf("InputFiles = %v, want %v", s.InputFiles(), want)
+	}
+
+	// Selected by tests.results: a Go stream is read, JSON of another kind is an error.
+	s = &Source{Root: filepath.Join("testdata", "repo"), Globs: []string{"docs/*.json"}}
+	if got := files(t, s); !reflect.DeepEqual(got, []string{"docs/go-elsewhere.json"}) {
+		t.Errorf("files = %v", got)
+	}
+	for glob, want := range map[string]string{
+		"**/settings.json": "ci/TestResults/settings.json: not a TRX, JUnit XML or Go test JSON result file",
+		"*.txt":            "notes.txt: not a TRX, JUnit XML or Go test JSON result file",
+	} {
+		r := filepath.Join("testdata", "repo")
+		if glob == "*.txt" {
+			r = root
+		}
+		if _, err := (&Source{Root: r, Globs: []string{glob}}).Results(); err == nil || err.Error() != want {
+			t.Errorf("%s: err = %v, want %s", glob, err, want)
+		}
+	}
+
+	// A corrupt stream is an error in both modes.
+	for _, globs := range [][]string{nil, {"**/*.json"}} {
+		_, err := (&Source{Root: filepath.Join("testdata", "badjson"), Globs: globs}).Results()
+		if err == nil || !strings.HasPrefix(err.Error(), "TestResults/corrupt.json:2: ") {
+			t.Errorf("globs %v: err = %v, want TestResults/corrupt.json:2: …", globs, err)
+		}
+	}
+}
+
+// Spec: 002/FR-011
+func TestExclude(t *testing.T) {
+	ex, err := core.NewExclusion([]string{"ci"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Source{Root: filepath.Join("testdata", "repo"), Exclude: ex}
+	if got := files(t, s); !reflect.DeepEqual(got, []string{"tests/A/TestResults/run.trx"}) {
+		t.Errorf("files = %v", got)
+	}
+	// Exclusion wins: a glob that selects only excluded files reads nothing, and
+	// the non-result coverage.xml it would have rejected is not even opened.
+	s = &Source{Root: filepath.Join("testdata", "repo"), Globs: []string{"ci/**"}, Exclude: ex}
+	if res, err := s.Results(); err != nil || len(res) != 0 {
+		t.Errorf("Results = %v, %v; want none", res, err)
 	}
 }

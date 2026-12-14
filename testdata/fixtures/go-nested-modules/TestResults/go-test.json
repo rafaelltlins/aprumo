@@ -1,0 +1,8 @@
+{"Action":"start","Package":"example.com/root/name"}
+{"Action":"run","Package":"example.com/root/name","Test":"TestRejectsEmpty"}
+{"Action":"pass","Package":"example.com/root/name","Test":"TestRejectsEmpty","Elapsed":0}
+{"Action":"start","Package":"example.com/tools/check"}
+{"Action":"run","Package":"example.com/tools/check","Test":"TestAccepts"}
+{"Action":"pass","Package":"example.com/tools/check","Test":"TestAccepts","Elapsed":0}
+{"Action":"pass","Package":"example.com/root/name","Elapsed":0.1}
+{"Action":"pass","Package":"example.com/tools/check","Elapsed":0.1}

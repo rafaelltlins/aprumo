@@ -1,0 +1,12 @@
+{"Action":"start","Package":"example.com/clean/name"}
+{"Action":"run","Package":"example.com/clean/name","Test":"TestRejectsEmpty"}
+{"Action":"pass","Package":"example.com/clean/name","Test":"TestRejectsEmpty","Elapsed":0}
+{"Action":"run","Package":"example.com/clean/name","Test":"TestAccepts"}
+{"Action":"run","Package":"example.com/clean/name","Test":"TestAccepts/Ana"}
+{"Action":"pass","Package":"example.com/clean/name","Test":"TestAccepts/Ana","Elapsed":0}
+{"Action":"run","Package":"example.com/clean/name","Test":"TestAccepts/Bo"}
+{"Action":"pass","Package":"example.com/clean/name","Test":"TestAccepts/Bo","Elapsed":0}
+{"Action":"pass","Package":"example.com/clean/name","Test":"TestAccepts","Elapsed":0}
+{"Action":"run","Package":"example.com/clean/name","Test":"TestHelperFree"}
+{"Action":"pass","Package":"example.com/clean/name","Test":"TestHelperFree","Elapsed":0}
+{"Action":"pass","Package":"example.com/clean/name","Elapsed":0.1}

@@ -1,0 +1,12 @@
+{"Action":"start","Package":"example.com/drift/name"}
+{"Action":"run","Package":"example.com/drift/name","Test":"TestRejectsEmpty"}
+{"Action":"pass","Package":"example.com/drift/name","Test":"TestRejectsEmpty","Elapsed":0}
+{"Action":"run","Package":"example.com/drift/name","Test":"TestAccepts"}
+{"Action":"run","Package":"example.com/drift/name","Test":"TestAccepts/short"}
+{"Action":"pass","Package":"example.com/drift/name","Test":"TestAccepts/short","Elapsed":0}
+{"Action":"run","Package":"example.com/drift/name","Test":"TestAccepts/unicode"}
+{"Action":"fail","Package":"example.com/drift/name","Test":"TestAccepts/unicode","Elapsed":0}
+{"Action":"fail","Package":"example.com/drift/name","Test":"TestAccepts","Elapsed":0}
+{"Action":"run","Package":"example.com/drift/name","Test":"TestUnknownRequirement"}
+{"Action":"pass","Package":"example.com/drift/name","Test":"TestUnknownRequirement","Elapsed":0}
+{"Action":"pass","Package":"example.com/drift/name","Elapsed":0.1}

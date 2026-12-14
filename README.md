@@ -7,7 +7,8 @@ Aprumo is a deterministic auditor for repositories that use
 tests and the test results stay aligned, and it **fails** when they drift apart. It uses no AI:
 the same repository always gives the same report.
 
-The first audited language is .NET (C#, with xUnit, NUnit or MSTest).
+Audited languages: .NET (C#, with xUnit, NUnit or MSTest) and Go. A repository can have both;
+Aprumo detects every language in one run and writes one report.
 
 ## What it checks
 
@@ -18,7 +19,7 @@ The first audited language is .NET (C#, with xUnit, NUnit or MSTest).
 | `task-done-without-passing-test` | A task marked done that cites a requirement with no passing test in the latest results. |
 
 A test counts as passed only if every result entry for it passed, including each case of a
-data-driven test and each result file that mentions it.
+data-driven test, each Go subtest and each result file that mentions it.
 
 Aprumo reads files only. It never builds, runs or tests your project, and it never changes a file
 in it. The only file it can write is the JSON report you ask for with `--json`.
@@ -111,9 +112,28 @@ formats.
    public void Rejects_empty_name() { }
    ```
 
-Test results come from files your test run already produced: TRX (`dotnet test --logger trx`) or
-JUnit XML. By default Aprumo reads every `*.trx` file and every JUnit `*.xml` file under a
-`TestResults` directory.
+   In Go, a test links to requirements with `// Spec:` lines in its doc comment, one per
+   requirement, directly above `func`:
+
+   ```go
+   // TestRejectsEmptyName checks that an empty name is refused.
+   // Spec: 001/FR-003
+   func TestRejectsEmptyName(t *testing.T) { ... }
+   ```
+
+   A `// Spec:` line on anything that is not a test (a helper, `TestMain`, a benchmark, a type)
+   stops the audit with exit 2. Go conventions are in
+   [conventions.md](specs/002-go-adapter-self-audit/contracts/conventions.md).
+
+Test results come from files your test run already produced: TRX (`dotnet test --logger trx`),
+JUnit XML, or the JSON stream of `go test -json`:
+
+```sh
+mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
+```
+
+By default Aprumo reads every `*.trx` file, and every JUnit `*.xml` file and every Go JSON stream
+(`*.json`) under a `TestResults` directory. Other XML and JSON files there are ignored.
 
 ## Configuration (optional)
 
@@ -122,15 +142,33 @@ are an error.
 
 ```yaml
 specs: specs                     # directory with the Spec Kit feature directories
+exclude:                         # never read as test projects, test sources or results
+  - "**/testdata"
 tests:
-  projects:                      # .csproj globs; skips the test-project detection
-    - "tests/**/*.csproj"
-  results:                       # TRX or JUnit XML result files
+  dotnet:
+    projects:                    # .csproj globs; skips the test-project detection
+      - "tests/**/*.csproj"
+  go:
+    projects:                    # go.mod globs; every go.mod by default
+      - "go.mod"
+  results:                       # TRX, JUnit XML or Go JSON result files
     - "**/TestResults/*.trx"
 ```
 
+- Each language is detected unless you set its `projects`. An empty list (`projects: []`) turns
+  that language off; a setting for one language never changes another.
+- `exclude` wins over every other setting. It never applies to the specs directory or to this file.
+
 Use `--config <file>` to point to another file. See
-[contracts/config.md](specs/001-minimal-audit-cli/contracts/config.md).
+[contracts/config.md](specs/002-go-adapter-self-audit/contracts/config.md).
+
+### Migrating from version 1
+
+| Version 1 | Version 2 |
+|---|---|
+| `tests.projects: [...]` | `tests.dotnet.projects: [...]` |
+
+A version 1 file stops with exit 2 and a message that names the new key.
 
 ## Git hook
 
@@ -163,7 +201,8 @@ cannot run (exit 2).
 
 ## Project status
 
-Early development: the first version covers .NET and Spec Kit 1.5.0. When Aprumo detects another
+Early development: Aprumo covers .NET, Go and Spec Kit 1.5.0, and audits its own repository in
+its CI. When Aprumo detects another
 Spec Kit version, it prints a notice and still runs.
 
 ## License

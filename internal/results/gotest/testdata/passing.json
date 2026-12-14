@@ -1,0 +1,6 @@
+{"Time":"2026-12-14T10:00:00Z","Action":"start","Package":"example.com/app/name"}
+{"Time":"2026-12-14T10:00:00Z","Action":"run","Package":"example.com/app/name","Test":"TestRejectsEmpty"}
+{"Time":"2026-12-14T10:00:00Z","Action":"output","Package":"example.com/app/name","Test":"TestRejectsEmpty","Output":"=== RUN   TestRejectsEmpty\n"}
+{"Time":"2026-12-14T10:00:00Z","Action":"pass","Package":"example.com/app/name","Test":"TestRejectsEmpty","Elapsed":0}
+{"Time":"2026-12-14T10:00:00Z","Action":"output","Package":"example.com/app/name","Output":"ok  \texample.com/app/name\t0.1s\n"}
+{"Time":"2026-12-14T10:00:00Z","Action":"pass","Package":"example.com/app/name","Elapsed":0.1}

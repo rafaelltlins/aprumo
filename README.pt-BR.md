@@ -7,7 +7,8 @@ O Aprumo é um auditor determinístico para repositórios que usam o
 os testes e os resultados dos testes continuam alinhados, e **falha** quando eles se desalinham.
 Não usa IA: o mesmo repositório sempre gera o mesmo relatório.
 
-A primeira linguagem auditada é .NET (C#, com xUnit, NUnit ou MSTest).
+Linguagens auditadas: .NET (C#, com xUnit, NUnit ou MSTest) e Go. Um repositório pode ter as
+duas; o Aprumo detecta todas na mesma execução e gera um único relatório.
 
 ## O que ele confere
 
@@ -18,7 +19,7 @@ A primeira linguagem auditada é .NET (C#, com xUnit, NUnit ou MSTest).
 | `task-done-without-passing-test` | Uma tarefa marcada como concluída que cita um requisito sem teste que passou nos últimos resultados. |
 
 Um teste só conta como aprovado se todas as entradas de resultado dele passaram, incluindo cada
-caso de um teste com vários dados e cada arquivo de resultado que o menciona.
+caso de um teste com vários dados, cada subteste de Go e cada arquivo de resultado que o menciona.
 
 O Aprumo só lê arquivos. Ele nunca compila, executa ou testa o seu projeto, e nunca altera um
 arquivo dele. O único arquivo que ele pode gravar é o relatório JSON que você pede com `--json`.
@@ -113,9 +114,28 @@ em [contracts/conventions.md](specs/001-minimal-audit-cli/contracts/conventions.
    public void Rejects_empty_name() { }
    ```
 
+   Em Go, um teste aponta para requisitos com linhas `// Spec:` no comentário de documentação,
+   uma por requisito, logo acima do `func`:
+
+   ```go
+   // TestRejectsEmptyName checks that an empty name is refused.
+   // Spec: 001/FR-003
+   func TestRejectsEmptyName(t *testing.T) { ... }
+   ```
+
+   Uma linha `// Spec:` em algo que não é teste (um helper, `TestMain`, um benchmark, um tipo)
+   para a auditoria com exit 2. As convenções de Go estão em
+   [conventions.md](specs/002-go-adapter-self-audit/contracts/conventions.md).
+
 Os resultados de teste vêm de arquivos que a execução dos testes já gerou: TRX
-(`dotnet test --logger trx`) ou JUnit XML. Sem configuração, o Aprumo lê todo arquivo `*.trx` e
-todo arquivo JUnit `*.xml` dentro de uma pasta `TestResults`.
+(`dotnet test --logger trx`), JUnit XML ou o fluxo JSON do `go test -json`:
+
+```sh
+mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
+```
+
+Sem configuração, o Aprumo lê todo arquivo `*.trx`, e todo arquivo JUnit `*.xml` e todo fluxo JSON
+do Go (`*.json`) dentro de uma pasta `TestResults`. Outros arquivos XML e JSON ali são ignorados.
 
 ## Configuração (opcional)
 
@@ -124,15 +144,34 @@ desconhecida é erro.
 
 ```yaml
 specs: specs                     # pasta com as pastas de feature do Spec Kit
+exclude:                         # nunca lidos como projeto, código de teste ou resultado
+  - "**/testdata"
 tests:
-  projects:                      # globs de .csproj; dispensa a detecção de projeto de teste
-    - "tests/**/*.csproj"
-  results:                       # arquivos de resultado TRX ou JUnit XML
+  dotnet:
+    projects:                    # globs de .csproj; dispensa a detecção de projeto de teste
+      - "tests/**/*.csproj"
+  go:
+    projects:                    # globs de go.mod; sem isto, todo go.mod
+      - "go.mod"
+  results:                       # arquivos de resultado TRX, JUnit XML ou JSON do Go
     - "**/TestResults/*.trx"
 ```
 
+- Cada linguagem é detectada, a menos que você defina o `projects` dela. Uma lista vazia
+  (`projects: []`) desliga a linguagem; a configuração de uma linguagem nunca muda a de outra.
+- O `exclude` vence qualquer outra configuração. Ele nunca vale para a pasta de specs nem para este
+  arquivo.
+
 Use `--config <file>` para apontar outro arquivo. Veja
-[contracts/config.md](specs/001-minimal-audit-cli/contracts/config.md).
+[contracts/config.md](specs/002-go-adapter-self-audit/contracts/config.md).
+
+### Migração da versão 1
+
+| Versão 1 | Versão 2 |
+|---|---|
+| `tests.projects: [...]` | `tests.dotnet.projects: [...]` |
+
+Um arquivo da versão 1 para com exit 2 e uma mensagem que indica a chave nova.
 
 ## Git hook
 
@@ -165,7 +204,8 @@ quando a auditoria não consegue rodar (exit 2).
 
 ## Situação do projeto
 
-Em desenvolvimento inicial: a primeira versão cobre .NET e o Spec Kit 1.5.0. Quando o Aprumo
+Em desenvolvimento inicial: o Aprumo cobre .NET, Go e o Spec Kit 1.5.0, e audita o próprio
+repositório no CI. Quando o Aprumo
 detecta outra versão do Spec Kit, ele mostra um aviso e roda mesmo assim.
 
 ## Licença

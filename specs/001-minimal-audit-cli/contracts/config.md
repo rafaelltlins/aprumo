@@ -1,5 +1,7 @@
 # Contract: Configuration File (`aprumo.yml`)
 
+> Replaced by version 2 in [spec 002's contract](../../002-go-adapter-self-audit/contracts/config.md). This file stays as the record of spec 001.
+
 Optional. Without it, Aprumo uses the defaults below (FR-017).
 
 ```yaml

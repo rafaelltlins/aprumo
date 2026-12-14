@@ -9,8 +9,9 @@ import (
 )
 
 // Spec: 001/FR-016
+// Spec: 002/FR-013
 func TestDeterminism(t *testing.T) {
-	for _, name := range []string{"uncovered-requirement", "orphan-test", "malformed-link"} {
+	for _, name := range []string{"uncovered-requirement", "orphan-test", "malformed-link", "go-drift", "mixed-dotnet-go"} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
 			var firstText, firstJSON []byte

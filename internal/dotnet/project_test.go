@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/rafaelltlins/aprumo/internal/core"
 )
 
 // Spec: 001/FR-004
@@ -35,7 +37,7 @@ func TestIsTestProject(t *testing.T) {
 
 // Spec: 001/FR-004
 func TestFindTestProjects(t *testing.T) {
-	got, err := FindTestProjects(filepath.Join("testdata", "projects"))
+	got, err := FindTestProjects(filepath.Join("testdata", "projects"), core.Exclusion{})
 	if err != nil {
 		t.Fatal(err)
 	}

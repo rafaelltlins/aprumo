@@ -3,15 +3,10 @@ package dotnet
 import (
 	"errors"
 	"fmt"
-	"regexp"
-	"sort"
 	"strings"
 
 	"github.com/rafaelltlins/aprumo/internal/core"
 )
-
-// linkValueRe is the well-formed Spec value: "<feature key>/<requirement ID>".
-var linkValueRe = regexp.MustCompile(`^(\d{3,}|\d{8}-\d{6})/(FR-\d{3,})$`)
 
 // specAttributeNames are the key/value test attributes of xUnit, NUnit and MSTest.
 var specAttributeNames = map[string]bool{
@@ -214,13 +209,9 @@ func (s *scanner) attributeLists() error {
 			return s.errorf(a.line, "Spec attribute value must be a string literal")
 		}
 		raw := a.args[1][0].value
-		link := core.Link{Raw: raw, Where: core.Location{Path: s.path, Line: a.line}}
-		if linkValueRe.MatchString(raw) {
-			link.Key = raw
-		}
-		test.Links = append(test.Links, link)
+		test.Links = append(test.Links, core.ParseLink(raw, core.Location{Path: s.path, Line: a.line}))
 	}
-	test.Links = dedupeLinks(test.Links)
+	test.Links = core.DedupeLinks(test.Links)
 	s.tests = append(s.tests, test)
 	return nil
 }
@@ -365,18 +356,4 @@ func isStringLiteral(arg []token) bool {
 
 func isLiteral(arg []token, value string) bool {
 	return isStringLiteral(arg) && arg[0].value == value
-}
-
-// dedupeLinks removes repeated values (keeping the first occurrence) and sorts by value.
-func dedupeLinks(links []core.Link) []core.Link {
-	seen := map[string]bool{}
-	var out []core.Link
-	for _, l := range links {
-		if !seen[l.Raw] {
-			seen[l.Raw] = true
-			out = append(out, l)
-		}
-	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Raw < out[j].Raw })
-	return out
 }

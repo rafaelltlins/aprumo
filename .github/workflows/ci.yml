@@ -32,3 +32,11 @@ jobs:
         run: go vet ./...
       - name: go test
         run: go test ./...
+      - name: go test (JSON results for the self-audit)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
+      - name: Aprumo self-audit
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: go run ./cmd/aprumo audit

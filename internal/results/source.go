@@ -1,5 +1,5 @@
 // Package results finds test result files in a repository and reads them with
-// the TRX and JUnit XML readers.
+// the TRX, JUnit XML and Go test JSON readers.
 package results
 
 import (
@@ -14,17 +14,22 @@ import (
 	"strings"
 
 	"github.com/rafaelltlins/aprumo/internal/core"
+	"github.com/rafaelltlins/aprumo/internal/results/gotest"
 	"github.com/rafaelltlins/aprumo/internal/results/junit"
 	"github.com/rafaelltlins/aprumo/internal/results/trx"
 )
 
-// Source is the core.ResultSource adapter for TRX and JUnit XML files.
+// Source is the core.ResultSource adapter for TRX, JUnit XML and Go test JSON files.
 type Source struct {
 	Root string
 	// Globs selects result files (repository-relative). nil means the default
-	// search of research R11: every *.trx, plus every *.xml under a TestResults
-	// directory whose root element is <testsuites> or <testsuite>.
+	// search (spec 001 research R11, spec 002 research R7): every *.trx, plus
+	// every *.xml under a TestResults directory whose root element is
+	// <testsuites> or <testsuite>, plus every *.json under a TestResults
+	// directory that is a Go test JSON stream.
 	Globs []string
+	// Exclude lists paths that are never read, even when Globs selects them.
+	Exclude core.Exclusion
 
 	inputs []string
 }
@@ -48,7 +53,7 @@ const (
 func (s *Source) Results() ([]core.TestResult, error) {
 	s.inputs = nil
 	var all []core.TestResult
-	err := core.WalkFiles(s.Root, func(rel string) error {
+	err := core.Walk{Root: s.Root, Exclude: s.Exclude}.Files(func(rel string) error {
 		selected, err := s.selected(rel)
 		if err != nil || !selected {
 			return err
@@ -57,24 +62,8 @@ func (s *Source) Results() ([]core.TestResult, error) {
 		if err != nil {
 			return err
 		}
-		f, err := sniff(data)
-		if err != nil {
-			return fmt.Errorf("%s: %v", rel, err)
-		}
-		if f == formatUnknown {
-			if s.Globs == nil && strings.EqualFold(path.Ext(rel), ".xml") {
-				return nil // some other XML file in TestResults: not ours
-			}
-			return fmt.Errorf("%s: not a TRX or JUnit XML result file", rel)
-		}
-
-		var res []core.TestResult
-		if f == formatTRX {
-			res, err = trx.Read(rel, bytes.NewReader(data))
-		} else {
-			res, err = junit.Read(rel, bytes.NewReader(data))
-		}
-		if err != nil {
+		res, ok, err := s.read(rel, data)
+		if err != nil || !ok {
 			return err
 		}
 		s.inputs = append(s.inputs, rel)
@@ -82,6 +71,51 @@ func (s *Source) Results() ([]core.TestResult, error) {
 		return nil
 	})
 	return all, err
+}
+
+// read parses one candidate file. The format comes from the content (an XML
+// root element, or a Go stream's first "{" line); .xml and .trx files are
+// always read as XML. ok is false for a file the default search skips.
+func (s *Source) read(rel string, data []byte) (res []core.TestResult, ok bool, err error) {
+	ext := strings.ToLower(path.Ext(rel))
+	notResult := fmt.Errorf("%s: not a TRX, JUnit XML or Go test JSON result file", rel)
+	skippable := s.Globs == nil // the default search ignores files of other kinds
+
+	text, err := core.DecodeText(data)
+	if err != nil {
+		return nil, false, fmt.Errorf("%s: %v", rel, err)
+	}
+	if ext == ".xml" || ext == ".trx" || strings.HasPrefix(strings.TrimSpace(text), "<") {
+		f, err := sniff(data)
+		if err != nil {
+			return nil, false, fmt.Errorf("%s: %v", rel, err)
+		}
+		switch f {
+		case formatTRX:
+			res, err = trx.Read(rel, bytes.NewReader(data))
+		case formatJUnit:
+			res, err = junit.Read(rel, bytes.NewReader(data))
+		default:
+			if skippable && ext == ".xml" {
+				return nil, false, nil // some other XML file in TestResults: not ours
+			}
+			return nil, false, notResult
+		}
+		return res, err == nil, err
+	}
+
+	kind, err := gotest.Sniff(rel, text)
+	switch {
+	case err != nil:
+		return nil, false, err
+	case kind == gotest.Stream, kind == gotest.NoEvents && ext == ".json":
+		res, err = gotest.Read(rel, text)
+		return res, err == nil, err
+	case skippable && ext == ".json":
+		return nil, false, nil // some other JSON file in TestResults: not ours
+	default:
+		return nil, false, notResult
+	}
 }
 
 // selected reports whether rel is a candidate result file.
@@ -98,7 +132,7 @@ func (s *Source) selected(rel string) (bool, error) {
 	switch strings.ToLower(path.Ext(rel)) {
 	case ".trx":
 		return true, nil
-	case ".xml":
+	case ".xml", ".json":
 		for _, seg := range strings.Split(path.Dir(rel), "/") {
 			if seg == "TestResults" {
 				return true, nil

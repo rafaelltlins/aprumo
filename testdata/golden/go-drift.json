@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "tool": "aprumo",
+  "version": "test",
+  "specKit": {
+    "supported": "1.5.0",
+    "detected": "1.5.0"
+  },
+  "counts": {
+    "requirement-without-test": 1,
+    "orphan-test": 1,
+    "task-done-without-passing-test": 1
+  },
+  "findings": [
+    {
+      "rule": "requirement-without-test",
+      "path": "specs/001-sample/spec.md",
+      "line": 9,
+      "subject": "001/FR-003",
+      "related": [],
+      "description": "",
+      "message": "Requirement 001/FR-003 has no linked test."
+    },
+    {
+      "rule": "orphan-test",
+      "path": "name/name_test.go",
+      "line": 14,
+      "subject": "example.com/drift/name.TestUnknownRequirement",
+      "related": [
+        "001/FR-099"
+      ],
+      "description": "",
+      "message": "Test links to 001/FR-099, which does not exist."
+    },
+    {
+      "rule": "task-done-without-passing-test",
+      "path": "specs/001-sample/tasks.md",
+      "line": 4,
+      "subject": "001/T002",
+      "related": [
+        "001/FR-002"
+      ],
+      "description": "Accept valid names in name/name.go",
+      "message": "Task 001/T002 \"Accept valid names in name/name.go\" is done, but 001/FR-002 has no passing test."
+    }
+  ],
+  "exitCode": 1
+}

@@ -8,6 +8,9 @@ dist/
 # Local JSON report written by quickstart scenarios
 out.json
 
+# Go test results written for the self-audit (root only: fixtures keep their committed results)
+/TestResults/
+
 # Fixture that checks Aprumo skips bin/ folders: it must stay in the repository.
 !internal/dotnet/testdata/projects/XunitTests/bin/
 !internal/results/testdata/repo/tests/A/bin/

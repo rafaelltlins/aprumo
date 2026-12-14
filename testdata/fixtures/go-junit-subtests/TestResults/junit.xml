@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="4" failures="1">
+  <testsuite name="example.com/junit/name" tests="4" failures="1">
+    <testcase classname="example.com/junit/name" name="TestRejectsEmpty" time="0.00"></testcase>
+    <testcase classname="example.com/junit/name" name="TestAccepts" time="0.00"></testcase>
+    <testcase classname="example.com/junit/name" name="TestAccepts/short" time="0.00"></testcase>
+    <testcase classname="example.com/junit/name" name="TestAccepts/unicode" time="0.00"><failure message="Failed" type="">name_test.go:12: wrong</failure></testcase>
+  </testsuite>
+</testsuites>

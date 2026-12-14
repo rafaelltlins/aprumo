@@ -1,0 +1,3 @@
+# The samples directory holds example projects, not tests of this repository.
+exclude:
+  - samples
