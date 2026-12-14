@@ -83,7 +83,7 @@ Expected: `1`. Covered automatically by the determinism test.
 ## Performance (SC-004)
 
 ```powershell
-go test ./internal/golang -run TestPerformance -v
+go test ./internal/golang -run TestGoAuditWithinBudget -v
 ```
 
 Expected: the generated module with 5,000 Go tests is audited in under 5 s.

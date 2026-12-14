@@ -71,7 +71,7 @@ A directory under a module's `Dir` that holds `_test.go` files, not inside `test
 | Field | Type | Rule |
 |---|---|---|
 | `Root` | string | Repository root |
-| `Modules` | []string | `go.mod` paths to read; `nil` = every `go.mod` found; empty = none (`tests.go.projects`) |
+| `Modules` | []string | `go.mod` paths to read, filled from `Configuration.GoProjects`; `nil` = every `go.mod` found; empty = none |
 | `Exclude` | core exclusion | From `exclude` |
 
 `Tests()` returns the tests (R3) that carry at least one link, sorted by `Name`. `InputFiles()`

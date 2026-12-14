@@ -207,7 +207,7 @@ still hold unless a decision below replaces them.
     `tests/**/TestResults/*.trx` files).
   - CI (`.github/workflows/ci.yml`, both OS): after `go vet`, the steps are
     1. `go test ./...` (readable log; fails the job when a test fails);
-    2. `go test -json ./... > TestResults/go-test.json` with `if: ${{ !cancelled() }}` (served from
+    2. `mkdir -p TestResults && go test -json ./... > TestResults/go-test.json` with `if: ${{ !cancelled() }}` (served from
        the test cache, so it costs seconds; still runs when step 1 failed);
     3. `go run ./cmd/aprumo audit` with `if: ${{ !cancelled() }}`; any non-zero exit fails the job.
     Steps 2 and 3 use `shell: bash`, so the redirect writes UTF-8 on Windows too.
