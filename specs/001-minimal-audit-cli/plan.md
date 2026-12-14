@@ -93,9 +93,9 @@ internal/
 │   ├── ports.go               # SpecSource, TestSource, ResultSource interfaces
 │   └── audit.go               # loads via ports, runs rules, sorts findings
 ├── rules/
-│   ├── requirement_without_test.go
-│   ├── orphan_test.go
-│   └── task_done_without_passing_test.go
+│   ├── uncovered_requirement.go   # requirement-without-test (file names avoid the _test.go suffix,
+│   ├── orphan_link.go             # orphan-test                which Go reserves for test files)
+│   └── unproven_task.go           # task-done-without-passing-test
 ├── speckit/                   # SDD adapter: specs/<feature>/spec.md + tasks.md
 ├── dotnet/                    # language adapter: .csproj detection + C# Spec-attribute scanner
 ├── results/
