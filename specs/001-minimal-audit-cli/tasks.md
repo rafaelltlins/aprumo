@@ -98,14 +98,14 @@ reports in `testdata/golden/`.
 
 ### Tests for User Story 1
 
-- [ ] T028 [P] [US1] [FR-008] Create fixtures testdata/fixtures/clean, testdata/fixtures/uncovered-requirement, testdata/fixtures/same-id-two-features (spec.md, tasks.md, a .NET test project with linked tests) and testdata/fixtures/no-test-project (specs without any .NET test project)
-- [ ] T029 [P] [US1] [FR-008] [FR-002] Write failing rule tests (violation, clean case, same ID in two features, no test project → every requirement reported) in internal/rules/uncovered_requirement_test.go
-- [ ] T030 [P] [US1] [FR-008] [FR-014] Write failing end-to-end tests with golden text reports for the four fixtures in cmd/aprumo/run_us1_test.go and testdata/golden/
+- [X] T028 [P] [US1] [FR-008] Create fixtures testdata/fixtures/clean, testdata/fixtures/uncovered-requirement, testdata/fixtures/same-id-two-features (spec.md, tasks.md, a .NET test project with linked tests) and testdata/fixtures/no-test-project (specs without any .NET test project)
+- [X] T029 [P] [US1] [FR-008] [FR-002] Write failing rule tests (violation, clean case, same ID in two features, no test project → every requirement reported) in internal/rules/uncovered_requirement_test.go
+- [X] T030 [P] [US1] [FR-008] [FR-014] Write failing end-to-end tests with golden text reports for the four fixtures in cmd/aprumo/run_us1_test.go and testdata/golden/
 
 ### Implementation for User Story 1
 
-- [ ] T031 [US1] [FR-008] Implement the `requirement-without-test` rule (data-model.md → Rules; `Finding.Where` = requirement definition; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/uncovered_requirement.go
-- [ ] T032 [US1] [FR-008] Register the rule in the audit flow in cmd/aprumo/run.go and make T028–T030 pass
+- [X] T031 [US1] [FR-008] Implement the `requirement-without-test` rule (data-model.md → Rules; `Finding.Where` = requirement definition; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/uncovered_requirement.go
+- [X] T032 [US1] [FR-008] Register the rule in the audit flow in cmd/aprumo/run.go and make T028–T030 pass
 
 **Checkpoint**: User Story 1 works on its own; MVP gate for uncovered requirements
 

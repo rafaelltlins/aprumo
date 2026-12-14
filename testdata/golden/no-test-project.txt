@@ -1,0 +1,12 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (3)
+  specs/001-sample/spec.md:7  001/FR-001  Requirement 001/FR-001 has no linked test.
+  specs/001-sample/spec.md:8  001/FR-002  Requirement 001/FR-002 has no linked test.
+  specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.
+
+orphan-test (0)
+
+task-done-without-passing-test (0)
+
+Result: 3 findings (requirement-without-test: 3, orphan-test: 0, task-done-without-passing-test: 0)

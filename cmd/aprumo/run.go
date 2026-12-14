@@ -12,6 +12,7 @@ import (
 	"github.com/rafaelltlins/aprumo/internal/core"
 	"github.com/rafaelltlins/aprumo/internal/dotnet"
 	"github.com/rafaelltlins/aprumo/internal/report"
+	"github.com/rafaelltlins/aprumo/internal/rules"
 	"github.com/rafaelltlins/aprumo/internal/speckit"
 )
 
@@ -105,7 +106,9 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 
 // checks lists the audit rules that run, in no particular order (findings are sorted).
 func checks() []core.Check {
-	return []core.Check{}
+	return []core.Check{
+		rules.UncoveredRequirement{},
+	}
 }
 
 // fail reports an error that stopped the audit and returns exit code 2.

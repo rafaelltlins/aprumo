@@ -38,7 +38,7 @@ test project and result files.
 | 12 | `uncovered-requirement` | `bin/aprumo audit --json out.json testdata/fixtures/uncovered-requirement` | 1 | `out.json` validates against [report.schema.json](contracts/report.schema.json) |
 | 13 | `no-test-project` | `bin/aprumo audit testdata/fixtures/no-test-project` | 1 | Every requirement reported as `requirement-without-test` (spec edge case) |
 | 14 | `no-specs` | `bin/aprumo audit testdata/fixtures/no-specs` | 2 | stdout empty; stderr says the specs directory was not found |
-| 15 | `uncovered-requirement` | `bin/aprumo audit --json <a spec.md of the fixture> testdata/fixtures/uncovered-requirement` | 2 | stderr says the path is an audit input; the spec.md is unchanged |
+| 15 | `uncovered-requirement` | `bin/aprumo audit --json testdata/fixtures/uncovered-requirement/specs/001-sample/spec.md testdata/fixtures/uncovered-requirement` | 2 | stderr says the path is an audit input; the spec.md is unchanged |
 
 ## Determinism check
 

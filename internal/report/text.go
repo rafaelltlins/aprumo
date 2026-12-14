@@ -46,9 +46,6 @@ func resultLine(r core.Report) string {
 	for _, rule := range core.RuleOrder {
 		parts = append(parts, fmt.Sprintf("%s: %d", rule, r.Counts[rule]))
 	}
-	noun := "findings"
-	if total == 1 {
-		noun = "finding"
-	}
-	return fmt.Sprintf("Result: %d %s (%s)", total, noun, strings.Join(parts, ", "))
+	// contracts/cli.md fixes the wording: "findings" whatever the count.
+	return fmt.Sprintf("Result: %d findings (%s)", total, strings.Join(parts, ", "))
 }
