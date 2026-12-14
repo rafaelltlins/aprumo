@@ -178,9 +178,11 @@ run the CI steps; the audit step fails and names that requirement.
 - **FR-009**: Aprumo MUST detect the test projects of every supported language (.NET and Go) in
   the same run, without configuration, and combine their tests and results into one audit and one
   report.
-- **FR-010**: The configuration file MUST let the developer select test projects per language;
-  a setting for one language MUST NOT turn off the automatic detection of the others. Unknown
-  language keys are errors (could not run).
+- **FR-010**: The configuration file MUST let the developer select test projects per language,
+  each by patterns that match the language's project files: `.csproj` files for .NET, `go.mod`
+  files for Go (a selected Go module contributes all its packages, except `testdata` and
+  `vendor`). A setting for one language MUST NOT turn off the automatic detection of the others.
+  Unknown language keys are errors (could not run).
 
 **Excluding paths**
 
@@ -198,13 +200,17 @@ run the CI steps; the audit step fails and names that requirement.
 
 **Aprumo's own repository**
 
-- **FR-014**: Aprumo's CI MUST, on every change, run Aprumo's tests with results written to a
+These obligations apply to the Aprumo repository, not to the product. They are not `FR-NNN`
+requirements, so the self-audit does not ask for a linked test for them; the CI run itself
+verifies them (SC-001, SC-003).
+
+- **RO-001**: Aprumo's CI MUST, on every change, run Aprumo's tests with results written to a
   file, then run Aprumo on Aprumo's own repository; the pipeline MUST fail when the audit exits
   with any code other than 0, and the audit step MUST run even when the test step failed.
-- **FR-015**: Aprumo's own repository MUST pass its audit with no findings: every requirement of
+- **RO-002**: Aprumo's own repository MUST pass its audit with no findings: every requirement of
   every spec has a linked test with passing results, including spec 001's FR-012 (running from
   the current directory when no repository is given), which has no linked test today.
-- **FR-016**: Aprumo's repository MUST keep its sample fixtures out of its own audit through the
+- **RO-003**: Aprumo's repository MUST keep its sample fixtures out of its own audit through the
   configuration file, not through special cases in Aprumo's code.
 
 ### Key Entities
@@ -259,3 +265,10 @@ run the CI steps; the audit step fails and names that requirement.
 - Q: Where does the default search look for Go JSON result files? → A: Every `.json` file under a
   `TestResults` directory whose content is a Go test result stream; other JSON files there are
   ignored, as non-JUnit XML files are.
+- Q: Should the obligations about Aprumo's own repository (CI runs the audit, the repository
+  passes it, fixtures excluded by configuration) be `FR-NNN` requirements with linked tests? →
+  A: No. They become repository obligations RO-001 to RO-003, verified by the CI run itself
+  (SC-001, SC-003); `FR-NNN` requirements describe only product behavior.
+- Q: What does the Go section of the configuration select: Go modules or package folders? → A:
+  Go modules, by patterns that match `go.mod` files; all packages of a selected module are
+  audited (except `testdata` and `vendor`), as .NET selects `.csproj` files.
