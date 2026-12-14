@@ -42,8 +42,8 @@ Go source that must fail to parse is written by tests into `t.TempDir()`, never 
 
 **Purpose**: Package skeletons and repository hygiene
 
-- [ ] T001 Create package docs for the new packages in internal/golang/doc.go and internal/results/gotest/doc.go (one paragraph each, as the existing doc.go files)
-- [ ] T002 [P] Add `/TestResults/` (anchored to the root, so the committed fixture results stay tracked) to .gitignore (research R12)
+- [X] T001 Create package docs for the new packages in internal/golang/doc.go and internal/results/gotest/doc.go (one paragraph each, as the existing doc.go files)
+- [X] T002 [P] Add `/TestResults/` (anchored to the root, so the committed fixture results stay tracked) to .gitignore (research R12)
 
 ---
 
