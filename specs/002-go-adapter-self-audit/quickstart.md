@@ -87,3 +87,34 @@ go test ./internal/golang -run TestGoAuditWithinBudget -v
 ```
 
 Expected: the generated module with 5,000 Go tests is audited in under 5 s.
+
+## Validation results
+
+Run on 2026-12-14 (T048) with `bin/aprumo.exe` built from branch `002-go-adapter-self-audit`, on
+Windows 11 with Go 1.27.4. `gofmt -l .` was empty, and `go vet ./...` and `go test ./...` passed
+(12 packages). CI (ubuntu-latest and windows-latest) ran the self-audit steps and passed.
+
+| # | Fixture | Exit | Report (last line or stderr) | Result |
+|---|---|---|---|---|
+| 1 | `go-clean` | 0 | `Result: no findings` | Pass |
+| 2 | `go-drift` | 1 | 3 findings: `001/FR-003` without test, orphan `001/FR-099`, `001/T002` | Pass |
+| 3 | `go-junit-subtests` | 1 | 1 finding: `001/T002` (one failing `TestAccepts/unicode` case) | Pass |
+| 4 | `go-misplaced-spec` | 2 | `name/name_test.go:9: "// Spec:" is on check, which is not a test function` | Pass |
+| 5 | `go-external-package` | 0 | `Result: no findings` | Pass |
+| 6 | `go-nested-modules` | 0 | `Result: no findings` | Pass |
+| 7 | `exclude-fixtures` | 0 | `Result: no findings` (exit 2 without the `exclude`, from the malformed TRX) | Pass |
+| 8 | `exclude-invalid` | 2 | `aprumo.yml:3: exclude: invalid glob "../outside": ".." is not allowed` | Pass |
+| 9 | `mixed-dotnet-go` | 0 | `Result: no findings` | Pass |
+| 10 | `mixed-dotnet-go` + `go-only.yml` | 0 | Same report as scenario 9 | Pass |
+| 11 | `invalid-config-language` | 2 | `aprumo.yml:2: unknown key "python"` | Pass |
+| 12 | `invalid-config-v1` | 2 | `aprumo.yml:3: unknown key "projects"; test projects are set per language, …` | Pass |
+| 13 | `go-clean` | 0 | `TestResults/settings.json` ignored, no error | Pass |
+| 14 | `exclude-everything` | 1 | 3 requirements without test, 2 tasks: specs still read | Pass |
+
+- **Run from the current directory**: same report as scenario 1, exit 0. Pass.
+- **Self-audit**: `Result: no findings`, exit 0, locally and in both CI jobs. Pass.
+- **Drift check**: with every `// Spec: 001/FR-008` line removed (run locally with the CI
+  commands, then restored), the audit exits 1 with `requirement-without-test` for `001/FR-008`.
+  Pass.
+- **Determinism**: 10 runs on `mixed-dotnet-go` gave 1 distinct report. Pass.
+- **Performance**: `TestGoAuditWithinBudget` audited 5,000 Go tests in about 0.16 s (budget 5 s). Pass.

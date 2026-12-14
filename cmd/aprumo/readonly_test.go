@@ -35,7 +35,9 @@ func hashTree(t *testing.T, root string) map[string]string {
 }
 
 // Spec: 001/FR-007
+// Spec: 002/FR-013
 func TestAuditIsReadOnly(t *testing.T) {
+	// Every fixture directory is audited, the Go and mixed ones included.
 	root := filepath.Join("..", "..", "testdata", "fixtures")
 	before := hashTree(t, root)
 

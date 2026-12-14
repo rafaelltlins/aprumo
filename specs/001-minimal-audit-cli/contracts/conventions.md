@@ -1,5 +1,7 @@
 # Contract: Conventions Aprumo Reads
 
+> Extended by [spec 002's conventions](../../002-go-adapter-self-audit/contracts/conventions.md) (Go tests and results; §6 identity rule replaced by G4).
+
 These are the formats an audited repository must follow. They are part of Aprumo's public
 contract: changing them is a breaking change.
 

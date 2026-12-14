@@ -159,7 +159,7 @@ steps; the audit step fails naming it (quickstart.md "Drift check on Aprumo itse
 - [X] T040 [US4] Add aprumo.yml at the repository root with `exclude: ["**/testdata"]` (research R12; RO-003)
 - [X] T041 [US4] Run the self-audit locally (quickstart.md "Self-audit"); fix every finding by adding missing `// Spec:` links or tests (never by excluding Aprumo's own tests) until it reports no findings (RO-002)
 - [X] T042 [US4] Add to .github/workflows/ci.yml, on both OS of the matrix: `mkdir -p TestResults && go test -json ./... > TestResults/go-test.json` and `go run ./cmd/aprumo audit`, both with `if: ${{ !cancelled() }}` and `shell: bash`, after the readable `go test ./...` step; no `-short` (research R12; RO-001)
-- [ ] T043 [US4] Push and confirm both CI jobs run the audit and pass; then, on a throwaway branch, remove every link to one requirement and confirm the audit step fails naming it (SC-001, SC-003)
+- [X] T043 [US4] Push and confirm both CI jobs run the audit and pass; then, on a throwaway branch, remove every link to one requirement and confirm the audit step fails naming it (SC-001, SC-003)
 
 **Checkpoint**: CI audits Aprumo on every push and pull request; constitution Principle VI is fully met
 
@@ -169,12 +169,12 @@ steps; the audit step fails naming it (quickstart.md "Drift check on Aprumo itse
 
 **Purpose**: Guarantees that span stories, docs and the final validation
 
-- [ ] T044 [P] [FR-013] Add the mixed-dotnet-go and go-drift fixtures to the determinism test (10 runs, identical output) in cmd/aprumo/determinism_test.go and to the read-only test in cmd/aprumo/readonly_test.go
-- [ ] T045 [P] Write `TestGoAuditWithinBudget` (generated module with 5,000 Go tests in a 50-feature, 1,000-requirement repository; full audit under 5 s; skipped with `-short`) in internal/golang/perf_test.go (SC-004)
-- [ ] T046 [P] Update README.md and README.pt-BR.md in the same commit: Go link comment, Go result command, mixed repositories, `exclude`, configuration version 2 with the migration table (research R14)
-- [ ] T047 [P] Add a one-line note pointing to this feature's contracts at the top of specs/001-minimal-audit-cli/contracts/config.md and specs/001-minimal-audit-cli/contracts/conventions.md (research R14)
-- [ ] T048 Run `gofmt -l .`, `go vet ./...` and `go test ./...`; run every quickstart.md scenario with the built binary and append a "Validation results" section to specs/002-go-adapter-self-audit/quickstart.md
-- [ ] T049 Draft the pull request description, including the identity-rule change for result names with `/` (constitution: changes that alter existing findings) and the configuration v1 → v2 migration
+- [X] T044 [P] [FR-013] Add the mixed-dotnet-go and go-drift fixtures to the determinism test (10 runs, identical output) in cmd/aprumo/determinism_test.go and to the read-only test in cmd/aprumo/readonly_test.go
+- [X] T045 [P] Write `TestGoAuditWithinBudget` (generated module with 5,000 Go tests in a 50-feature, 1,000-requirement repository; full audit under 5 s; skipped with `-short`) in internal/golang/perf_test.go (SC-004)
+- [X] T046 [P] Update README.md and README.pt-BR.md in the same commit: Go link comment, Go result command, mixed repositories, `exclude`, configuration version 2 with the migration table (research R14)
+- [X] T047 [P] Add a one-line note pointing to this feature's contracts at the top of specs/001-minimal-audit-cli/contracts/config.md and specs/001-minimal-audit-cli/contracts/conventions.md (research R14)
+- [X] T048 Run `gofmt -l .`, `go vet ./...` and `go test ./...`; run every quickstart.md scenario with the built binary and append a "Validation results" section to specs/002-go-adapter-self-audit/quickstart.md
+- [X] T049 Draft the pull request description, including the identity-rule change for result names with `/` (constitution: changes that alter existing findings) and the configuration v1 → v2 migration
 
 ---
 
