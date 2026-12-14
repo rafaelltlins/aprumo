@@ -155,10 +155,10 @@ RO-003).
 **Independent Test**: in a scratch copy, remove every link to one requirement and run the CI
 steps; the audit step fails naming it (quickstart.md "Drift check on Aprumo itself").
 
-- [ ] T039 [US4] Write the test for spec 001 FR-012 (run `audit` with no repository argument from inside testdata/fixtures/go-clean (created by T016) using `t.Chdir`), linked with `// Spec: 001/FR-012`, in cmd/aprumo/run_cwd_test.go (RO-002)
-- [ ] T040 [US4] Add aprumo.yml at the repository root with `exclude: ["**/testdata"]` (research R12; RO-003)
-- [ ] T041 [US4] Run the self-audit locally (quickstart.md "Self-audit"); fix every finding by adding missing `// Spec:` links or tests (never by excluding Aprumo's own tests) until it reports no findings (RO-002)
-- [ ] T042 [US4] Add to .github/workflows/ci.yml, on both OS of the matrix: `mkdir -p TestResults && go test -json ./... > TestResults/go-test.json` and `go run ./cmd/aprumo audit`, both with `if: ${{ !cancelled() }}` and `shell: bash`, after the readable `go test ./...` step; no `-short` (research R12; RO-001)
+- [X] T039 [US4] Write the test for spec 001 FR-012 (run `audit` with no repository argument from inside testdata/fixtures/go-clean (created by T016) using `t.Chdir`), linked with `// Spec: 001/FR-012`, in cmd/aprumo/run_cwd_test.go (RO-002)
+- [X] T040 [US4] Add aprumo.yml at the repository root with `exclude: ["**/testdata"]` (research R12; RO-003)
+- [X] T041 [US4] Run the self-audit locally (quickstart.md "Self-audit"); fix every finding by adding missing `// Spec:` links or tests (never by excluding Aprumo's own tests) until it reports no findings (RO-002)
+- [X] T042 [US4] Add to .github/workflows/ci.yml, on both OS of the matrix: `mkdir -p TestResults && go test -json ./... > TestResults/go-test.json` and `go run ./cmd/aprumo audit`, both with `if: ${{ !cancelled() }}` and `shell: bash`, after the readable `go test ./...` step; no `-short` (research R12; RO-001)
 - [ ] T043 [US4] Push and confirm both CI jobs run the audit and pass; then, on a throwaway branch, remove every link to one requirement and confirm the audit step fails naming it (SC-001, SC-003)
 
 **Checkpoint**: CI audits Aprumo on every push and pull request; constitution Principle VI is fully met

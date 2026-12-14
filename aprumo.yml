@@ -1,0 +1,4 @@
+# Aprumo audits itself (constitution, Principle VI). Fixtures under testdata/
+# are sample repositories, not Aprumo's own tests.
+exclude:
+  - "**/testdata"
