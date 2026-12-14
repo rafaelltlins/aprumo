@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rafaelltlins/aprumo/schemas/report-v1.json",
+  "title": "Aprumo audit report",
+  "description": "Written by `aprumo audit --json <file>`. Deterministic: no timestamps, durations or absolute paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "version", "specKit", "counts", "findings", "exitCode"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": { "const": "aprumo" },
+    "version": { "type": "string" },
+    "specKit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "detected"],
+      "properties": {
+        "supported": { "const": "1.5.0" },
+        "detected": { "type": "string", "description": "Empty when unknown." }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirement-without-test", "orphan-test", "task-done-without-passing-test"],
+      "properties": {
+        "requirement-without-test": { "type": "integer", "minimum": 0 },
+        "orphan-test": { "type": "integer", "minimum": 0 },
+        "task-done-without-passing-test": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Sorted by rule order, then path, line and subject.",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "exitCode": { "enum": [0, 1] }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "path", "line", "subject", "related", "message"],
+      "properties": {
+        "rule": { "enum": ["requirement-without-test", "orphan-test", "task-done-without-passing-test"] },
+        "path": { "type": "string", "description": "Repository-relative, '/'-separated." },
+        "line": { "type": "integer", "minimum": 0 },
+        "subject": { "type": "string", "description": "Requirement key, test name or task key." },
+        "related": { "type": "array", "items": { "type": "string" } },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}
