@@ -54,36 +54,36 @@ reports in `testdata/golden/`.
 
 ### Core model and ports
 
-- [ ] T007 Implement the core entities in internal/core/model.go: data-model.md `Location.Path`, `Location.Line`, `Feature.Key`, `Feature.Dir`, `Requirement.ID`, `Task.ID`, `Task.Description`, `Task.Done`, `Task.Cites`, `Test.Name`, `Link.Raw`, `Link.Key`, `TestResult.Outcome`, `Finding.Rule`, `Finding.Subject`, `Finding.Related`, `Report.SchemaVersion`, `Report.Counts`, `Report.ExitCode`; include the requirement key and task key helpers
-- [ ] T008 Define the `SpecSource`, `TestSource` and `ResultSource` ports in internal/core/ports.go (data-model.md → Ports)
-- [ ] T009 [P] Implement shared input helpers in internal/core/textio.go: UTF-8 BOM stripping, CRLF → LF, repository-relative `/` paths for data-model.md `Location.Path` (research R13)
-- [ ] T010 [P] Implement the deterministic directory walker (lexical order; skips `.git`, `bin`, `obj`, `node_modules`) and `**` glob matching in internal/core/walk.go (research R11, R13)
-- [ ] T011 [P] Unit tests for BOM/CRLF handling, path normalization, walk order and glob matching in internal/core/textio_test.go and internal/core/walk_test.go
+- [X] T007 Implement the core entities in internal/core/model.go: data-model.md `Location.Path`, `Location.Line`, `Feature.Key`, `Feature.Dir`, `Requirement.ID`, `Task.ID`, `Task.Description`, `Task.Done`, `Task.Cites`, `Test.Name`, `Link.Raw`, `Link.Key`, `TestResult.Outcome`, `Finding.Rule`, `Finding.Subject`, `Finding.Related`, `Report.SchemaVersion`, `Report.Counts`, `Report.ExitCode`; include the requirement key and task key helpers
+- [X] T008 Define the `SpecSource`, `TestSource` and `ResultSource` ports in internal/core/ports.go (data-model.md → Ports)
+- [X] T009 [P] Implement shared input helpers in internal/core/textio.go: UTF-8 BOM stripping, CRLF → LF, repository-relative `/` paths for data-model.md `Location.Path` (research R13)
+- [X] T010 [P] Implement the deterministic directory walker (lexical order; skips `.git`, `bin`, `obj`, `node_modules`) and `**` glob matching in internal/core/walk.go (research R11, R13)
+- [X] T011 [P] Unit tests for BOM/CRLF handling, path normalization, walk order and glob matching in internal/core/textio_test.go and internal/core/walk_test.go
 
 ### Spec Kit adapter (SDD input)
 
-- [ ] T012 [P] [FR-001] [FR-002] [FR-003] [FR-018] Create Spec Kit 1.5.0 parser fixtures copied from real generated artifacts (spec.md with FR lines and "see FR-002" references, tasks.md with done/pending tasks and `[FR-NNN]` markers, sequential and timestamp feature directories, `.specify/init-options.json`) in internal/speckit/testdata/
-- [ ] T013 [P] [FR-001] [FR-002] Write failing tests for feature discovery, data-model.md `Feature.Key` derivation, requirement definition parsing, duplicate `Requirement.ID` and duplicate `Feature.Key` errors in internal/speckit/spec_test.go
-- [ ] T014 [P] [FR-003] Write failing tests for task parsing (data-model.md `Task.ID`, `Task.Done`, `Task.Cites` de-duplicated and sorted) and the "checkbox line without a T-ID" error in internal/speckit/tasks_test.go
-- [ ] T015 [FR-001] [FR-002] Implement feature discovery and requirement parsing (research R3, R5; data-model.md `Feature.Requirements` sorted by ID, `Requirement.Feature` = the feature key, `Requirement.Where` = the definition line) in internal/speckit/spec.go
-- [ ] T016 [FR-003] Implement task parsing (research R4; data-model.md `Feature.Tasks` sorted by ID, `Task.Feature` = the feature key, `Task.Where` = the task line) in internal/speckit/tasks.go
-- [ ] T017 [FR-018] Implement `.specify/init-options.json` version detection and the `SpecSource` adapter in internal/speckit/source.go
+- [X] T012 [P] [FR-001] [FR-002] [FR-003] [FR-018] Create Spec Kit 1.5.0 parser fixtures copied from real generated artifacts (spec.md with FR lines and "see FR-002" references, tasks.md with done/pending tasks and `[FR-NNN]` markers, sequential and timestamp feature directories, `.specify/init-options.json`) in internal/speckit/testdata/
+- [X] T013 [P] [FR-001] [FR-002] Write failing tests for feature discovery, data-model.md `Feature.Key` derivation, requirement definition parsing, duplicate `Requirement.ID` and duplicate `Feature.Key` errors in internal/speckit/spec_test.go
+- [X] T014 [P] [FR-003] Write failing tests for task parsing (data-model.md `Task.ID`, `Task.Done`, `Task.Cites` de-duplicated and sorted) and the "checkbox line without a T-ID" error in internal/speckit/tasks_test.go
+- [X] T015 [FR-001] [FR-002] Implement feature discovery and requirement parsing (research R3, R5; data-model.md `Feature.Requirements` sorted by ID, `Requirement.Feature` = the feature key, `Requirement.Where` = the definition line) in internal/speckit/spec.go
+- [X] T016 [FR-003] Implement task parsing (research R4; data-model.md `Feature.Tasks` sorted by ID, `Task.Feature` = the feature key, `Task.Where` = the task line) in internal/speckit/tasks.go
+- [X] T017 [FR-018] Implement `.specify/init-options.json` version detection and the `SpecSource` adapter in internal/speckit/source.go
 
 ### .NET adapter (language)
 
-- [ ] T018 [P] [FR-004] [FR-005] Create C# fixtures in internal/dotnet/testdata/: xUnit, NUnit and MSTest test classes with `Spec` attributes (short names, `Attribute` suffix, namespace prefix, several per method), block and file-scoped namespaces, nested and partial classes, attributes and `"Spec"` text inside comments and every string form (regular, verbatim, interpolated, raw), plus .csproj files for each detection rule
-- [ ] T019 [P] [FR-004] Write failing tests for test-project detection (research R6) in internal/dotnet/project_test.go
-- [ ] T020 [P] [FR-004] [FR-005] Write failing tests for the C# scanner: data-model.md `Test.Name` (namespace + type + method, nested with `+`), `Link.Raw`, `Link.Key` (well-formed vs malformed values), class-level `Spec` error and non-literal value error, in internal/dotnet/scanner_test.go
-- [ ] T021 [FR-004] Implement test-project detection from .csproj content in internal/dotnet/project.go
-- [ ] T022 [FR-004] [FR-005] Implement the C# tokenizer that skips comments, strings and char literals in internal/dotnet/lexer.go (research R7 step 1)
-- [ ] T023 [FR-004] [FR-005] Implement the scanner (namespaces, types, attribute lists, `Spec` links) on top of the tokenizer, with data-model.md `Test.Links` de-duplicated and sorted, `Test.Where` = the method declaration line and `Link.Where` = the attribute line, in internal/dotnet/scanner.go (research R7 steps 2–4)
-- [ ] T024 [FR-004] Implement the `TestSource` adapter that scans every test project in internal/dotnet/source.go
+- [X] T018 [P] [FR-004] [FR-005] Create C# fixtures in internal/dotnet/testdata/: xUnit, NUnit and MSTest test classes with `Spec` attributes (short names, `Attribute` suffix, namespace prefix, several per method), block and file-scoped namespaces, nested and partial classes, attributes and `"Spec"` text inside comments and every string form (regular, verbatim, interpolated, raw), plus .csproj files for each detection rule
+- [X] T019 [P] [FR-004] Write failing tests for test-project detection (research R6) in internal/dotnet/project_test.go
+- [X] T020 [P] [FR-004] [FR-005] Write failing tests for the C# scanner: data-model.md `Test.Name` (namespace + type + method, nested with `+`), `Link.Raw`, `Link.Key` (well-formed vs malformed values), class-level `Spec` error and non-literal value error, in internal/dotnet/scanner_test.go
+- [X] T021 [FR-004] Implement test-project detection from .csproj content in internal/dotnet/project.go
+- [X] T022 [FR-004] [FR-005] Implement the C# tokenizer that skips comments, strings and char literals in internal/dotnet/lexer.go (research R7 step 1)
+- [X] T023 [FR-004] [FR-005] Implement the scanner (namespaces, types, attribute lists, `Spec` links) on top of the tokenizer, with data-model.md `Test.Links` de-duplicated and sorted, `Test.Where` = the method declaration line and `Link.Where` = the attribute line, in internal/dotnet/scanner.go (research R7 steps 2–4)
+- [X] T024 [FR-004] Implement the `TestSource` adapter that scans every test project in internal/dotnet/source.go
 
 ### Audit flow and CLI skeleton
 
-- [ ] T025 [FR-016] Implement the audit orchestrator in internal/core/audit.go: load via ports, run registered rules, sort data-model.md `Report.Findings` by `Finding.Rule` order then `Location.Path`, `Location.Line`, `Finding.Subject`, fill `Report.Counts` with every rule (zeros included) and `Report.ExitCode`
-- [ ] T026 [FR-014] Implement the text report writer in internal/report/text.go per contracts/cli.md → Text report format (header, Spec Kit notice, rule sections with counts, result line)
-- [ ] T027 [FR-012] [FR-013] Implement `run(args, stdout, stderr) int` with the `audit`, `version` and `help` commands, the `<repository>` argument and exit codes 0/1/2 in cmd/aprumo/run.go, and `os.Exit(run(...))` in cmd/aprumo/main.go (contracts/cli.md)
+- [X] T025 [FR-016] Implement the audit orchestrator in internal/core/audit.go: load via ports, run registered rules, sort data-model.md `Report.Findings` by `Finding.Rule` order then `Location.Path`, `Location.Line`, `Finding.Subject`, fill `Report.Counts` with every rule (zeros included) and `Report.ExitCode`
+- [X] T026 [FR-014] Implement the text report writer in internal/report/text.go per contracts/cli.md → Text report format (header, Spec Kit notice, rule sections with counts, result line)
+- [X] T027 [FR-012] [FR-013] Implement `run(args, stdout, stderr) int` with the `audit`, `version` and `help` commands, the `<repository>` argument and exit codes 0/1/2 in cmd/aprumo/run.go, and `os.Exit(run(...))` in cmd/aprumo/main.go (contracts/cli.md)
 
 **Checkpoint**: `aprumo audit` runs end to end with no rules registered and prints `Result: no findings`
 

@@ -7,3 +7,6 @@ dist/
 
 # Local JSON report written by quickstart scenarios
 out.json
+
+# Fixture that checks Aprumo skips bin/ folders: it must stay in the repository.
+!internal/dotnet/testdata/projects/XunitTests/bin/

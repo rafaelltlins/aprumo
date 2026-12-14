@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mentions xunit in a comment but is not a test project. -->
+  <ItemGroup>
+    <PackageReference Include="xunit.assert.extras" Version="1.0.0" />
+  </ItemGroup>
+</Project>
