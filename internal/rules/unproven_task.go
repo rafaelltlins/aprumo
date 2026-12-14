@@ -9,7 +9,7 @@ import (
 )
 
 // leadingMarkersRe matches the "[P] [US1] [FR-003] " markers at the start of a
-// task description, which the message leaves out.
+// task description, which Finding.Description leaves out.
 var leadingMarkersRe = regexp.MustCompile(`^(?:\[[^\]]*\]\s*)+`)
 
 // UnprovenTask reports every done task that cites a requirement without a
@@ -53,23 +53,25 @@ func (UnprovenTask) Check(in core.Input) []core.Finding {
 			if len(unproven) == 0 {
 				continue
 			}
-			findings = append(findings, core.Finding{
-				Rule:    core.RuleTaskDoneWithoutPassingTest,
-				Where:   t.Where,
-				Subject: t.Key(),
-				Related: unproven,
-				Message: message(t, unproven),
-			})
+			f := core.Finding{
+				Rule:        core.RuleTaskDoneWithoutPassingTest,
+				Where:       t.Where,
+				Subject:     t.Key(),
+				Related:     unproven,
+				Description: strings.TrimSpace(leadingMarkersRe.ReplaceAllString(t.Description, "")),
+			}
+			f.Message = message(f)
+			findings = append(findings, f)
 		}
 	}
 	return findings
 }
 
-func message(t core.Task, unproven []string) string {
+// message builds the sentence from the finding's own fields only.
+func message(f core.Finding) string {
 	verb := "has"
-	if len(unproven) > 1 {
+	if len(f.Related) > 1 {
 		verb = "have"
 	}
-	desc := strings.TrimSpace(leadingMarkersRe.ReplaceAllString(t.Description, ""))
-	return fmt.Sprintf("Task %s %q is done, but %s %s no passing test.", t.Key(), desc, strings.Join(unproven, ", "), verb)
+	return fmt.Sprintf("Task %s %q is done, but %s %s no passing test.", f.Subject, f.Description, strings.Join(f.Related, ", "), verb)
 }

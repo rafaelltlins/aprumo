@@ -76,7 +76,7 @@ func TestUnprovenTask(t *testing.T) {
 			}
 			got := UnprovenTask{}.Check(in)
 			for i := range got {
-				got[i].Message = "" // checked below
+				got[i].Description, got[i].Message = "", "" // checked below
 			}
 			if !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("findings =\n%+v\nwant\n%+v", got, tc.want)
@@ -89,7 +89,7 @@ func TestUnprovenTask(t *testing.T) {
 }
 
 // Spec: 001/FR-010
-func TestUnprovenTaskMessage(t *testing.T) {
+func TestUnprovenTaskDescriptionAndMessage(t *testing.T) {
 	in := core.Input{Features: []core.Feature{{
 		Key:          "001",
 		Requirements: []core.Requirement{req("001", "FR-003", 9), req("001", "FR-004", 10)},
@@ -99,11 +99,18 @@ func TestUnprovenTaskMessage(t *testing.T) {
 		},
 	}}}
 	got := UnprovenTask{}.Check(in)
+	if len(got) != 2 {
+		t.Fatalf("got %d findings, want 2", len(got))
+	}
+	// The markers are left out of Description, and Message uses only the finding's fields.
+	if got[0].Description != "Normalize names in src/Name.cs" || got[1].Description != "Trim" {
+		t.Errorf("descriptions = %q, %q", got[0].Description, got[1].Description)
+	}
 	want := []string{
 		`Task 001/T005 "Normalize names in src/Name.cs" is done, but 001/FR-003, 001/FR-004 have no passing test.`,
 		`Task 001/T006 "Trim" is done, but 001/FR-003 has no passing test.`,
 	}
-	if len(got) != 2 || got[0].Message != want[0] || got[1].Message != want[1] {
+	if got[0].Message != want[0] || got[1].Message != want[1] {
 		t.Errorf("messages = %q, want %q", []string{got[0].Message, got[1].Message}, want)
 	}
 }

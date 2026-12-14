@@ -33,11 +33,19 @@ func sampleReport() core.Report {
 				Related: []string{"001/FR-099"},
 				Message: "Test links to 001/FR-099, which does not exist.",
 			},
+			{
+				Rule:        core.RuleTaskDoneWithoutPassingTest,
+				Where:       core.Location{Path: "specs/001-sample/tasks.md", Line: 4},
+				Subject:     "001/T002",
+				Related:     []string{"001/FR-002"},
+				Description: "Accept valid names",
+				Message:     `Task 001/T002 "Accept valid names" is done, but 001/FR-002 has no passing test.`,
+			},
 		},
 		Counts: map[core.RuleID]int{
 			core.RuleRequirementWithoutTest:     1,
 			core.RuleOrphanTest:                 1,
-			core.RuleTaskDoneWithoutPassingTest: 0,
+			core.RuleTaskDoneWithoutPassingTest: 1,
 		},
 		ExitCode: 1,
 	}

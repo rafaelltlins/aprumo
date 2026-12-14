@@ -56,3 +56,5 @@ Result: 2 findings (requirement-without-test: 1, orphan-test: 1, task-done-witho
   `Notice: Spec Kit <detected> is not verified; supported version is 1.5.0.` follows the header.
   It does not change the exit code.
 - With no findings the last line is `Result: no findings`.
+- The message is for people. For another wording, read the JSON report's structured fields
+  (`subject`, `related`, `description`); the message text is not a stable interface.

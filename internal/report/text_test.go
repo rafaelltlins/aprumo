@@ -51,9 +51,10 @@ func TestTextReport(t *testing.T) {
 		"orphan-test (1)\n" +
 		"  tests/NameTests.cs:14  App.Tests.NameTests.Rejects_empty  Test links to 001/FR-099, which does not exist.\n" +
 		"\n" +
-		"task-done-without-passing-test (0)\n" +
+		"task-done-without-passing-test (1)\n" +
+		"  specs/001-sample/tasks.md:4  001/T002  Task 001/T002 \"Accept valid names\" is done, but 001/FR-002 has no passing test.\n" +
 		"\n" +
-		"Result: 2 findings (requirement-without-test: 1, orphan-test: 1, task-done-without-passing-test: 0)\n"
+		"Result: 3 findings (requirement-without-test: 1, orphan-test: 1, task-done-without-passing-test: 1)\n"
 	if buf.String() != want {
 		t.Errorf("text =\n%s\nwant\n%s", buf.String(), want)
 	}

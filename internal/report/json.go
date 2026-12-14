@@ -32,12 +32,13 @@ type jsonCounts struct {
 }
 
 type jsonEntry struct {
-	Rule    core.RuleID `json:"rule"`
-	Path    string      `json:"path"`
-	Line    int         `json:"line"`
-	Subject string      `json:"subject"`
-	Related []string    `json:"related"`
-	Message string      `json:"message"`
+	Rule        core.RuleID `json:"rule"`
+	Path        string      `json:"path"`
+	Line        int         `json:"line"`
+	Subject     string      `json:"subject"`
+	Related     []string    `json:"related"`
+	Description string      `json:"description"`
+	Message     string      `json:"message"`
 }
 
 // WriteJSON writes the report as indented JSON with a final newline.
@@ -62,12 +63,13 @@ func WriteJSON(w io.Writer, r core.Report) error {
 			related = []string{}
 		}
 		out.Findings = append(out.Findings, jsonEntry{
-			Rule:    f.Rule,
-			Path:    f.Where.Path,
-			Line:    f.Where.Line,
-			Subject: f.Subject,
-			Related: related,
-			Message: f.Message,
+			Rule:        f.Rule,
+			Path:        f.Where.Path,
+			Line:        f.Where.Line,
+			Subject:     f.Subject,
+			Related:     related,
+			Description: f.Description,
+			Message:     f.Message,
 		})
 	}
 
