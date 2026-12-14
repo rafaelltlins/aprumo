@@ -137,6 +137,8 @@ run the CI steps; the audit step fails and names that requirement.
 - Go source that cannot be parsed: an input error naming the file.
 - An excluded path that matches nothing: not an error.
 - A `testdata` or `vendor` directory: never searched for Go tests, without configuration.
+- A Go subtest reported as its own JUnit test case (`TestX/case`): counts toward `TestX`, so one
+  failing case makes `TestX` not passed.
 - The same test reported by more than one result file (for example a re-run): every entry counts
   (spec 001, FR-011).
 
@@ -166,7 +168,8 @@ run the CI steps; the audit step fails and names that requirement.
   tool writes in its JSON mode, and keep reading TRX and JUnit XML results as in spec 001.
 - **FR-007**: Aprumo MUST count a Go test as passed only if its own result and the result of every
   one of its subtests passed (spec 001, FR-011); a failed, skipped or unfinished test or subtest
-  means not passed.
+  means not passed. This applies to every result format: a result named `TestX/<subtest>` for a
+  Go test counts toward the test `TestX`, whether it comes from the JSON stream or from JUnit XML.
 - **FR-008**: Without configuration, Aprumo MUST read as Go results every `.json` file under a
   directory named `TestResults` whose content is a Go test result stream, and MUST ignore other
   JSON files there (as it does for non-JUnit XML files in spec 001). When the configuration names
@@ -272,3 +275,6 @@ verifies them (SC-001, SC-003).
 - Q: What does the Go section of the configuration select: Go modules or package folders? → A:
   Go modules, by patterns that match `go.mod` files; all packages of a selected module are
   audited (except `testdata` and `vendor`), as .NET selects `.csproj` files.
+- Q: When Go results come as JUnit XML (for example from `gotestsum`), do subtest cases
+  (`TestX/case`) count toward their parent test? → A: Yes; in every result format, a result named
+  `TestX/…` for a Go test counts toward `TestX`.
