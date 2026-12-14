@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<testsuite name="broken">
+  <testcase classname="A" name="B">
+</testsuite>

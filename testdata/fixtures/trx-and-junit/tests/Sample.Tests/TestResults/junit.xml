@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Sample.Tests" tests="2" failures="1">
+    <testcase classname="Sample.Tests.NameTests" name="Rejects_empty_name"><failure message="Expected an error" /></testcase>
+    <testcase classname="Sample.Tests.NameTests" name="Accepts_valid_name" />
+  </testsuite>
+</testsuites>

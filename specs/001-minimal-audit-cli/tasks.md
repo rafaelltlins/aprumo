@@ -174,21 +174,21 @@ backed by a failing test and exits 1 (quickstart.md scenarios 6–9).
 
 ### Tests for User Story 3
 
-- [ ] T050 [P] [US3] [FR-006] Create hand-written result fixtures in internal/results/trx/testdata/ and internal/results/junit/testdata/: all outcome values, theory/data-driven cases with argument lists, nested classes, `<testsuites>` and `<testsuite>` roots, and one malformed file each
-- [ ] T051 [P] [US3] [FR-006] [FR-011] Write failing tests for the TRX reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R9) in internal/results/trx/trx_test.go
-- [ ] T052 [P] [US3] [FR-006] [FR-011] Write failing tests for the JUnit XML reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R10) in internal/results/junit/junit_test.go
-- [ ] T053 [P] [US3] [FR-010] [FR-011] Create fixtures testdata/fixtures/task-failing-test, testdata/fixtures/task-partial-evidence, testdata/fixtures/theory-one-case-fails and testdata/fixtures/trx-and-junit
-- [ ] T054 [P] [US3] [FR-010] [FR-011] Write failing rule tests (passing evidence, failing/skipped/missing results, partial evidence, task without `[FR-NNN]` ignored, pending task ignored, cited requirement that does not exist, aggregate outcome across files, result entry for a test that no longer exists in the source is ignored) in internal/rules/unproven_task_test.go
-- [ ] T055 [P] [US3] [FR-010] Write failing end-to-end tests with golden reports for the four fixtures in cmd/aprumo/run_us3_test.go
+- [X] T050 [P] [US3] [FR-006] Create hand-written result fixtures in internal/results/trx/testdata/ and internal/results/junit/testdata/: all outcome values, theory/data-driven cases with argument lists, nested classes, `<testsuites>` and `<testsuite>` roots, and one malformed file each
+- [X] T051 [P] [US3] [FR-006] [FR-011] Write failing tests for the TRX reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R9) in internal/results/trx/trx_test.go
+- [X] T052 [P] [US3] [FR-006] [FR-011] Write failing tests for the JUnit XML reader (data-model.md `TestResult.Name`, `TestResult.Outcome` mapping from research R10) in internal/results/junit/junit_test.go
+- [X] T053 [P] [US3] [FR-010] [FR-011] Create fixtures testdata/fixtures/task-failing-test, testdata/fixtures/task-partial-evidence, testdata/fixtures/theory-one-case-fails and testdata/fixtures/trx-and-junit
+- [X] T054 [P] [US3] [FR-010] [FR-011] Write failing rule tests (passing evidence, failing/skipped/missing results, partial evidence, task without `[FR-NNN]` ignored, pending task ignored, cited requirement that does not exist, aggregate outcome across files, result entry for a test that no longer exists in the source is ignored) in internal/rules/unproven_task_test.go
+- [X] T055 [P] [US3] [FR-010] Write failing end-to-end tests with golden reports for the four fixtures in cmd/aprumo/run_us3_test.go
 
 ### Implementation for User Story 3
 
-- [ ] T056 [P] [US3] [FR-006] Implement the TRX reader (research R8, R9; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/trx/trx.go
-- [ ] T057 [P] [US3] [FR-006] Implement the JUnit XML reader (research R8, R10; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/junit/junit.go
-- [ ] T058 [US3] [FR-006] Implement default result-file discovery and the combined `ResultSource` (research R11; JUnit roots detected by element name; parse errors → exit 2) in internal/results/source.go
-- [ ] T059 [US3] [FR-011] Implement the aggregate outcome per test (data-model.md → TestResult, "passed only if every result passed") in internal/core/outcome.go
-- [ ] T060 [US3] [FR-010] Implement the `task-done-without-passing-test` rule (data-model.md `Task.Done`, `Task.Cites`; `Finding.Related` = unproven requirement keys; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/unproven_task.go
-- [ ] T061 [US3] [FR-010] Wire the result sources and register the rule in cmd/aprumo/run.go and make T050–T055 pass
+- [X] T056 [P] [US3] [FR-006] Implement the TRX reader (research R8, R9; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/trx/trx.go
+- [X] T057 [P] [US3] [FR-006] Implement the JUnit XML reader (research R8, R10; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/junit/junit.go
+- [X] T058 [US3] [FR-006] Implement default result-file discovery and the combined `ResultSource` (research R11; JUnit roots detected by element name; parse errors → exit 2) in internal/results/source.go
+- [X] T059 [US3] [FR-011] Implement the aggregate outcome per test (data-model.md → TestResult, "passed only if every result passed") in internal/core/outcome.go
+- [X] T060 [US3] [FR-010] Implement the `task-done-without-passing-test` rule (data-model.md `Task.Done`, `Task.Cites`; `Finding.Related` = unproven requirement keys; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/unproven_task.go
+- [X] T061 [US3] [FR-010] Wire the result sources and register the rule in cmd/aprumo/run.go and make T050–T055 pass
 
 **Checkpoint**: All three rules and the gate work; quickstart.md scenarios 1–15 pass
 

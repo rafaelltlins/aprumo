@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000000" name="fixture" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="00000000-0000-0000-0000-000000000001" testName="Validates_name" outcome="Passed" />
+    <UnitTestResult testId="00000000-0000-0000-0000-000000000002" testName="Trims_name" outcome="Passed" />
+    <UnitTestResult testId="00000000-0000-0000-0000-000000000003" testName="Limits_length" outcome="NotExecuted" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Validates_name" id="00000000-0000-0000-0000-000000000001">
+      <TestMethod className="Sample.Tests.NameTests" name="Validates_name" />
+    </UnitTest>
+    <UnitTest name="Trims_name" id="00000000-0000-0000-0000-000000000002">
+      <TestMethod className="Sample.Tests.NameTests" name="Trims_name" />
+    </UnitTest>
+    <UnitTest name="Limits_length" id="00000000-0000-0000-0000-000000000003">
+      <TestMethod className="Sample.Tests.NameTests" name="Limits_length" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>

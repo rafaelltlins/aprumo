@@ -14,6 +14,7 @@ import (
 	"github.com/rafaelltlins/aprumo/internal/core"
 	"github.com/rafaelltlins/aprumo/internal/dotnet"
 	"github.com/rafaelltlins/aprumo/internal/report"
+	"github.com/rafaelltlins/aprumo/internal/results"
 	"github.com/rafaelltlins/aprumo/internal/rules"
 	"github.com/rafaelltlins/aprumo/internal/speckit"
 )
@@ -102,11 +103,12 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, err)
 		}
 	}
-	// cfg.TestResults is validated here; result files are read from US3 on.
+	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults}
 
 	auditor := core.Auditor{
 		Specs:            specs,
 		Tests:            tests,
+		Results:          resultFiles,
 		Checks:           checks(),
 		Version:          version,
 		SupportedSpecKit: speckit.SupportedVersion,
@@ -124,7 +126,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	}
 	if *jsonPath != "" {
 		inputs := []string{cfgFile}
-		for _, rel := range append(specs.InputFiles(), tests.InputFiles()...) {
+		for _, rel := range concat(specs.InputFiles(), tests.InputFiles(), resultFiles.InputFiles()) {
 			inputs = append(inputs, filepath.Join(root, filepath.FromSlash(rel)))
 		}
 		if isInput(*jsonPath, inputs) {
@@ -144,6 +146,14 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 		return exitDrift
 	}
 	return exitOK
+}
+
+func concat(lists ...[]string) []string {
+	var out []string
+	for _, l := range lists {
+		out = append(out, l...)
+	}
+	return out
 }
 
 // parseInterspersed parses flags that may come before or after positional
@@ -204,6 +214,7 @@ func checks() []core.Check {
 	return []core.Check{
 		rules.UncoveredRequirement{},
 		rules.OrphanLink{},
+		rules.UnprovenTask{},
 	}
 }
 
