@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "tool": "aprumo",
+  "version": "test",
+  "specKit": {
+    "supported": "1.5.0",
+    "detected": "1.5.0"
+  },
+  "counts": {
+    "requirement-without-test": 1,
+    "orphan-test": 0,
+    "task-done-without-passing-test": 0
+  },
+  "findings": [
+    {
+      "rule": "requirement-without-test",
+      "path": "specs/001-sample/spec.md",
+      "line": 9,
+      "subject": "001/FR-003",
+      "related": [],
+      "message": "Requirement 001/FR-003 has no linked test."
+    }
+  ],
+  "exitCode": 1
+}

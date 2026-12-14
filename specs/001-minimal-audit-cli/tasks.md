@@ -121,21 +121,21 @@ reports on every run.
 
 ### Tests for User Story 4
 
-- [ ] T033 [P] [US4] [FR-013] [FR-017] Create fixtures testdata/fixtures/invalid-config (unknown key in aprumo.yml), testdata/fixtures/class-level-spec and testdata/fixtures/no-specs
-- [ ] T034 [P] [US4] [FR-017] Write failing tests for config loading: defaults, overrides, unknown keys, wrong types, absolute paths and `..` rejected, in internal/config/config_test.go
-- [ ] T035 [P] [US4] [FR-015] Write failing tests that the JSON report validates against contracts/report.schema.json and matches golden files in internal/report/json_test.go
-- [ ] T036 [P] [US4] [FR-013] Write failing end-to-end tests for exit codes 0/1/2 (exit 2 for testdata/fixtures/invalid-config, testdata/fixtures/class-level-spec and testdata/fixtures/no-specs), empty stdout and no JSON file on exit 2, `--json` pointing at an input file → exit 2 with the file unchanged, and the unknown-command usage error in cmd/aprumo/run_exit_test.go
-- [ ] T037 [P] [US4] [FR-016] Write a failing determinism test that runs the same audit 10 times and compares text and JSON byte for byte in cmd/aprumo/determinism_test.go
-- [ ] T038 [P] [US4] [FR-007] Write a failing read-only test that hashes every fixture file before and after an audit in cmd/aprumo/readonly_test.go
+- [X] T033 [P] [US4] [FR-013] [FR-017] Create fixtures testdata/fixtures/invalid-config (unknown key in aprumo.yml), testdata/fixtures/class-level-spec and testdata/fixtures/no-specs
+- [X] T034 [P] [US4] [FR-017] Write failing tests for config loading: defaults, overrides, unknown keys, wrong types, absolute paths and `..` rejected, in internal/config/config_test.go
+- [X] T035 [P] [US4] [FR-015] Write failing tests that the JSON report validates against contracts/report.schema.json and matches golden files in internal/report/json_test.go
+- [X] T036 [P] [US4] [FR-013] Write failing end-to-end tests for exit codes 0/1/2 (exit 2 for testdata/fixtures/invalid-config, testdata/fixtures/class-level-spec and testdata/fixtures/no-specs), empty stdout and no JSON file on exit 2, `--json` pointing at an input file → exit 2 with the file unchanged, and the unknown-command usage error in cmd/aprumo/run_exit_test.go
+- [X] T037 [P] [US4] [FR-016] Write a failing determinism test that runs the same audit 10 times and compares text and JSON byte for byte in cmd/aprumo/determinism_test.go
+- [X] T038 [P] [US4] [FR-007] Write a failing read-only test that hashes every fixture file before and after an audit in cmd/aprumo/readonly_test.go
 
 ### Implementation for User Story 4
 
-- [ ] T039 [US4] [FR-017] Implement `aprumo.yml` loading and validation with go.yaml.in/yaml/v3 (strict mode, contracts/config.md) in internal/config/config.go, and run `go get go.yaml.in/yaml/v3@v3.0.6`
-- [ ] T040 [US4] [FR-017] Apply config overrides (`specs`, `tests.projects`, `tests.results`) to the adapters and add the `--config` flag in cmd/aprumo/run.go
-- [ ] T041 [US4] [FR-015] Implement the JSON writer (data-model.md `Report.Tool`, `Report.SchemaVersion`, `Report.Counts`, `Report.ExitCode`; findings with `path`, `line`, `subject`, `related`, `message`) in internal/report/json.go
-- [ ] T042 [US4] [FR-015] [FR-013] Add the `--json <file>` flag; write the file only when the audit completes, and reject (exit 2) a path that is one of the audit's input files, in cmd/aprumo/run.go
-- [ ] T043 [US4] [FR-013] Route every adapter and config error to `aprumo: error: …` on stderr with exit 2 and no stdout in cmd/aprumo/run.go
-- [ ] T044 [US4] [FR-018] Show the "Spec Kit <detected> is not verified" notice in internal/report/text.go and data-model.md `Report.SpecKit` in internal/report/json.go
+- [X] T039 [US4] [FR-017] Implement `aprumo.yml` loading and validation with go.yaml.in/yaml/v3 (strict mode, contracts/config.md) in internal/config/config.go, and run `go get go.yaml.in/yaml/v3@v3.0.6`
+- [X] T040 [US4] [FR-017] Apply config overrides (`specs`, `tests.projects`, `tests.results`) to the adapters and add the `--config` flag in cmd/aprumo/run.go
+- [X] T041 [US4] [FR-015] Implement the JSON writer (data-model.md `Report.Tool`, `Report.SchemaVersion`, `Report.Counts`, `Report.ExitCode`; findings with `path`, `line`, `subject`, `related`, `message`) in internal/report/json.go
+- [X] T042 [US4] [FR-015] [FR-013] Add the `--json <file>` flag; write the file only when the audit completes, and reject (exit 2) a path that is one of the audit's input files, in cmd/aprumo/run.go
+- [X] T043 [US4] [FR-013] Route every adapter and config error to `aprumo: error: …` on stderr with exit 2 and no stdout in cmd/aprumo/run.go
+- [X] T044 [US4] [FR-018] Show the "Spec Kit <detected> is not verified" notice in internal/report/text.go and data-model.md `Report.SpecKit` in internal/report/json.go
 
 **Checkpoint**: Aprumo can gate a hook or pipeline: exit code alone decides, output is stable
 

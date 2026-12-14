@@ -1,0 +1,4 @@
+specs: specs
+tests:
+  project:
+    - "tests/**/*.csproj"

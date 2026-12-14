@@ -21,6 +21,8 @@ const DefaultSpecsDir = "specs"
 type Source struct {
 	Root     string // repository root
 	SpecsDir string // repository-relative, "/"-separated
+
+	inputs []string // files read by the last Load, repository-relative
 }
 
 // New returns a Source for the repository at root with the default specs directory.
@@ -34,6 +36,10 @@ func (s *Source) Load() (core.SpecSet, error) {
 	if err != nil {
 		return core.SpecSet{}, err
 	}
+	s.inputs = []string{initOptionsPath}
+	for _, f := range features {
+		s.inputs = append(s.inputs, f.Dir+"/spec.md", f.Dir+"/tasks.md")
+	}
 	version, err := detectVersion(s.Root)
 	if err != nil {
 		return core.SpecSet{}, err
@@ -41,10 +47,16 @@ func (s *Source) Load() (core.SpecSet, error) {
 	return core.SpecSet{Features: features, DetectedVersion: version}, nil
 }
 
+// InputFiles lists the repository-relative files the last Load read (or would
+// read when present). Used to keep --json from overwriting an audit input.
+func (s *Source) InputFiles() []string { return s.inputs }
+
+const initOptionsPath = ".specify/init-options.json"
+
 // detectVersion reads speckit_version from .specify/init-options.json.
 // A missing file means the version is unknown ("").
 func detectVersion(root string) (string, error) {
-	const rel = ".specify/init-options.json"
+	const rel = initOptionsPath
 	b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 	if errors.Is(err, fs.ErrNotExist) {
 		return "", nil

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "tool": "aprumo",
+  "version": "test",
+  "specKit": {
+    "supported": "1.5.0",
+    "detected": "1.6.0"
+  },
+  "counts": {
+    "requirement-without-test": 1,
+    "orphan-test": 1,
+    "task-done-without-passing-test": 0
+  },
+  "findings": [
+    {
+      "rule": "requirement-without-test",
+      "path": "specs/001-sample/spec.md",
+      "line": 9,
+      "subject": "001/FR-003",
+      "related": [],
+      "message": "Requirement 001/FR-003 has no linked test."
+    },
+    {
+      "rule": "orphan-test",
+      "path": "tests/NameTests.cs",
+      "line": 14,
+      "subject": "App.Tests.NameTests.Rejects_empty",
+      "related": [
+        "001/FR-099"
+      ],
+      "message": "Test links to 001/FR-099, which does not exist."
+    }
+  ],
+  "exitCode": 1
+}
