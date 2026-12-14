@@ -1,0 +1,298 @@
+# Feature Specification: Release Distribution
+
+**Feature Branch**: `003-release-distribution`
+
+**Created**: 2026-12-14
+
+**Status**: Draft
+
+**Input**: User description: "Distribuição do Aprumo. Publicar versões do Aprumo para que outros projetos (o primeiro é o Refinei, .NET) o instalem sem compilar, na máquina do desenvolvedor e no CI. Escopo: (1) releases versionadas no GitHub Releases do repositório público rafaelltlins/aprumo, criadas por um workflow quando uma tag de versão (vX.Y.Z) é enviada, com binários para Windows, Linux e macOS (amd64 e arm64), usando os scripts de build existentes; (2) checksums SHA-256 publicados junto, para conferir o download; (3) `aprumo version` mostra a versão da release; (4) instalação documentada no README (e cópia pt-BR): baixar o binário certo na máquina e em CI (GitHub Actions no Ubuntu e no Windows), com exemplo de hook pre-push e de passo de CI fixando uma versão; (5) política de versionamento semântico e notas de release, incluindo o que conta como mudança que quebra (convenções, configuração, regras). Fora do escopo: extensão do Spec Kit, gerenciadores de pacote (winget, Homebrew, Scoop, go install documentado é opcional), assinatura de código. Ver docs/roadmap.md e a constituição."
+
+## User Scenarios & Testing *(mandatory)*
+
+The primary user is a **developer of another project** (the first one is Refinei, a .NET project)
+who wants to run Aprumo on their machine, in a Git hook and in CI without building it. The second
+user is the **CI pipeline** of that project, which downloads a pinned Aprumo version unattended.
+The third user is the **Aprumo maintainer**, who publishes versions.
+
+Aprumo's behavior as an auditor does not change in this feature. It adds versioned releases, a way
+to install them, and the rules that say what a new version may change. The constitution already
+requires a single cross-platform executable with no language runtime (Technical Constraints,
+Distribution); this feature makes that executable available to others.
+
+Most obligations here concern Aprumo's own repository (how a release is made and what the
+documentation says), not the behavior of the `aprumo` program. As in spec 002, they are written as
+repository obligations `RO-NNN`, verified by the release run and the validation guide; functional
+requirements `FR-NNN` describe only the program's behavior.
+
+### User Story 1 - Publish a version by pushing a tag (Priority: P1)
+
+The maintainer pushes a version tag such as `v0.1.0`. The repository's automation checks that
+commit the same way CI does, builds Aprumo for every supported platform, and publishes a release
+with the binaries, a checksums file and release notes. If any check fails, nothing is published.
+
+**Why this priority**: without a published release there is nothing to install; every other story
+depends on it.
+
+**Independent Test**: Push a pre-release tag (for example `v0.1.0-rc.1`) on a commit of `main`;
+the release page shows six binaries, a checksums file and the notes for that version, and each
+downloaded binary prints that version.
+
+**Acceptance Scenarios**:
+
+1. **Given** a commit of `main` whose checks pass and a release-notes entry for `0.1.0`, **When**
+   the maintainer pushes the tag `v0.1.0`, **Then** a release named `v0.1.0` is published with one
+   binary for each supported platform, a checksums file and those notes.
+2. **Given** the same tag, **When** the checks (formatting, static analysis, tests or the
+   self-audit) fail on that commit, **Then** no release is published and the run reports which
+   check failed.
+3. **Given** a tag `v0.1.0`, **When** there is no release-notes entry for `0.1.0`, **Then** no
+   release is published and the run says the notes are missing.
+4. **Given** a tag such as `v0.1.0-rc.1`, **When** the release is published, **Then** it is marked
+   as a pre-release, so "latest" keeps pointing at the last stable version.
+5. **Given** a release `v0.1.0` already exists, **When** the same tag is pushed again (moved to
+   another commit), **Then** the published files are not replaced and the run fails.
+6. **Given** a tag that is not a version (for example `v1.2` or `test`), **When** it is pushed,
+   **Then** no release is made.
+
+---
+
+### User Story 2 - Install a pinned version on a machine and in CI (Priority: P2)
+
+A developer follows the README to download the Aprumo binary for their system, checks it against
+the published checksum, and runs it. In CI, a documented step downloads the same pinned version on
+Ubuntu or Windows runners, and a documented Git hook runs the audit before each push, either on
+the existing results or after running the tests.
+
+**Why this priority**: this is what Refinei needs to adopt Aprumo; it only becomes possible once a
+release exists.
+
+**Independent Test**: On a clean Windows machine and on a clean Linux machine, follow only the
+README's install section for a published version; `aprumo version` prints that version, and a
+copy of the documented CI step passes on both runner systems.
+
+**Acceptance Scenarios**:
+
+1. **Given** a published version, **When** a developer runs the documented install commands for
+   their system, **Then** they get the binary for their operating system and processor, verified
+   against the checksums file, and `aprumo version` prints that version.
+2. **Given** a downloaded binary whose content differs from the published one, **When** the
+   documented verification runs, **Then** it fails and the binary is not used.
+3. **Given** the documented CI step with a pinned version, **When** it runs on an Ubuntu or a
+   Windows runner, **Then** it installs that exact version and the audit step after it can run
+   `aprumo audit`.
+4. **Given** either documented pre-push hook (quick or full), **When** the developer pushes and
+   the audit finds drift, **Then** the push is stopped and the report is shown.
+5. **Given** the full pre-push hook, **When** the developer pushes, **Then** the project's tests run
+   first and the audit uses their fresh results.
+
+---
+
+### User Story 3 - Know what a new version may change (Priority: P2)
+
+Before upgrading, a user reads the versioning policy and the release notes to learn whether the new
+version can turn a passing audit into a failing one, and how to migrate.
+
+**Why this priority**: Aprumo is a gate in other projects' CI. An upgrade that silently starts
+failing their builds would make them pin old versions forever or drop Aprumo.
+
+**Independent Test**: Read the policy and classify three example changes (a renamed configuration
+key, a new rule shipped off by default, a new optional field in the JSON report); the policy gives
+one unambiguous answer for each.
+
+**Acceptance Scenarios**:
+
+1. **Given** the versioning policy, **When** a change renames a configuration key, changes a link
+   convention, changes how a test is matched to its results, turns a rule on by default, changes
+   an exit code or removes a JSON report field, **Then** the policy classifies it as breaking.
+4. **Given** a release that adds a new rule, **When** a user reads its notes and the README's rule
+   table, **Then** the rule is listed as off by default, with how to turn it on.
+2. **Given** a release that contains a breaking change, **When** a user reads its notes, **Then**
+   the notes have a breaking-changes section that states each change and how to migrate.
+3. **Given** the version number of a breaking release, **When** a user compares it with the
+   previous one, **Then** the number shows the break as the policy says (before `1.0.0`, the
+   minor number increases; from `1.0.0` on, the major number does).
+
+---
+
+### User Story 4 - Version shown for builds made by the Go tool (Priority: P3)
+
+A Go developer installs Aprumo with the Go tool at a version tag instead of downloading a binary;
+`aprumo version` still prints that version.
+
+**Why this priority**: optional install path; Go developers expect it, and it costs little, but
+the downloaded binaries are the supported route.
+
+**Independent Test**: Install Aprumo with the Go tool at a published tag; `aprumo version` prints
+that tag's version, not `dev`.
+
+**Acceptance Scenarios**:
+
+1. **Given** Aprumo installed with the Go tool at `v0.1.0`, **When** the user runs
+   `aprumo version`, **Then** it prints `aprumo 0.1.0`.
+2. **Given** Aprumo built from a local checkout with no version given, **When** the user runs
+   `aprumo version`, **Then** it prints `aprumo dev`.
+
+---
+
+### Edge Cases
+
+- A tag points at a commit that is not on `main` (for example on a feature branch): no release is
+  published.
+- The tag has a pre-release suffix (`-rc.1`, `-beta.2`): the release is a pre-release; its notes
+  entry uses the full version (`0.1.0-rc.1`), or the entry of the version it prepares (`0.1.0`)
+  when there is none for the suffix.
+- The build fails for one platform only: nothing is published (no partial release).
+- The release step itself fails after some files were uploaded: the run fails and the incomplete
+  release is left as a draft, never as a published release.
+- A user's system is not one of the six supported (for example 32-bit Windows): the README says
+  which systems are supported and that others must build from source.
+- The checksums file is missing or does not list the downloaded file: the documented verification
+  fails.
+- A user asks for "latest" in CI: the README recommends pinning a version and explains why (a new
+  version may add findings); "latest" is documented only for trying Aprumo on a machine.
+- Git for Windows runs hooks with its own shell: the documented hook works there as well as on
+  Linux and macOS.
+- The `version` output is used by scripts: it stays one line, `aprumo <version>`.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `aprumo version` MUST print exactly one line, `aprumo <version>`, where `<version>`
+  is the release version without the leading `v` (for example `0.1.0` or `0.1.0-rc.1`), and MUST
+  exit with code 0.
+- **FR-002**: The version printed by `aprumo version` MUST be the same one shown in the audit
+  report header (text and JSON) of that binary.
+- **FR-003**: A binary built by the release process MUST report the version of the tag it was
+  built from.
+- **FR-004**: When Aprumo is installed with the Go tool at a version tag, and no version was set
+  at build time, it MUST report that tag's version.
+- **FR-005**: A build with no version information (for example a local build of a checkout) MUST
+  report `dev`.
+
+### Repository Obligations
+
+- **RO-001**: Pushing a tag of the form `v<MAJOR>.<MINOR>.<PATCH>`, optionally followed by a
+  pre-release suffix `-<identifiers>` as defined by Semantic Versioning 2.0.0, MUST start the
+  release process; other tags MUST NOT publish anything.
+- **RO-002**: Before building, the release process MUST run on the tagged commit the same checks
+  as CI (formatting, static analysis, the full test suite and Aprumo's self-audit) and MUST stop
+  without publishing if any fails.
+- **RO-003**: The release process MUST publish only tags whose commit is on the `main` branch.
+- **RO-004**: A release MUST contain one executable for each supported platform — Windows, Linux
+  and macOS, each on amd64 and arm64 — with a predictable name `aprumo-<os>-<arch>` (`.exe` on
+  Windows), so a download address can be written from the version, system and processor alone.
+- **RO-005**: A release MUST contain a checksums file listing the SHA-256 digest of every other
+  file in the release, in a format that standard command-line tools on Linux, macOS and Windows
+  can check.
+- **RO-006**: A release MUST contain a copy of the license.
+- **RO-007**: A release MUST be published whole or not at all: if any build, check or upload
+  fails, no published release may contain a partial set of files.
+- **RO-008**: Published release files MUST NOT be replaced or deleted by the release process; a
+  run for a version that is already published MUST fail.
+- **RO-009**: A release whose tag has a pre-release suffix MUST be marked as a pre-release.
+- **RO-010**: Each release MUST carry release notes taken from the repository's changelog entry
+  for that version; a release with no matching entry MUST NOT be published.
+- **RO-011**: Release notes for a version with breaking changes (as defined in RO-014) MUST list
+  them in a separate section, each with its migration steps.
+- **RO-012**: Building the same tag twice with the same toolchain version MUST produce
+  byte-identical executables, and the toolchain version used MUST be recorded in the release
+  notes or the release run.
+- **RO-013**: The repository MUST publish a versioning policy (with its pt-BR reading copy) that
+  follows Semantic Versioning 2.0.0, states that before `1.0.0` a breaking change increases the
+  minor number and from `1.0.0` on the major number, and defines Aprumo's public contract as: the
+  command line (commands, flags, exit codes), the configuration file, the link conventions of each
+  language, how results are matched to tests, the rule set and what each rule reports, and the
+  JSON report schema.
+- **RO-014**: The versioning policy MUST define a breaking change as any change to the public
+  contract that can make an existing, unchanged repository go from passing the audit to failing
+  it, from running to not running (exit code 2), or that removes or renames something a script may
+  read (a JSON report field, a command, a flag, an exit code). A new rule therefore ships off by
+  default (opt-in) in a minor or patch release; turning a rule on by default later is breaking.
+  Adding a new optional JSON field or support for a new language is not breaking.
+- **RO-019**: The versioning policy MUST require that every opt-in rule be announced in the
+  release notes of the version that adds it and listed in the README's rule table with whether it
+  is on or off by default, and that a user can turn it on through configuration. The mechanism
+  for turning rules on is defined by the first feature that adds an opt-in rule.
+- **RO-015**: The README and its pt-BR copy MUST document installation of a pinned version from
+  the releases: on Windows (PowerShell), on Linux and on macOS, including verification against the
+  checksums file and the list of supported systems.
+- **RO-016**: The README and its pt-BR copy MUST give a copyable CI step for GitHub Actions that
+  installs a pinned version on Ubuntu and on Windows runners, and recommend pinning over "latest"
+  with the reason. The step MUST download the pinned binary, verify it against the checksums
+  file and put it on the job's path, without any third-party action or tool beyond what the runner
+  provides.
+- **RO-017**: The README and its pt-BR copy MUST give two copyable pre-push Git hooks that work
+  with the shell Git uses on Windows, Linux and macOS and stop the push when `aprumo audit` exits
+  non-zero: a quick one that audits the test results already on disk, and a full one that first
+  runs the project's tests to produce fresh results (showing the .NET and the Go test commands).
+  The README MUST explain the trade-off (speed against possibly stale results), recommend the
+  quick hook for daily work, and state that CI runs the full check and is the enforcing gate
+  (Constitution, Principle III).
+- **RO-018**: The README and its pt-BR copy MAY document installing with the Go tool at a version
+  tag, stating that the downloaded binaries are the supported route.
+
+### Key Entities
+
+- **Release**: one published version of Aprumo, named by its tag (`vX.Y.Z[-pre]`); holds six
+  executables, a checksums file, the license and release notes; stable or pre-release; never
+  modified once published.
+- **Changelog entry**: the section of the repository's changelog for one version; the single
+  source of that release's notes, with a breaking-changes section when there are any.
+- **Versioning policy**: the document that defines the public contract, what counts as breaking,
+  and how version numbers move.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: From pushing a version tag to a published release takes under 15 minutes, with no
+  manual step after the push.
+- **SC-002**: A developer on Windows, Linux or macOS goes from reading the README's install section
+  to running `aprumo version` on a pinned, checksum-verified binary in under 5 minutes, with no Go
+  toolchain installed.
+- **SC-003**: The documented CI step installs a pinned version in under 30 seconds on both Ubuntu
+  and Windows runners.
+- **SC-004**: 6 of 6 supported platforms have a binary in every release, and 100% of the files in
+  a release are listed in its checksums file.
+- **SC-005**: 0 releases are published from a commit whose checks fail, or with a missing platform
+  binary or missing notes.
+- **SC-006**: Rebuilding a published tag yields the same SHA-256 digests as the published
+  checksums file for all 6 executables.
+- **SC-007**: For 100% of the change examples in the versioning policy, a reader can tell from the
+  policy alone whether the change is breaking.
+
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: Does a new audit rule that is on by default count as a breaking change? → A: New rules ship
+  off by default (opt-in) in a minor release; turning a rule on by default later is a breaking
+  change. Users learn about new rules from the release notes and the README's rule table, and
+  turn them on through configuration; once on, a rule checks the whole repository as it is now,
+  so no separate "retroactive" run is needed (RO-014, RO-019).
+- Q: How should another project's CI install Aprumo? → A: With a copyable step in the README that
+  downloads the pinned binary, verifies its checksum and puts it on the path (RO-016). A dedicated
+  GitHub Action that installs Aprumo is a later feature, recorded in the roadmap.
+- Q: Should the documented pre-push hook run the project's tests before auditing, or audit the
+  results already on disk? → A: Both variants are documented; the quick one (existing results) is
+  recommended for daily work, and CI runs the full check as the enforcing gate (RO-017).
+
+## Assumptions
+
+- The first release is `v0.1.0`; while the version is below `1.0.0`, the public contract may still
+  change, but every breaking change is announced in the notes as RO-011 requires.
+- Executables are published as plain files, not archives, so installing is one download and one
+  checksum check.
+- Only the maintainer can push tags to the repository. Protecting tags with repository settings is
+  the maintainer's job, outside this feature.
+- The release process runs on GitHub's hosted automation, as CI does; it needs permission to
+  create releases only for that run.
+- The changelog lives in the repository and follows a common, human-readable format with one
+  section per version; its first entry is written for `v0.1.0`.
+- Package managers (winget, Homebrew, Scoop), code signing and notarization, container images, a
+  dedicated GitHub Action for installing Aprumo and the Spec Kit extension are out of scope (see [docs/roadmap.md](../../docs/roadmap.md)). Users on
+  macOS may need to allow an unsigned binary; the README says how.
+- Aprumo's audit behavior, configuration and report formats do not change in this feature; the
+  only program change is how the version is reported (FR-001 to FR-005).

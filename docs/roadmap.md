@@ -26,9 +26,12 @@
    the CLI — an audit command, hooks after `/speckit-tasks` and `/speckit-implement`, a CI
    template. Hard blocking stays in the Git hook and CI (exit code). See
    [discovery-notes.md](discovery-notes.md) §1–§2.
-3. **First real use in Refinei** (not an Aprumo spec): issues found there drive fixes.
-4. **New rules** (below), chosen by what Refinei shows is missing.
-5. **Language adapters** (below), when a project needs them.
+3. **Install action** (any time after distribution): a GitHub Action
+   (`uses: rafaelltlins/aprumo@vX.Y.Z`) that installs a pinned, checksum-verified Aprumo. Until
+   then, the README's copyable CI step from spec 003 is the way.
+4. **First real use in Refinei** (not an Aprumo spec): issues found there drive fixes.
+5. **New rules** (below), chosen by what Refinei shows is missing.
+6. **Language adapters** (below), when a project needs them.
 
 ## Future rules
 

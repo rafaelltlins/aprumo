@@ -28,10 +28,13 @@
    a CLI — um comando de auditoria, ganchos depois do `/speckit-tasks` e do `/speckit-implement`,
    um modelo de CI. O bloqueio de verdade continua no hook do Git e no CI (código de saída). Ver
    [discovery-notes.pt-BR.md](discovery-notes.pt-BR.md) §1–§2.
-3. **Primeiro uso real no Refinei** (não é spec do Aprumo): os issues encontrados lá guiam as
+3. **Action de instalação** (a qualquer momento após a distribuição): uma GitHub Action
+   (`uses: rafaelltlins/aprumo@vX.Y.Z`) que instala uma versão fixada e conferida do Aprumo. Até
+   lá, o passo copiável de CI do README, da spec 003, é o caminho.
+4. **Primeiro uso real no Refinei** (não é spec do Aprumo): os issues encontrados lá guiam as
    correções.
-4. **Regras novas** (abaixo), escolhidas pelo que o Refinei mostrar que falta.
-5. **Adaptadores de linguagem** (abaixo), quando um projeto precisar.
+5. **Regras novas** (abaixo), escolhidas pelo que o Refinei mostrar que falta.
+6. **Adaptadores de linguagem** (abaixo), quando um projeto precisar.
 
 ## Regras futuras
 
