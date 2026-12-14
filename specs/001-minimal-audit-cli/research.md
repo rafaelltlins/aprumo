@@ -191,7 +191,8 @@ Each entry resolves an unknown from the plan's Technical Context.
 ## R17. Performance (SC-004)
 
 - **Decision**: single-threaded, streaming file reads; no concurrency in this version. A
-  benchmark over a generated fixture (50 features, 1,000 requirements, 5,000 tests) guards the
-  5-second budget.
+  test over a generated fixture (50 features, 1,000 requirements, 5,000 tests) fails when the
+  full audit exceeds the 5-second budget; a Go benchmark on the same fixture tracks the trend
+  (benchmarks measure, they do not fail).
 - **Rationale**: the work is small file I/O and regex scanning; concurrency would add
   ordering risks (Principle I) for no measured gain. It can be added later behind sorted output.

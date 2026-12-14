@@ -35,12 +35,15 @@ test project and result files.
 | 9 | `trx-and-junit` | `bin/aprumo audit testdata/fixtures/trx-and-junit` | 1 | Test passed in TRX, failed in JUnit → not passed |
 | 10 | `invalid-config` | `bin/aprumo audit testdata/fixtures/invalid-config` | 2 | stdout empty; stderr names the unknown key |
 | 11 | `class-level-spec` | `bin/aprumo audit testdata/fixtures/class-level-spec` | 2 | stderr explains that `Spec` must be on methods |
-| 12 | any | `bin/aprumo audit --json out.json testdata/fixtures/orphan-test` | 1 | `out.json` validates against [report.schema.json](contracts/report.schema.json) |
+| 12 | `uncovered-requirement` | `bin/aprumo audit --json out.json testdata/fixtures/uncovered-requirement` | 1 | `out.json` validates against [report.schema.json](contracts/report.schema.json) |
+| 13 | `no-test-project` | `bin/aprumo audit testdata/fixtures/no-test-project` | 1 | Every requirement reported as `requirement-without-test` (spec edge case) |
+| 14 | `no-specs` | `bin/aprumo audit testdata/fixtures/no-specs` | 2 | stdout empty; stderr says the specs directory was not found |
+| 15 | `uncovered-requirement` | `bin/aprumo audit --json <a spec.md of the fixture> testdata/fixtures/uncovered-requirement` | 2 | stderr says the path is an audit input; the spec.md is unchanged |
 
 ## Determinism check
 
 ```powershell
-1..10 | ForEach-Object { bin/aprumo audit testdata/fixtures/orphan-test | Out-String } |
+1..10 | ForEach-Object { bin/aprumo audit testdata/fixtures/uncovered-requirement | Out-String } |
   Sort-Object -Unique | Measure-Object | Select-Object -ExpandProperty Count
 ```
 

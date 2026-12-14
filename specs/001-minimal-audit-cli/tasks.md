@@ -42,7 +42,7 @@ reports in `testdata/golden/`.
 - [ ] T003 [P] Add .gitignore entries for Go build output (`bin/`, `*.exe`, `*.test`, `*.out`) and the local JSON report `out.json` in .gitignore
 - [ ] T004 [P] Add .editorconfig (UTF-8, LF, tabs for .go, 2 spaces for .md/.yml/.json) in .editorconfig
 - [ ] T005 [P] Add cross-compilation scripts for windows/linux/darwin × amd64/arm64 with `CGO_ENABLED=0` in scripts/build.ps1 (`#Requires -Version 7`) and scripts/build.sh (research R16)
-- [ ] T006 Add a GitHub Actions workflow that runs on push and pull_request: `gofmt -l .` (fails if any file is listed), `go vet ./...` and `go test ./...` on ubuntu-latest and windows-latest, in .github/workflows/ci.yml
+- [ ] T006 Add a GitHub Actions workflow that runs on push and pull_request: `gofmt -l .` (fails if any file is listed), `go vet ./...` and `go test ./...` on ubuntu-latest and windows-latest, with the Go version read from go.mod (`actions/setup-go` `go-version-file`); do it after T002 so the module has packages, in .github/workflows/ci.yml
 
 ---
 
@@ -65,8 +65,8 @@ reports in `testdata/golden/`.
 - [ ] T012 [P] [FR-001] [FR-002] [FR-003] [FR-018] Create Spec Kit 1.5.0 parser fixtures copied from real generated artifacts (spec.md with FR lines and "see FR-002" references, tasks.md with done/pending tasks and `[FR-NNN]` markers, sequential and timestamp feature directories, `.specify/init-options.json`) in internal/speckit/testdata/
 - [ ] T013 [P] [FR-001] [FR-002] Write failing tests for feature discovery, data-model.md `Feature.Key` derivation, requirement definition parsing, duplicate `Requirement.ID` and duplicate `Feature.Key` errors in internal/speckit/spec_test.go
 - [ ] T014 [P] [FR-003] Write failing tests for task parsing (data-model.md `Task.ID`, `Task.Done`, `Task.Cites` de-duplicated and sorted) and the "checkbox line without a T-ID" error in internal/speckit/tasks_test.go
-- [ ] T015 [FR-001] [FR-002] Implement feature discovery and requirement parsing (research R3, R5; data-model.md `Feature.Requirements` sorted by ID) in internal/speckit/spec.go
-- [ ] T016 [FR-003] Implement task parsing (research R4; data-model.md `Feature.Tasks` sorted by ID) in internal/speckit/tasks.go
+- [ ] T015 [FR-001] [FR-002] Implement feature discovery and requirement parsing (research R3, R5; data-model.md `Feature.Requirements` sorted by ID, `Requirement.Feature` = the feature key, `Requirement.Where` = the definition line) in internal/speckit/spec.go
+- [ ] T016 [FR-003] Implement task parsing (research R4; data-model.md `Feature.Tasks` sorted by ID, `Task.Feature` = the feature key, `Task.Where` = the task line) in internal/speckit/tasks.go
 - [ ] T017 [FR-018] Implement `.specify/init-options.json` version detection and the `SpecSource` adapter in internal/speckit/source.go
 
 ### .NET adapter (language)
@@ -76,7 +76,7 @@ reports in `testdata/golden/`.
 - [ ] T020 [P] [FR-004] [FR-005] Write failing tests for the C# scanner: data-model.md `Test.Name` (namespace + type + method, nested with `+`), `Link.Raw`, `Link.Key` (well-formed vs malformed values), class-level `Spec` error and non-literal value error, in internal/dotnet/scanner_test.go
 - [ ] T021 [FR-004] Implement test-project detection from .csproj content in internal/dotnet/project.go
 - [ ] T022 [FR-004] [FR-005] Implement the C# tokenizer that skips comments, strings and char literals in internal/dotnet/lexer.go (research R7 step 1)
-- [ ] T023 [FR-004] [FR-005] Implement the scanner (namespaces, types, attribute lists, `Spec` links) on top of the tokenizer, with data-model.md `Test.Links` de-duplicated and sorted, in internal/dotnet/scanner.go (research R7 steps 2–4)
+- [ ] T023 [FR-004] [FR-005] Implement the scanner (namespaces, types, attribute lists, `Spec` links) on top of the tokenizer, with data-model.md `Test.Links` de-duplicated and sorted, `Test.Where` = the method declaration line and `Link.Where` = the attribute line, in internal/dotnet/scanner.go (research R7 steps 2–4)
 - [ ] T024 [FR-004] Implement the `TestSource` adapter that scans every test project in internal/dotnet/source.go
 
 ### Audit flow and CLI skeleton
@@ -183,14 +183,14 @@ backed by a failing test and exits 1 (quickstart.md scenarios 6–9).
 
 ### Implementation for User Story 3
 
-- [ ] T056 [P] [US3] [FR-006] Implement the TRX reader (research R8, R9) in internal/results/trx/trx.go
-- [ ] T057 [P] [US3] [FR-006] Implement the JUnit XML reader (research R8, R10) in internal/results/junit/junit.go
+- [ ] T056 [P] [US3] [FR-006] Implement the TRX reader (research R8, R9; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/trx/trx.go
+- [ ] T057 [P] [US3] [FR-006] Implement the JUnit XML reader (research R8, R10; data-model.md `TestResult.Source` = the result file with line 0) in internal/results/junit/junit.go
 - [ ] T058 [US3] [FR-006] Implement default result-file discovery and the combined `ResultSource` (research R11; JUnit roots detected by element name; parse errors → exit 2) in internal/results/source.go
 - [ ] T059 [US3] [FR-011] Implement the aggregate outcome per test (data-model.md → TestResult, "passed only if every result passed") in internal/core/outcome.go
 - [ ] T060 [US3] [FR-010] Implement the `task-done-without-passing-test` rule (data-model.md `Task.Done`, `Task.Cites`; `Finding.Related` = unproven requirement keys; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/unproven_task.go
 - [ ] T061 [US3] [FR-010] Wire the result sources and register the rule in cmd/aprumo/run.go and make T050–T055 pass
 
-**Checkpoint**: All three rules and the gate work; quickstart.md scenarios 1–12 pass
+**Checkpoint**: All three rules and the gate work; quickstart.md scenarios 1–15 pass
 
 ---
 
@@ -198,7 +198,7 @@ backed by a failing test and exits 1 (quickstart.md scenarios 6–9).
 
 **Purpose**: Performance, documentation and final validation
 
-- [ ] T062 [P] Write a generator for a large fixture (50 features, 1,000 requirements, 5,000 tests) and a benchmark that fails above 5 s in internal/core/audit_bench_test.go (SC-004, research R17)
+- [ ] T062 [P] Write a generator for a large fixture (50 features, 1,000 requirements, 5,000 tests) a test that fails if the full audit takes longer than 5 s, and a benchmark for tracking, in internal/core/audit_perf_test.go (SC-004, research R17)
 - [ ] T063 [P] Write the English README (what Aprumo checks, install/build, conventions summary linking contracts/conventions.md, Git hook and CI examples, exit codes) in README.md
 - [ ] T064 [P] Write the pt-BR reading copy of the README, same content and version, in README.pt-BR.md (constitution → pt-BR reading copies)
 - [ ] T065 Run `gofmt -l .`, `go vet ./...` and `go test ./...` and fix every issue
@@ -240,7 +240,7 @@ their only shared file is cmd/aprumo/run.go (one registration line each).
 
 ### Parallel Opportunities
 
-- Setup: T003, T004, T005 (T006 after T001)
+- Setup: T003, T004, T005 (T006 after T002)
 - Foundational: T009–T011; the Spec Kit block (T012–T017) and the .NET block (T018–T024) run in
   parallel with each other
 - Tests of each story ([P] tasks) run in parallel
