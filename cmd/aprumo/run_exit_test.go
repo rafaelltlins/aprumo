@@ -148,9 +148,9 @@ func TestJSONRefusesInputFiles(t *testing.T) {
 
 // Spec: 001/FR-017
 func TestConfigOverrides(t *testing.T) {
-	// tests.projects: [] means "no test projects": every requirement is uncovered.
+	// tests.dotnet.projects: [] turns .NET off: every requirement is uncovered.
 	cfg := filepath.Join(t.TempDir(), "custom.yml")
-	if err := os.WriteFile(cfg, []byte("tests:\n  projects: []\n"), 0o644); err != nil {
+	if err := os.WriteFile(cfg, []byte("tests:\n  dotnet:\n    projects: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	r := runArgs("audit", "--config", cfg, fixture("clean"))
@@ -164,8 +164,8 @@ func TestConfigOverrides(t *testing.T) {
 	}
 	wantFailure(t, runArgs("audit", "--config", cfg, fixture("clean")), `specs directory "features" not found`)
 
-	// tests.projects selects projects by glob, without the test-project detection.
-	if err := os.WriteFile(cfg, []byte("tests:\n  projects:\n    - \"tests/**/*.csproj\"\n"), 0o644); err != nil {
+	// tests.dotnet.projects selects projects by glob, without the test-project detection.
+	if err := os.WriteFile(cfg, []byte("tests:\n  dotnet:\n    projects:\n      - \"tests/**/*.csproj\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if r := runArgs("audit", "--config", cfg, fixture("clean")); r.code != 0 {

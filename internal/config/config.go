@@ -27,9 +27,12 @@ type Config struct {
 	// or result files (spec 002, FR-011). It never applies to Specs or to the
 	// configuration file.
 	Exclude []string
-	// TestProjects lists .csproj globs. nil means "detect test projects";
-	// an empty, non-nil list means "no test projects".
-	TestProjects []string
+	// DotnetProjects lists .csproj globs (tests.dotnet.projects). nil means
+	// "detect test projects"; an empty, non-nil list turns .NET off.
+	DotnetProjects []string
+	// GoProjects lists go.mod globs (tests.go.projects). nil means "every
+	// go.mod"; an empty, non-nil list turns Go off.
+	GoProjects []string
 	// TestResults lists result-file globs. nil means the default search.
 	TestResults []string
 }
@@ -42,9 +45,15 @@ type file struct {
 	Specs   *string    `yaml:"specs"`
 	Exclude *[]located `yaml:"exclude"`
 	Tests   *struct {
-		Projects *[]string `yaml:"projects"`
-		Results  *[]string `yaml:"results"`
+		Dotnet  *language `yaml:"dotnet"`
+		Go      *language `yaml:"go"`
+		Results *[]string `yaml:"results"`
 	} `yaml:"tests"`
+}
+
+// language is the section of one audited language under "tests".
+type language struct {
+	Projects *[]string `yaml:"projects"`
 }
 
 // Load reads the configuration at path. When required is false a missing file
@@ -102,8 +111,15 @@ func Parse(name string, data []byte) (Config, error) {
 	}
 	if f.Tests != nil {
 		var err error
-		if c.TestProjects, err = globs(name, "tests.projects", f.Tests.Projects); err != nil {
-			return Config{}, err
+		if f.Tests.Dotnet != nil {
+			if c.DotnetProjects, err = globs(name, "tests.dotnet.projects", f.Tests.Dotnet.Projects); err != nil {
+				return Config{}, err
+			}
+		}
+		if f.Tests.Go != nil {
+			if c.GoProjects, err = globs(name, "tests.go.projects", f.Tests.Go.Projects); err != nil {
+				return Config{}, err
+			}
 		}
 		if c.TestResults, err = globs(name, "tests.results", f.Tests.Results); err != nil {
 			return Config{}, err
@@ -139,7 +155,7 @@ func nodeKind(n *yaml.Node) string {
 }
 
 var (
-	unknownKeyRe = regexp.MustCompile(`^line (\d+): field (\S+) not found in type .*$`)
+	unknownKeyRe = regexp.MustCompile(`^line (\d+): field (\S+) not found in type (.*)$`)
 	wrongTypeRe  = regexp.MustCompile("^line (\\d+): cannot unmarshal !!(\\w+) (?:`[^`]*` )?into (.*)$")
 	lineMsgRe    = regexp.MustCompile(`^line (\d+): (.*)$`)
 )
@@ -149,7 +165,7 @@ func yamlKind(s string) string {
 	switch {
 	case s == "seq" || strings.HasPrefix(s, "[]") || strings.HasPrefix(s, "*[]"):
 		return "a list"
-	case s == "map" || strings.HasPrefix(s, "struct") || strings.HasPrefix(s, "*struct"):
+	case s == "map" || strings.HasPrefix(s, "struct") || strings.HasPrefix(s, "*struct") || s == "config.language":
 		return "a mapping"
 	case s == "str" || s == "string":
 		return "a string"
@@ -172,7 +188,11 @@ func decodeError(name string, err error) error {
 	msgs := make([]string, 0, len(te.Errors))
 	for _, e := range te.Errors {
 		if m := unknownKeyRe.FindStringSubmatch(e); m != nil {
-			msgs = append(msgs, fmt.Sprintf("%s:%s: unknown key %q", name, m[1], m[2]))
+			msg := fmt.Sprintf("%s:%s: unknown key %q", name, m[1], m[2])
+			if m[2] == "projects" && strings.Contains(m[3], "Dotnet") { // a version 1 file
+				msg += "; test projects are set per language, for example tests.dotnet.projects"
+			}
+			msgs = append(msgs, msg)
 		} else if m := wrongTypeRe.FindStringSubmatch(e); m != nil {
 			msgs = append(msgs, fmt.Sprintf("%s:%s: wrong type: expected %s, got %s", name, m[1], yamlKind(m[3]), yamlKind(m[2])))
 		} else if m := lineMsgRe.FindStringSubmatch(e); m != nil {

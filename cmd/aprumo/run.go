@@ -105,12 +105,17 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	}
 	specs := &speckit.Source{Root: root, SpecsDir: cfg.Specs}
 	dotnetTests := &dotnet.Source{Root: root, Exclude: exclude}
-	if cfg.TestProjects != nil {
-		if dotnetTests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, exclude); err != nil {
+	if cfg.DotnetProjects != nil { // a setting for one language leaves the other detected
+		if dotnetTests.Projects, err = dotnet.MatchProjects(root, cfg.DotnetProjects, exclude); err != nil {
 			return fail(stderr, err)
 		}
 	}
 	goTests := &golang.Source{Root: root, Exclude: exclude}
+	if cfg.GoProjects != nil {
+		if goTests.Modules, err = golang.MatchModules(root, cfg.GoProjects, exclude); err != nil {
+			return fail(stderr, err)
+		}
+	}
 	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults, Exclude: exclude}
 
 	auditor := core.Auditor{

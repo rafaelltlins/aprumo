@@ -1,0 +1,5 @@
+# Selects the Go module explicitly; .NET test projects are still detected.
+tests:
+  go:
+    projects:
+      - go.mod

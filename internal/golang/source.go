@@ -131,3 +131,27 @@ func FindModules(root string, exclude core.Exclusion) ([]string, error) {
 	})
 	return mods, err
 }
+
+// MatchModules returns the go.mod files under root that match any of the globs
+// (tests.go.projects), in lexical order. go.mod files inside directories the
+// go tool ignores never match, and exclusion wins over the globs.
+func MatchModules(root string, globs []string, exclude core.Exclusion) ([]string, error) {
+	mods, err := FindModules(root, exclude)
+	if err != nil {
+		return nil, err
+	}
+	matched := []string{} // non-nil: a configured list that matches nothing selects no module
+	for _, m := range mods {
+		for _, g := range globs {
+			ok, err := core.MatchGlob(g, m)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				matched = append(matched, m)
+				break
+			}
+		}
+	}
+	return matched, nil
+}

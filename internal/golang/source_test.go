@@ -160,3 +160,30 @@ func TestSourceExclude(t *testing.T) {
 		t.Errorf("tests =\n%v\nwant\n%v", got, want)
 	}
 }
+
+// Spec: 002/FR-010
+func TestMatchModules(t *testing.T) {
+	root := filepath.Join("testdata", "repo")
+	ex, err := core.NewExclusion([]string{"app/nested"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		globs   []string
+		exclude core.Exclusion
+		want    []string
+	}{
+		{[]string{"app/go.mod"}, core.Exclusion{}, []string{"app/go.mod"}},
+		{[]string{"**/go.mod"}, core.Exclusion{}, []string{"app/go.mod", "app/nested/go.mod"}},
+		// Exclusion wins over a glob that selects the module.
+		{[]string{"**/go.mod"}, ex, []string{"app/go.mod"}},
+		// A go.mod inside testdata never matches.
+		{[]string{"app/testdata/**"}, core.Exclusion{}, []string{}},
+	}
+	for _, tc := range tests {
+		got, err := MatchModules(root, tc.globs, tc.exclude)
+		if err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("MatchModules(%v) = %v, %v; want %v", tc.globs, got, err, tc.want)
+		}
+	}
+}

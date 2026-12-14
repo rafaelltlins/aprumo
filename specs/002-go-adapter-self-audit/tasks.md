@@ -132,16 +132,16 @@ exits 0, FR-001 covered only by .NET and FR-002 only by Go (quickstart.md scenar
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] [FR-010] Rewrite the configuration tests for version 2 in internal/config/config_test.go: `tests.dotnet.projects` and `tests.go.projects` (absent = detect, list, empty list = off), unknown language key, and the migration hint for `tests.projects` (contracts/config.md)
-- [ ] T033 [P] [US3] [FR-010] Write failing tests for selecting Go modules by `go.mod` globs (no match inside `testdata`/`vendor`, exclusion wins) in internal/golang/source_test.go
-- [ ] T034 [P] [US3] [FR-009] [FR-010] Create fixtures testdata/fixtures/mixed-dotnet-go (with `go-only.yml`), invalid-config-language and invalid-config-v1 (quickstart.md scenarios 9–12)
-- [ ] T035 [US3] [FR-009] [FR-010] Write failing end-to-end tests with golden reports in cmd/aprumo/run_mixed_test.go, and move the `tests.projects` cases of cmd/aprumo/run_exit_test.go to `tests.dotnet.projects`
+- [X] T032 [P] [US3] [FR-010] Rewrite the configuration tests for version 2 in internal/config/config_test.go: `tests.dotnet.projects` and `tests.go.projects` (absent = detect, list, empty list = off), unknown language key, and the migration hint for `tests.projects` (contracts/config.md)
+- [X] T033 [P] [US3] [FR-010] Write failing tests for selecting Go modules by `go.mod` globs (no match inside `testdata`/`vendor`, exclusion wins) in internal/golang/source_test.go
+- [X] T034 [P] [US3] [FR-009] [FR-010] Create fixtures testdata/fixtures/mixed-dotnet-go (with `go-only.yml`), invalid-config-language and invalid-config-v1 (quickstart.md scenarios 9–12)
+- [X] T035 [US3] [FR-009] [FR-010] Write failing end-to-end tests with golden reports in cmd/aprumo/run_mixed_test.go, and move the `tests.projects` cases of cmd/aprumo/run_exit_test.go to `tests.dotnet.projects`
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] [FR-010] Implement configuration version 2 (data-model.md → Configuration.DotnetProjects, Configuration.GoProjects, Configuration.TestResults; nil ≠ empty; per-language sections; unknown-key hint) in internal/config/config.go; make T032 pass
-- [ ] T037 [US3] [FR-010] Implement module selection by globs (data-model.md → golang Source.Modules ← Configuration.GoProjects) in internal/golang/source.go; make T033 pass
-- [ ] T038 [US3] [FR-009] [FR-010] Wire per-language selection in cmd/aprumo/run.go; make T034–T035 pass
+- [X] T036 [US3] [FR-010] Implement configuration version 2 (data-model.md → Configuration.DotnetProjects, Configuration.GoProjects, Configuration.TestResults; nil ≠ empty; per-language sections; unknown-key hint) in internal/config/config.go; make T032 pass
+- [X] T037 [US3] [FR-010] Implement module selection by globs (data-model.md → golang Source.Modules ← Configuration.GoProjects) in internal/golang/source.go; make T033 pass
+- [X] T038 [US3] [FR-009] [FR-010] Wire per-language selection in cmd/aprumo/run.go; make T034–T035 pass
 
 **Checkpoint**: quickstart.md scenarios 9–12 pass; all earlier scenarios still pass
 
