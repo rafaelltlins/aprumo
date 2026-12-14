@@ -15,6 +15,8 @@ type Source struct {
 	// Projects lists repository-relative .csproj paths to scan. When nil, every
 	// project under Root that IsTestProject recognizes is scanned.
 	Projects []string
+	// Exclude lists paths whose projects and sources are never read.
+	Exclude core.Exclusion
 
 	inputs []string // files read by the last Tests call, repository-relative
 }
@@ -29,7 +31,7 @@ func (s *Source) Tests() ([]core.Test, error) {
 	projects := s.Projects
 	if projects == nil {
 		var err error
-		if projects, err = FindTestProjects(s.Root); err != nil {
+		if projects, err = FindTestProjects(s.Root, s.Exclude); err != nil {
 			return nil, err
 		}
 	}
@@ -53,7 +55,7 @@ func (s *Source) Tests() ([]core.Test, error) {
 		}
 		for _, t := range tests {
 			if prev, ok := byName[t.Name]; ok {
-				prev.Links = dedupeLinks(append(prev.Links, t.Links...))
+				prev.Links = core.DedupeLinks(append(prev.Links, t.Links...))
 				continue
 			}
 			t := t
@@ -76,9 +78,9 @@ func (s *Source) InputFiles() []string { return s.inputs }
 
 // MatchProjects returns the .csproj files under root that match any of the
 // globs, in lexical order. The test-project detection is not applied.
-func MatchProjects(root string, globs []string) ([]string, error) {
+func MatchProjects(root string, globs []string, exclude core.Exclusion) ([]string, error) {
 	projects := []string{} // non-nil: an empty result means "no test projects"
-	err := core.WalkFiles(root, func(rel string) error {
+	err := core.Walk{Root: root, Exclude: exclude}.Files(func(rel string) error {
 		if !strings.EqualFold(path.Ext(rel), ".csproj") {
 			return nil
 		}
@@ -103,19 +105,10 @@ func (s *Source) sourceFiles(projects []string) ([]string, error) {
 	seen := map[string]bool{}
 	var files []string
 	for _, proj := range projects {
-		dir := path.Dir(proj)
-		absDir := filepath.Join(s.Root, filepath.FromSlash(dir))
-		err := core.WalkFiles(absDir, func(rel string) error {
-			if !strings.EqualFold(path.Ext(rel), ".cs") {
-				return nil
-			}
-			full := rel
-			if dir != "." {
-				full = dir + "/" + rel
-			}
-			if !seen[full] {
-				seen[full] = true
-				files = append(files, full)
+		err := core.Walk{Root: s.Root, Start: path.Dir(proj), Exclude: s.Exclude}.Files(func(rel string) error {
+			if strings.EqualFold(path.Ext(rel), ".cs") && !seen[rel] {
+				seen[rel] = true
+				files = append(files, rel)
 			}
 			return nil
 		})

@@ -1,5 +1,7 @@
 package core
 
+import "sort"
+
 // SpecSet is what an SDD adapter returns: every feature, with its requirements
 // and tasks, and the SDD tool version found in the repository ("" if unknown).
 type SpecSet struct {
@@ -14,13 +16,13 @@ type SpecSource interface {
 }
 
 // TestSource finds tests and their requirement links in an audited language.
-// The first adapter is internal/dotnet.
+// The adapters are internal/dotnet and internal/golang; TestSources combines them.
 type TestSource interface {
 	Tests() ([]Test, error)
 }
 
 // ResultSource reads test outcomes from result files.
-// The first adapters are internal/results/trx and internal/results/junit.
+// The readers are internal/results/trx, internal/results/junit and internal/results/gotest.
 type ResultSource interface {
 	Results() ([]TestResult, error)
 }
@@ -36,4 +38,38 @@ type Input struct {
 type Check interface {
 	ID() RuleID
 	Check(in Input) []Finding
+}
+
+// TestSources combines several TestSource adapters (one per audited language)
+// into one. Tests calls each source in order, merges tests that share a name
+// (their links are united; the first location is kept) and returns them sorted
+// by name. The first error stops it.
+type TestSources []TestSource
+
+// Tests implements TestSource.
+func (ts TestSources) Tests() ([]Test, error) {
+	byName := map[string]*Test{}
+	var names []string
+	for _, src := range ts {
+		tests, err := src.Tests()
+		if err != nil {
+			return nil, err
+		}
+		for _, t := range tests {
+			if prev, ok := byName[t.Name]; ok {
+				prev.Links = DedupeLinks(append(prev.Links, t.Links...))
+				continue
+			}
+			t := t
+			t.Links = append([]Link(nil), t.Links...)
+			byName[t.Name] = &t
+			names = append(names, t.Name)
+		}
+	}
+	sort.Strings(names)
+	out := make([]Test, 0, len(names))
+	for _, n := range names {
+		out = append(out, *byName[n])
+	}
+	return out, nil
 }

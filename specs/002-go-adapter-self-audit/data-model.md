@@ -17,7 +17,9 @@ Entities not listed here are unchanged. Decisions are in [research.md](research.
 
 `core.ParseLink(raw string, where Location) Link` builds a link for every adapter: `Key` is the
 requirement key when `raw` matches `^(\d{3,}|\d{8}-\d{6})/(FR-\d{3,})$`, empty otherwise (a malformed
-link). `Raw` is the trimmed value as written.
+link). `Raw` is the value as given; an adapter whose syntax allows surrounding spaces (Go) trims
+them first, so .NET values keep spec 001's exact behavior. `core.DedupeLinks` removes repeated
+values and sorts by `Raw`.
 
 ### TestResult (changed identity rule)
 

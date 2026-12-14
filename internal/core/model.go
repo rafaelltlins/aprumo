@@ -58,7 +58,9 @@ func (t Task) Key() string { return t.Feature + "/" + t.ID }
 
 // Test is a test method that declares links to requirements.
 type Test struct {
-	Name  string // Namespace.Type.Method, nested types joined with "+"
+	// Name is the language's test identity: .NET "Namespace.Type.Method"
+	// (nested types joined with "+"); Go "<import path>.<function>".
+	Name  string
 	Links []Link // de-duplicated and sorted by Raw
 	Where Location
 }

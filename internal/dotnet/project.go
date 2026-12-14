@@ -21,10 +21,11 @@ func IsTestProject(csproj string) bool {
 	return isTestProjectRe.MatchString(csproj) || msTestSdkRe.MatchString(csproj) || testPackageRe.MatchString(csproj)
 }
 
-// FindTestProjects returns the repository-relative paths of every test project under root.
-func FindTestProjects(root string) ([]string, error) {
+// FindTestProjects returns the repository-relative paths of every test project
+// under root that is not excluded.
+func FindTestProjects(root string, exclude core.Exclusion) ([]string, error) {
 	var projects []string
-	err := core.WalkFiles(root, func(rel string) error {
+	err := core.Walk{Root: root, Exclude: exclude}.Files(func(rel string) error {
 		if !strings.EqualFold(filepath.Ext(rel), ".csproj") {
 			return nil
 		}

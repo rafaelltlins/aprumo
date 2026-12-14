@@ -99,7 +99,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	specs := &speckit.Source{Root: root, SpecsDir: cfg.Specs}
 	tests := dotnet.New(root)
 	if cfg.TestProjects != nil {
-		if tests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects); err != nil {
+		if tests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, core.Exclusion{}); err != nil {
 			return fail(stderr, err)
 		}
 	}

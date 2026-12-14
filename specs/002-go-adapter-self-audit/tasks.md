@@ -53,12 +53,12 @@ Go source that must fail to parse is written by tests into `t.TempDir()`, never 
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 [P] [FR-002] Write failing tests for `core.ParseLink` (well-formed values of both key forms, malformed values, trimming; data-model.md → Link.Key, Link.Raw) in internal/core/link_test.go
-- [ ] T004 [P] [FR-011] Write failing tests for the exclusion (pattern matches the path or a parent directory, `**/testdata`, excluded directory not entered, start directory inside the repository; data-model.md → Exclusion.patterns) in internal/core/walk_test.go
-- [ ] T005 [P] [FR-009] Write failing tests for `core.TestSources` (order of sources, merge of same-name tests with united links, sorted result, first error stops; data-model.md → TestSources) in internal/core/ports_test.go
-- [ ] T006 [FR-002] Implement `core.ParseLink` and the link pattern (data-model.md → Link.Key, Link.Raw) in internal/core/link.go; switch internal/dotnet/scanner.go to it and delete its private pattern (existing .NET tests must stay green)
-- [ ] T007 [FR-011] Add the exclusion type (data-model.md → Exclusion.patterns) and the start-directory/exclusion parameters to `WalkFiles` in internal/core/walk.go; update every caller (internal/dotnet, internal/results) with an empty exclusion so behavior is unchanged; internal/speckit does not use `WalkFiles` and stays untouched (FR-012)
-- [ ] T008 [FR-009] Implement `core.TestSources` in internal/core/ports.go and update the `Test.Name` comment in internal/core/model.go for Go identities (data-model.md → Test)
+- [X] T003 [P] [FR-002] Write failing tests for `core.ParseLink` (well-formed values of both key forms, malformed values, trimming; data-model.md → Link.Key, Link.Raw) in internal/core/link_test.go
+- [X] T004 [P] [FR-011] Write failing tests for the exclusion (pattern matches the path or a parent directory, `**/testdata`, excluded directory not entered, start directory inside the repository; data-model.md → Exclusion.patterns) in internal/core/walk_test.go
+- [X] T005 [P] [FR-009] Write failing tests for `core.TestSources` (order of sources, merge of same-name tests with united links, sorted result, first error stops; data-model.md → TestSources) in internal/core/ports_test.go
+- [X] T006 [FR-002] Implement `core.ParseLink` and the link pattern (data-model.md → Link.Key, Link.Raw) in internal/core/link.go; switch internal/dotnet/scanner.go to it and delete its private pattern (existing .NET tests must stay green)
+- [X] T007 [FR-011] Add the exclusion type (data-model.md → Exclusion.patterns) and the start-directory/exclusion parameters to `WalkFiles` in internal/core/walk.go; update every caller (internal/dotnet, internal/results) with an empty exclusion so behavior is unchanged; internal/speckit does not use `WalkFiles` and stays untouched (FR-012)
+- [X] T008 [FR-009] Implement `core.TestSources` in internal/core/ports.go and update the `Test.Name` comment in internal/core/model.go for Go identities (data-model.md → Test)
 
 **Checkpoint**: `go test ./...` is green with no behavior change; the core is ready for a second language
 

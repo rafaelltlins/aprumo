@@ -78,3 +78,70 @@ func TestValidateGlob(t *testing.T) {
 		}
 	}
 }
+
+// Spec: 002/FR-011
+func TestExclusion(t *testing.T) {
+	ex, err := NewExclusion([]string{"**/testdata", "samples/*.trx"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		rel  string
+		want bool
+	}{
+		{"testdata", true},
+		{"testdata/x/a.csproj", true},
+		{"internal/golang/testdata/m/go.mod", true},
+		{"samples/bad.trx", true},
+		{"samples/sub/bad.trx", false},
+		{"src/app.go", false},
+		{"testdatax/a.go", false},
+	}
+	for _, tc := range tests {
+		if got := ex.Excluded(tc.rel); got != tc.want {
+			t.Errorf("Excluded(%q) = %v, want %v", tc.rel, got, tc.want)
+		}
+	}
+	if (Exclusion{}).Excluded("anything") {
+		t.Error("the empty exclusion excludes nothing")
+	}
+	for _, bad := range []string{"", "/abs", "../up", "a/[/b"} {
+		if _, err := NewExclusion([]string{bad}); err == nil {
+			t.Errorf("NewExclusion(%q) = nil error, want error", bad)
+		}
+	}
+}
+
+// Spec: 002/FR-011
+func TestWalkExcludesAndStarts(t *testing.T) {
+	root := t.TempDir()
+	writeFiles(t, root, "a/x.cs", "a/testdata/y.cs", "b/z.cs", "b/skip/w.cs", "samples/c.cs")
+	ex, err := NewExclusion([]string{"**/testdata", "samples"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	collect := func(w Walk) []string {
+		t.Helper()
+		var got []string
+		if err := w.Files(func(rel string) error { got = append(got, rel); return nil }); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if got, want := collect(Walk{Root: root, Exclude: ex}), []string{"a/x.cs", "b/skip/w.cs", "b/z.cs"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("excluded walk = %v, want %v", got, want)
+	}
+	// A start directory keeps paths repository-relative, so patterns still match.
+	if got, want := collect(Walk{Root: root, Start: "a", Exclude: ex}), []string{"a/x.cs"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("walk from a = %v, want %v", got, want)
+	}
+	// A start directory that is itself excluded yields nothing.
+	if got := collect(Walk{Root: root, Start: "samples", Exclude: ex}); len(got) != 0 {
+		t.Errorf("walk from excluded start = %v, want nothing", got)
+	}
+	// SkipDir prunes extra directories (used by the Go adapter).
+	skip := func(rel, name string) bool { return name == "skip" }
+	if got, want := collect(Walk{Root: root, Start: "b", SkipDir: skip}), []string{"b/z.cs"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("walk with SkipDir = %v, want %v", got, want)
+	}
+}
