@@ -49,24 +49,28 @@ func TestAuditUS1(t *testing.T) {
 		{"no-test-project", 1},
 	}
 	for _, tc := range tests {
-		t.Run(tc.fixture, func(t *testing.T) {
-			var stdout, stderr bytes.Buffer
-			code := run([]string{"audit", fixture(tc.fixture)}, &stdout, &stderr)
-			if code != tc.wantExit {
-				t.Errorf("exit = %d, want %d (stderr: %s)", code, tc.wantExit, stderr.String())
-			}
-			if stderr.Len() != 0 {
-				t.Errorf("stderr = %q, want empty", stderr.String())
-			}
-			golden(t, tc.fixture+".txt", stdout.Bytes())
+		t.Run(tc.fixture, func(t *testing.T) { auditGolden(t, tc.fixture, tc.wantExit) })
+	}
+}
 
-			// Determinism: a second run gives the same bytes.
-			var again bytes.Buffer
-			run([]string{"audit", fixture(tc.fixture)}, &again, &bytes.Buffer{})
-			if !bytes.Equal(stdout.Bytes(), again.Bytes()) {
-				t.Error("second run produced a different report")
-			}
-		})
+// auditGolden audits a fixture, checks the exit code, compares the text report
+// with its golden file and checks that a second run gives the same bytes.
+func auditGolden(t *testing.T, name string, wantExit int) {
+	t.Helper()
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"audit", fixture(name)}, &stdout, &stderr)
+	if code != wantExit {
+		t.Errorf("exit = %d, want %d (stderr: %s)", code, wantExit, stderr.String())
+	}
+	if stderr.Len() != 0 {
+		t.Errorf("stderr = %q, want empty", stderr.String())
+	}
+	golden(t, name+".txt", stdout.Bytes())
+
+	var again bytes.Buffer
+	run([]string{"audit", fixture(name)}, &again, &bytes.Buffer{})
+	if !bytes.Equal(stdout.Bytes(), again.Bytes()) {
+		t.Error("second run produced a different report")
 	}
 }
 

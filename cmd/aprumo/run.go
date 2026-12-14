@@ -108,6 +108,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 func checks() []core.Check {
 	return []core.Check{
 		rules.UncoveredRequirement{},
+		rules.OrphanLink{},
 	}
 }
 

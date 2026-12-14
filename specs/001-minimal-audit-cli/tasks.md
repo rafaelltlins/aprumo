@@ -151,14 +151,14 @@ scenarios 4 and 5).
 
 ### Tests for User Story 2
 
-- [ ] T045 [P] [US2] [FR-009] Create fixtures testdata/fixtures/orphan-test (one valid and one missing link on the same test) and testdata/fixtures/malformed-link (value `FR-003` without feature)
-- [ ] T046 [P] [US2] [FR-009] Write failing rule tests (missing requirement, malformed value, test with one valid and one dangling link, duplicate link counted once) in internal/rules/orphan_link_test.go
-- [ ] T047 [P] [US2] [FR-009] Write failing end-to-end tests with golden reports for both fixtures in cmd/aprumo/run_us2_test.go
+- [X] T045 [P] [US2] [FR-009] Create fixtures testdata/fixtures/orphan-test (one valid and one missing link on the same test) and testdata/fixtures/malformed-link (value `FR-003` without feature)
+- [X] T046 [P] [US2] [FR-009] Write failing rule tests (missing requirement, malformed value, test with one valid and one dangling link, duplicate link counted once) in internal/rules/orphan_link_test.go
+- [X] T047 [P] [US2] [FR-009] Write failing end-to-end tests with golden reports for both fixtures in cmd/aprumo/run_us2_test.go
 
 ### Implementation for User Story 2
 
-- [ ] T048 [US2] [FR-009] Implement the `orphan-test` rule (data-model.md `Link.Key` empty or unresolved → finding; `Finding.Related` = `[Link.Raw]`; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/orphan_link.go
-- [ ] T049 [US2] [FR-009] Register the rule in the audit flow in cmd/aprumo/run.go and make T045–T047 pass
+- [X] T048 [US2] [FR-009] Implement the `orphan-test` rule (data-model.md `Link.Key` empty or unresolved → finding; `Finding.Related` = `[Link.Raw]`; build data-model.md `Finding.Message` from the finding's own fields only) in internal/rules/orphan_link.go
+- [X] T049 [US2] [FR-009] Register the rule in the audit flow in cmd/aprumo/run.go and make T045–T047 pass
 
 **Checkpoint**: User Stories 1, 4 and 2 work independently
 
