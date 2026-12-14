@@ -198,11 +198,11 @@ backed by a failing test and exits 1 (quickstart.md scenarios 6–9).
 
 **Purpose**: Performance, documentation and final validation
 
-- [ ] T062 [P] Write a generator for a large fixture (50 features, 1,000 requirements, 5,000 tests) a test that fails if the full audit takes longer than 5 s, and a benchmark for tracking, in internal/core/audit_perf_test.go (SC-004, research R17)
-- [ ] T063 [P] Write the English README (what Aprumo checks, install/build, conventions summary linking contracts/conventions.md, Git hook and CI examples, exit codes) in README.md
-- [ ] T064 [P] Write the pt-BR reading copy of the README, same content and version, in README.pt-BR.md (constitution → pt-BR reading copies)
-- [ ] T065 Run `gofmt -l .`, `go vet ./...` and `go test ./...` and fix every issue
-- [ ] T066 Run every scenario in specs/001-minimal-audit-cli/quickstart.md, including the determinism, read-only and gate checks, and record the results in specs/001-minimal-audit-cli/quickstart.md
+- [X] T062 [P] Write a generator for a large fixture (50 features, 1,000 requirements, 5,000 tests) a test that fails if the full audit takes longer than 5 s, and a benchmark for tracking, in internal/core/audit_perf_test.go (SC-004, research R17)
+- [X] T063 [P] Write the English README (what Aprumo checks, install/build, conventions summary linking contracts/conventions.md, Git hook and CI examples, exit codes) in README.md
+- [X] T064 [P] Write the pt-BR reading copy of the README, same content and version, in README.pt-BR.md (constitution → pt-BR reading copies)
+- [X] T065 Run `gofmt -l .`, `go vet ./...` and `go test ./...` and fix every issue
+- [X] T066 Run every scenario in specs/001-minimal-audit-cli/quickstart.md, including the determinism, read-only and gate checks, and record the results in specs/001-minimal-audit-cli/quickstart.md
 
 ---
 

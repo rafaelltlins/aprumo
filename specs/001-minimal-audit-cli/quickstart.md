@@ -64,3 +64,33 @@ bin/aprumo audit; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 
 Expected: the hook or pipeline step fails on exit 1 or 2 and passes on 0.
+
+## Validation results
+
+Run on 2026-12-14 (T066) with `bin/aprumo.exe` built from branch `001-minimal-audit-cli`, on
+Windows 11 with Go 1.27.4. `gofmt -l .` was empty, and `go vet ./...` and `go test ./...` passed.
+
+| # | Fixture | Exit | Report (last line or stderr) | Result |
+|---|---|---|---|---|
+| 1 | `clean` | 0 | `Result: no findings` | Pass |
+| 2 | `uncovered-requirement` | 1 | One `requirement-without-test`: `001/FR-003` | Pass |
+| 3 | `same-id-two-features` | 1 | Only `002/FR-001` uncovered | Pass |
+| 4 | `orphan-test` | 1 | One `orphan-test` naming `001/FR-099`; no `requirement-without-test` | Pass |
+| 5 | `malformed-link` | 1 | `orphan-test` naming `"FR-003"`, plus `001/FR-003` uncovered | Pass |
+| 6 | `task-failing-test` | 1 | Only `001/T002` reported | Pass |
+| 7 | `task-partial-evidence` | 1 | `001/T005` reported for `001/FR-004` only | Pass |
+| 8 | `theory-one-case-fails` | 1 | `001/T001` reported (one theory case failed) | Pass |
+| 9 | `trx-and-junit` | 1 | `001/T001` reported (passed in TRX, failed in JUnit) | Pass |
+| 10 | `invalid-config` | 2 | `aprumo: error: aprumo.yml:3: unknown key "project"`; stdout empty | Pass |
+| 11 | `class-level-spec` | 2 | `aprumo: error: tests/Sample.Tests/NameTests.cs:5: Spec attribute must be on a test method, …` | Pass |
+| 12 | `uncovered-requirement` + `--json` | 1 | `out.json` written; validated against the schema by `internal/report/json_test.go` | Pass |
+| 13 | `no-test-project` | 1 | 3 `requirement-without-test`, plus 2 done tasks without a passing test | Pass |
+| 14 | `no-specs` | 2 | `aprumo: error: specs directory "specs" not found` | Pass |
+| 15 | `uncovered-requirement` + `--json <its spec.md>` | 2 | `… is an audit input; choose another file`; spec.md unchanged | Pass |
+
+- **Determinism**: 10 runs on `uncovered-requirement` gave 1 distinct report.
+- **Read-only**: `git status --porcelain testdata/fixtures` was empty after all runs.
+- **Gate**: the PowerShell gate passed on `clean` and failed with exit 1 on
+  `uncovered-requirement`.
+- **Performance (SC-004)**: the generated repository (50 features, 1,000 requirements, 5,000
+  tests) was audited in 133 ms against a 5 s budget (`internal/core/audit_perf_test.go`).
