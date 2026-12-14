@@ -56,7 +56,7 @@ Go source that must fail to parse is written by tests into `t.TempDir()`, never 
 - [ ] T003 [P] [FR-002] Write failing tests for `core.ParseLink` (well-formed values of both key forms, malformed values, trimming; data-model.md → Link.Key, Link.Raw) in internal/core/link_test.go
 - [ ] T004 [P] [FR-011] Write failing tests for the exclusion (pattern matches the path or a parent directory, `**/testdata`, excluded directory not entered, start directory inside the repository; data-model.md → Exclusion.patterns) in internal/core/walk_test.go
 - [ ] T005 [P] [FR-009] Write failing tests for `core.TestSources` (order of sources, merge of same-name tests with united links, sorted result, first error stops; data-model.md → TestSources) in internal/core/ports_test.go
-- [ ] T006 [FR-002] Implement `core.ParseLink` and the link pattern (data-model.md → Link.Key) in internal/core/link.go; switch internal/dotnet/scanner.go to it and delete its private pattern (existing .NET tests must stay green)
+- [ ] T006 [FR-002] Implement `core.ParseLink` and the link pattern (data-model.md → Link.Key, Link.Raw) in internal/core/link.go; switch internal/dotnet/scanner.go to it and delete its private pattern (existing .NET tests must stay green)
 - [ ] T007 [FR-011] Add the exclusion type (data-model.md → Exclusion.patterns) and the start-directory/exclusion parameters to `WalkFiles` in internal/core/walk.go; update every caller (internal/dotnet, internal/results) with an empty exclusion so behavior is unchanged; internal/speckit does not use `WalkFiles` and stays untouched (FR-012)
 - [ ] T008 [FR-009] Implement `core.TestSources` in internal/core/ports.go and update the `Test.Name` comment in internal/core/model.go for Go identities (data-model.md → Test)
 
@@ -87,9 +87,9 @@ exits 1 (quickstart.md scenario 2).
 
 - [ ] T018 [P] [US1] [FR-004] [FR-005] Implement module discovery and the `module` directive reader in internal/golang/module.go (data-model.md → Module.Path, Module.File, Module.Dir; Module.Path required)
 - [ ] T019 [P] [US1] [FR-001] [FR-002] [FR-003] Implement the scanner with `go/parser` and `go/ast` in internal/golang/scanner.go (research R2–R4)
-- [ ] T020 [US1] [FR-004] [FR-005] Implement `golang.Source` (data-model.md → Source.Modules, Source.Exclude; packages, identities, merge, `InputFiles`) in internal/golang/source.go; make T010–T011 pass
-- [ ] T021 [P] [US1] [FR-006] [FR-007] Implement the Go JSON reader (data-model.md → gotest event.Action, event.Package, event.Test) in internal/results/gotest/gotest.go; make T013 pass
-- [ ] T022 [P] [US1] [FR-007] Change `ResultTestName` in internal/core/outcome.go to cut at the first `(` or `/`; make T014 pass
+- [ ] T020 [US1] [FR-004] [FR-005] Implement `golang.Source` (data-model.md → Source.Modules, Source.Exclude, Test.Name, Test.Links; packages, identities, merge, `InputFiles`) in internal/golang/source.go; make T010–T011 pass
+- [ ] T021 [P] [US1] [FR-006] [FR-007] Implement the Go JSON reader (data-model.md → gotest event.Action, event.Package, event.Test; TestResult.Name, TestResult.Outcome) in internal/results/gotest/gotest.go; make T013 pass
+- [ ] T022 [P] [US1] [FR-007] Change `ResultTestName` (data-model.md → TestResult.Name) in internal/core/outcome.go to cut at the first `(` or `/`; make T014 pass
 - [ ] T023 [US1] [FR-008] Add content sniffing and the `*.json` default search to internal/results/source.go (data-model.md → results Source.Globs), calling the gotest reader; make T015 pass
 - [ ] T024 [US1] [FR-001] [FR-006] Wire `core.TestSources{dotnet, golang}` and the Go input files (`--json` input check) in cmd/aprumo/run.go; make T016–T017 pass
 
