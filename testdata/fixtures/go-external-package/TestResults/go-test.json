@@ -1,0 +1,6 @@
+{"Action":"start","Package":"example.com/ext/name"}
+{"Action":"run","Package":"example.com/ext/name","Test":"TestRejectsEmpty"}
+{"Action":"pass","Package":"example.com/ext/name","Test":"TestRejectsEmpty","Elapsed":0}
+{"Action":"run","Package":"example.com/ext/name","Test":"TestAccepts"}
+{"Action":"pass","Package":"example.com/ext/name","Test":"TestAccepts","Elapsed":0}
+{"Action":"pass","Package":"example.com/ext/name","Elapsed":0.1}

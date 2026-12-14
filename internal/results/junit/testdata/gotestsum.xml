@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="4" failures="1">
+  <testsuite name="example.com/app/name" tests="4" failures="1">
+    <testcase classname="example.com/app/name" name="TestParse" time="0.00"><failure message="Failed" type="">sub failed</failure></testcase>
+    <testcase classname="example.com/app/name" name="TestParse/empty" time="0.00"><failure message="Failed" type="">x</failure></testcase>
+    <testcase classname="example.com/app/name" name="TestParse/spaces" time="0.00"></testcase>
+    <testcase classname="example.com/app/name" name="TestTrim" time="0.00"></testcase>
+  </testsuite>
+</testsuites>

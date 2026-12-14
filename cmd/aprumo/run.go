@@ -13,6 +13,7 @@ import (
 	"github.com/rafaelltlins/aprumo/internal/config"
 	"github.com/rafaelltlins/aprumo/internal/core"
 	"github.com/rafaelltlins/aprumo/internal/dotnet"
+	"github.com/rafaelltlins/aprumo/internal/golang"
 	"github.com/rafaelltlins/aprumo/internal/report"
 	"github.com/rafaelltlins/aprumo/internal/results"
 	"github.com/rafaelltlins/aprumo/internal/rules"
@@ -97,17 +98,18 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	}
 
 	specs := &speckit.Source{Root: root, SpecsDir: cfg.Specs}
-	tests := dotnet.New(root)
+	dotnetTests := dotnet.New(root)
 	if cfg.TestProjects != nil {
-		if tests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, core.Exclusion{}); err != nil {
+		if dotnetTests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, core.Exclusion{}); err != nil {
 			return fail(stderr, err)
 		}
 	}
+	goTests := golang.New(root)
 	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults}
 
 	auditor := core.Auditor{
 		Specs:            specs,
-		Tests:            tests,
+		Tests:            core.TestSources{dotnetTests, goTests},
 		Results:          resultFiles,
 		Checks:           checks(),
 		Version:          version,
@@ -126,7 +128,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	}
 	if *jsonPath != "" {
 		inputs := []string{cfgFile}
-		for _, rel := range concat(specs.InputFiles(), tests.InputFiles(), resultFiles.InputFiles()) {
+		for _, rel := range concat(specs.InputFiles(), dotnetTests.InputFiles(), goTests.InputFiles(), resultFiles.InputFiles()) {
 			inputs = append(inputs, filepath.Join(root, filepath.FromSlash(rel)))
 		}
 		if isInput(*jsonPath, inputs) {

@@ -73,3 +73,28 @@ func TestLocationString(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+// Spec: 002/FR-006
+func TestDecodeText(t *testing.T) {
+	utf16le := []byte{0xFF, 0xFE, 'a', 0, '\r', 0, '\n', 0, 0xE9, 0}
+	utf16be := []byte{0xFE, 0xFF, 0, 'a', 0, '\n', 0, 0xE9}
+	tests := []struct {
+		name string
+		in   []byte
+		want string
+	}{
+		{"utf-8", []byte("a\r\né"), "a\né"},
+		{"utf-8 BOM", []byte("\xEF\xBB\xBFa\n"), "a\n"},
+		{"utf-16 LE", utf16le, "a\né"},
+		{"utf-16 BE", utf16be, "a\né"},
+	}
+	for _, tc := range tests {
+		got, err := DecodeText(tc.in)
+		if err != nil || got != tc.want {
+			t.Errorf("%s: DecodeText = %q, %v; want %q", tc.name, got, err, tc.want)
+		}
+	}
+	if _, err := DecodeText([]byte{0xFF, 0xFE, 'a'}); err == nil {
+		t.Error("odd-length UTF-16 must be an error")
+	}
+}

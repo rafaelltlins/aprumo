@@ -1,0 +1,10 @@
+{"Action":"run","Package":"example.com/app/name","Test":"TestParse"}
+{"Action":"run","Package":"example.com/app/name","Test":"TestParse/empty"}
+{"Action":"fail","Package":"example.com/app/name","Test":"TestParse/empty","Elapsed":0}
+{"Action":"run","Package":"example.com/app/name","Test":"TestParse/spaces"}
+{"Action":"pass","Package":"example.com/app/name","Test":"TestParse/spaces","Elapsed":0}
+{"Action":"fail","Package":"example.com/app/name","Test":"TestParse","Elapsed":0}
+{"Action":"run","Package":"example.com/app/name","Test":"TestTrim"}
+{"Action":"run","Package":"example.com/app/name","Test":"TestTrim/windows"}
+{"Action":"skip","Package":"example.com/app/name","Test":"TestTrim/windows","Elapsed":0}
+{"Action":"pass","Package":"example.com/app/name","Test":"TestTrim","Elapsed":0}

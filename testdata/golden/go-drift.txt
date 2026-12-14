@@ -1,0 +1,12 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (1)
+  specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.
+
+orphan-test (1)
+  name/name_test.go:14  example.com/drift/name.TestUnknownRequirement  Test links to 001/FR-099, which does not exist.
+
+task-done-without-passing-test (1)
+  specs/001-sample/tasks.md:4  001/T002  Task 001/T002 "Accept valid names in name/name.go" is done, but 001/FR-002 has no passing test.
+
+Result: 3 findings (requirement-without-test: 1, orphan-test: 1, task-done-without-passing-test: 1)

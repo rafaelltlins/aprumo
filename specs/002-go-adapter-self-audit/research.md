@@ -65,7 +65,8 @@ still hold unless a decision below replaces them.
 ## R5. Modules, packages and test identity (FR-004, FR-005)
 
 - **Decision**:
-  - **Modules**: every `go.mod` file found by the repository walk. The module path is read from
+  - **Modules**: every `go.mod` file found by the repository walk, outside directories the Go tool
+    ignores (`testdata`, `vendor`, `.`/`_` directories). The module path is read from
     its `module` directive (first `module <path>` line, `//` comments stripped, quoted paths
     accepted). A `go.mod` without a module directive is an input error. `go.work` is ignored.
   - **Packages of a module**: the module directory and its subdirectories, skipping
@@ -123,7 +124,10 @@ still hold unless a decision below replaces them.
   line starting with `{` (empty, blank or plain text only) is an empty Go stream. A `.json` file
   whose first `{` line is valid JSON without an `Action` is not a Go stream: ignored in the
   default search. A first `{` line that is not valid JSON is an input error in both modes (a
-  corrupt stream, spec edge cases). With `tests.results`, every matched file that is not
+  corrupt stream, spec edge cases), unless the whole file is one valid JSON document (for
+  example a pretty-printed settings file whose first line is a lone `{`): that is not a Go
+  stream either. A file with no `{` line that is one valid JSON document (`[]`) is not a Go
+  stream. With `tests.results`, every matched file that is not
   excluded (exclusion wins, R11) must be TRX, JUnit XML or a Go stream; anything else is an
   error. The format is chosen by content, not by extension: a first non-space byte `<` → XML
   sniffing as before; otherwise the first `{` line decides as above (and a non-`.json` file with

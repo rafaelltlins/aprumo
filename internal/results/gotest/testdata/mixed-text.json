@@ -1,0 +1,5 @@
+go: downloading example.com/dep v1.0.0
+{"Action":"run","Package":"example.com/app/name","Test":"TestA"}
+# example.com/app/name [build output]
+
+{"Action":"pass","Package":"example.com/app/name","Test":"TestA"}

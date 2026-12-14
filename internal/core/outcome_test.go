@@ -22,6 +22,7 @@ func TestAggregateOutcomes(t *testing.T) {
 }
 
 // Spec: 001/FR-006
+// Spec: 002/FR-007
 func TestResultTestName(t *testing.T) {
 	tests := []struct{ class, method, want string }{
 		{"App.Tests.NameTests", "Rejects", "App.Tests.NameTests.Rejects"},
@@ -29,6 +30,10 @@ func TestResultTestName(t *testing.T) {
 		{"App.Tests.NameTests, App.Tests, Version=1.0.0.0", "Rejects", "App.Tests.NameTests.Rejects"},
 		{"App.Tests.Outer+Nested", "App.Tests.Outer+Nested.Inner", "App.Tests.Outer+Nested.Inner"},
 		{"", "Bare", "Bare"},
+		// Go: the class is the import path; a subtest counts toward its top-level test.
+		{"example.com/app/name", "TestParse", "example.com/app/name.TestParse"},
+		{"example.com/app/name", "TestParse/empty/nested", "example.com/app/name.TestParse"},
+		{"App.Tests.NameTests", "Theory(path: \"a/b\")", "App.Tests.NameTests.Theory"},
 	}
 	for _, tc := range tests {
 		if got := ResultTestName(tc.class, tc.method); got != tc.want {

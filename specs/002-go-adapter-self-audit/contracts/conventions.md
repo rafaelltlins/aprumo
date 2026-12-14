@@ -33,8 +33,8 @@ func TestParse(t *testing.T) { ... }
 
 ## G2. Go tests and their identity
 
-- **Modules**: every `go.mod` in the repository (or those `tests.go.projects` selects), read for
-  its `module` directive.
+- **Modules**: every `go.mod` in the repository outside directories the Go tool ignores (or
+  those `tests.go.projects` selects), read for its `module` directive.
 - **Test files**: `*_test.go` files in the module's directories, except `testdata`, `vendor`,
   directories starting with `.` or `_`, directories with their own `go.mod`, and excluded paths.
   Build constraints are not evaluated.
@@ -58,7 +58,8 @@ gotestsum --junitfile TestResults/junit.xml ./...                # JUnit XML, th
 - **Go JSON stream** (`go test -json`): one JSON event per line. Lines that do not start with `{`
   are ignored; a `{` line that is not valid JSON is an error naming the file and line. A `.json`
   file with no `{` line is a valid, empty result. A `.json` file whose first `{` line is JSON but
-  not a Go test event (no `Action`) is not a Go result file. Only events with a `Test` field and
+  not a Go test event (no `Action`), or that is as a whole one JSON document (such as a
+  pretty-printed settings file), is not a Go result file. Only events with a `Test` field and
   action `run`, `pass`, `fail` or `skip` are used. UTF-8 (BOM allowed) or UTF-16 with a BOM.
 - Redirect only standard output into the file; `2>&1` is tolerated (plain-text lines are ignored)
   but not needed.

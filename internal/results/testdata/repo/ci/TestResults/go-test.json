@@ -1,0 +1,4 @@
+{"Action":"start","Package":"example.com/app/name"}
+{"Action":"run","Package":"example.com/app/name","Test":"TestA"}
+{"Action":"pass","Package":"example.com/app/name","Test":"TestA","Elapsed":0}
+{"Action":"pass","Package":"example.com/app/name","Elapsed":0.1}

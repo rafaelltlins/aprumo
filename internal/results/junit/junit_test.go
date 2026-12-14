@@ -84,3 +84,18 @@ func TestReadErrors(t *testing.T) {
 		}
 	}
 }
+
+// Spec: 002/FR-007
+func TestReadGoSubtests(t *testing.T) {
+	// gotestsum writes Go subtests as "TestX/case": they count toward TestX.
+	const p = "example.com/app/name."
+	want := []row{
+		{p + "TestParse", core.OutcomeFailed},
+		{p + "TestParse", core.OutcomeFailed},
+		{p + "TestParse", core.OutcomePassed},
+		{p + "TestTrim", core.OutcomePassed},
+	}
+	if got := rows(t, "gotestsum.xml"); !reflect.DeepEqual(got, want) {
+		t.Errorf("rows = %v, want %v", got, want)
+	}
+}

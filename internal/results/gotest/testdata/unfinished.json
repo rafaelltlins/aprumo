@@ -1,0 +1,4 @@
+{"Action":"run","Package":"example.com/app/name","Test":"TestPanics"}
+{"Action":"run","Package":"example.com/app/name","Test":"TestPanics/deep"}
+{"Action":"output","Package":"example.com/app/name","Test":"TestPanics/deep","Output":"panic: boom\n"}
+{"Action":"fail","Package":"example.com/app/name","Elapsed":0}

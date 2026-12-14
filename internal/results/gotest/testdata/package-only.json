@@ -1,0 +1,4 @@
+{"ImportPath":"example.com/app/broken","Action":"build-output","Output":"broken.go:3:1: syntax error\n"}
+{"ImportPath":"example.com/app/broken","Action":"build-fail"}
+{"Action":"start","Package":"example.com/app/broken"}
+{"Action":"fail","Package":"example.com/app/broken","Elapsed":0,"FailedBuild":"example.com/app/broken"}
