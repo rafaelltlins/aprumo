@@ -9,6 +9,7 @@
 
 - **Open-source** project: code 100% in English (identifiers, files, configuration, everything); **comments in English**.
 - Documentation in **English + a pt-BR copy** (like this pair of files).
+- ✅ English is the **single source of truth**: agents and Spec Kit read only the English files. The pt-BR copy is a reading aid for the author, kept in sync in the same commit; if they disagree, English wins.
 
 ## 1. What it is
 
@@ -53,9 +54,10 @@ aprumo
 - 💡 Test ↔ requirement link convention in .NET: attribute (e.g. `[Trait("Spec", "FR-003")]`) or ID in the test name — decide in the spec.
 - The auditor **only reads** files; it does not run the audited language.
 
-## 5. Implementation language ❓
+## 5. Implementation language ✅
 
-- ✅ Author: "whichever language fits best".
+- ✅ **Decided (2026-12-14): Go.** New to the author, who wants to learn it.
+- Author: "whichever language fits best".
 - Requirements: single executable, cross-platform, no runtime needed in CI, easy to run from a Git hook.
 - 💡 Recommendation: **Go** (single static binary by nature, great for CLIs, trivial distribution; the author previously showed interest in learning Go).
 - Alternative: **C# with Native AOT** (author's familiarity; also produces a single executable). Could additionally ship as a `dotnet tool` on NuGet.
@@ -83,12 +85,16 @@ aprumo
 - Other related: spectest, ci-guard, sync, reconcile, reqnroll-bdd (.NET/BDD), bdd, arch-governance, flow-forward, speckit-inventory, docguard.
 - **Gap:** none verified to support .NET (`dotnet test`, xUnit, TRX). The community catalog is not audited; many extensions are young.
 
-## 8. Open ❓
+## 8. Decided after discovery ✅
 
-- Implementation language (Go vs C# Native AOT).
+- Implementation language: **Go** (2026-12-14).
+- License: **MIT** (2026-12-14).
+- Constitution v1.0.0 ratified: `.specify/memory/constitution.md` (pt-BR copy alongside).
+
+## 9. Open ❓
+
 - Exact .NET test tagging convention.
 - JUnit XML, TRX or both.
 - Configuration format (`aprumo.yml`?) and report format (text, JSON, CI annotations).
 - How to detect "spec changed after code" and "feature that changes another" without false positives.
 - v0 scope.
-- License (MIT, like the references?).

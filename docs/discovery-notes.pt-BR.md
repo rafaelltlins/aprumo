@@ -9,6 +9,7 @@
 
 - Projeto **open-source**: código 100% em inglês (identificadores, arquivos, configuração, tudo); **comentários em inglês**.
 - Documentação em **inglês + cópia em pt-BR** (como este par de arquivos).
+- ✅ O inglês é a **única fonte da verdade**: agentes e Spec Kit leem só os arquivos em inglês. A cópia pt-BR é apoio de leitura para o autor, sincronizada no mesmo commit; se divergirem, vale o inglês.
 
 ## 1. O que é
 
@@ -53,9 +54,10 @@ aprumo
 - 💡 Convenção de vínculo teste ↔ requisito em .NET: atributo (ex.: `[Trait("Spec", "FR-003")]`) ou ID no nome do teste — decidir na spec.
 - O auditor **só lê** arquivos; não executa a linguagem auditada.
 
-## 5. Linguagem de implementação ❓
+## 5. Linguagem de implementação ✅
 
-- ✅ Autor: "pode ser na linguagem que melhor for".
+- ✅ **Decidido (14/12/2026): Go.** Novidade para o autor, que quer aprender.
+- Autor: "pode ser na linguagem que melhor for".
 - Requisitos: executável único, multiplataforma, sem runtime instalado no CI, fácil de rodar em hook do Git.
 - 💡 Recomendação: **Go** (binário único e estático por natureza, ótimo para CLIs, distribuição trivial; interesse prévio do autor em aprender Go).
 - Alternativa: **C# com Native AOT** (familiaridade do autor; também gera executável único). Pode ainda ser distribuído como `dotnet tool` no NuGet.
@@ -83,12 +85,16 @@ aprumo
 - Outras relacionadas: spectest, ci-guard, sync, reconcile, reqnroll-bdd (.NET/BDD), bdd, arch-governance, flow-forward, speckit-inventory, docguard.
 - **Lacuna:** nenhuma verificada com suporte a .NET (`dotnet test`, xUnit, TRX). Catálogo da comunidade não é auditado; muitas extensões são jovens.
 
-## 8. Em aberto ❓
+## 8. Decidido após a descoberta ✅
 
-- Linguagem de implementação (Go vs C# Native AOT).
+- Linguagem de implementação: **Go** (14/12/2026).
+- Licença: **MIT** (14/12/2026).
+- Constituição v1.0.0 ratificada: `.specify/memory/constitution.md` (cópia pt-BR ao lado).
+
+## 9. Em aberto ❓
+
 - Convenção exata de marcação de testes em .NET.
 - JUnit XML, TRX ou ambos.
 - Formato de configuração (`aprumo.yml`?) e de relatório (texto, JSON, anotações de CI).
 - Como detectar "spec alterada depois do código" e "feature que altera outra" sem falsos positivos.
 - Escopo da v0.
-- Licença (MIT, como as referências?).
