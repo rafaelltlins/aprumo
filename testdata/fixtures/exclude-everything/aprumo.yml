@@ -1,0 +1,2 @@
+# Specs and this file are still read: exclusion never applies to them.
+exclude: ["**"]

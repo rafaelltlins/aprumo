@@ -139,3 +139,24 @@ func TestSourceErrors(t *testing.T) {
 		t.Errorf("err = %v, want a/broken_test.go:3:13: …", err)
 	}
 }
+
+// Spec: 002/FR-011
+func TestSourceExclude(t *testing.T) {
+	ex, err := core.NewExclusion([]string{"app/nested", "app/name/name_ext_test.go"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Source{Root: filepath.Join("testdata", "repo"), Exclude: ex}
+	tests, err := s.Tests()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []testRow{
+		{"example.com/app.TestRoot", []string{"001/FR-005"}, "app/root_test.go"},
+		{"example.com/app/name.TestRejectsEmpty", []string{"001/FR-001"}, "app/name/name_test.go"},
+		{"example.com/app/name.TestShared", []string{"001/FR-002"}, "app/name/name_test.go"},
+	}
+	if got := testRows(tests); !reflect.DeepEqual(got, want) {
+		t.Errorf("tests =\n%v\nwant\n%v", got, want)
+	}
+}

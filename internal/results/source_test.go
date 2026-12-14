@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/rafaelltlins/aprumo/internal/core"
 )
 
 func files(t *testing.T, s *Source) []string {
@@ -104,5 +106,23 @@ func TestGoJSONFiles(t *testing.T) {
 		if err == nil || !strings.HasPrefix(err.Error(), "TestResults/corrupt.json:2: ") {
 			t.Errorf("globs %v: err = %v, want TestResults/corrupt.json:2: …", globs, err)
 		}
+	}
+}
+
+// Spec: 002/FR-011
+func TestExclude(t *testing.T) {
+	ex, err := core.NewExclusion([]string{"ci"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Source{Root: filepath.Join("testdata", "repo"), Exclude: ex}
+	if got := files(t, s); !reflect.DeepEqual(got, []string{"tests/A/TestResults/run.trx"}) {
+		t.Errorf("files = %v", got)
+	}
+	// Exclusion wins: a glob that selects only excluded files reads nothing, and
+	// the non-result coverage.xml it would have rejected is not even opened.
+	s = &Source{Root: filepath.Join("testdata", "repo"), Globs: []string{"ci/**"}, Exclude: ex}
+	if res, err := s.Results(); err != nil || len(res) != 0 {
+		t.Errorf("Results = %v, %v; want none", res, err)
 	}
 }

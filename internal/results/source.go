@@ -28,6 +28,8 @@ type Source struct {
 	// <testsuites> or <testsuite>, plus every *.json under a TestResults
 	// directory that is a Go test JSON stream.
 	Globs []string
+	// Exclude lists paths that are never read, even when Globs selects them.
+	Exclude core.Exclusion
 
 	inputs []string
 }
@@ -51,7 +53,7 @@ const (
 func (s *Source) Results() ([]core.TestResult, error) {
 	s.inputs = nil
 	var all []core.TestResult
-	err := core.WalkFiles(s.Root, func(rel string) error {
+	err := core.Walk{Root: s.Root, Exclude: s.Exclude}.Files(func(rel string) error {
 		selected, err := s.selected(rel)
 		if err != nil || !selected {
 			return err

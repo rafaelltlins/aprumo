@@ -23,6 +23,10 @@ const FileName = "aprumo.yml"
 // repository-relative and "/"-separated.
 type Config struct {
 	Specs string // directory with the Spec Kit feature directories
+	// Exclude lists globs of paths never read as test projects, test sources
+	// or result files (spec 002, FR-011). It never applies to Specs or to the
+	// configuration file.
+	Exclude []string
 	// TestProjects lists .csproj globs. nil means "detect test projects";
 	// an empty, non-nil list means "no test projects".
 	TestProjects []string
@@ -35,7 +39,8 @@ func Default() Config { return Config{Specs: "specs"} }
 
 // file mirrors the YAML document. Pointers tell "absent" from "empty".
 type file struct {
-	Specs *string `yaml:"specs"`
+	Specs   *string    `yaml:"specs"`
+	Exclude *[]located `yaml:"exclude"`
 	Tests *struct {
 		Projects *[]string `yaml:"projects"`
 		Results  *[]string `yaml:"results"`
@@ -86,6 +91,15 @@ func Parse(name string, data []byte) (Config, error) {
 		}
 		c.Specs = path.Clean(dir)
 	}
+	if f.Exclude != nil {
+		c.Exclude = []string{}
+		for _, p := range *f.Exclude {
+			if err := core.ValidateGlob(p.value); err != nil {
+				return Config{}, fmt.Errorf("%s:%d: exclude: %v", name, p.line, err)
+			}
+			c.Exclude = append(c.Exclude, p.value)
+		}
+	}
 	if f.Tests != nil {
 		var err error
 		if c.TestProjects, err = globs(name, "tests.projects", f.Tests.Projects); err != nil {
@@ -98,6 +112,32 @@ func Parse(name string, data []byte) (Config, error) {
 	return c, nil
 }
 
+// located is a string list item that keeps its line, for error messages.
+type located struct {
+	value string
+	line  int
+}
+
+// UnmarshalYAML accepts a scalar string only.
+func (l *located) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind != yaml.ScalarNode || (n.Tag != "!!str" && n.Tag != "") {
+		// A *yaml.TypeError is collected with the other decoding errors.
+		return &yaml.TypeError{Errors: []string{fmt.Sprintf("line %d: wrong type: expected a string, got %s", n.Line, nodeKind(n))}}
+	}
+	l.value, l.line = n.Value, n.Line
+	return nil
+}
+
+func nodeKind(n *yaml.Node) string {
+	switch n.Kind {
+	case yaml.SequenceNode:
+		return "a list"
+	case yaml.MappingNode:
+		return "a mapping"
+	}
+	return yamlKind(strings.TrimPrefix(n.Tag, "!!"))
+}
+
 var (
 	unknownKeyRe = regexp.MustCompile(`^line (\d+): field (\S+) not found in type .*$`)
 	wrongTypeRe  = regexp.MustCompile("^line (\\d+): cannot unmarshal !!(\\w+) (?:`[^`]*` )?into (.*)$")
@@ -107,7 +147,7 @@ var (
 // yamlKind names YAML node tags and Go target types in plain words.
 func yamlKind(s string) string {
 	switch {
-	case s == "seq" || strings.HasSuffix(s, "[]string"):
+	case s == "seq" || strings.HasPrefix(s, "[]") || strings.HasPrefix(s, "*[]"):
 		return "a list"
 	case s == "map" || strings.HasPrefix(s, "struct") || strings.HasPrefix(s, "*struct"):
 		return "a mapping"

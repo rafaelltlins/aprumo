@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/rafaelltlins/aprumo/internal/core"
 )
 
 // Spec: 001/FR-004
@@ -25,5 +27,44 @@ func TestSourceScansTestProjectsOnly(t *testing.T) {
 	}
 	if tests[0].Where.Path != "NUnitTests/SplitA.cs" || tests[0].Links[1].Where.Path != "NUnitTests/SplitB.cs" {
 		t.Errorf("locations: test %v, second link %v", tests[0].Where, tests[0].Links[1].Where)
+	}
+}
+
+// Spec: 002/FR-011
+func TestSourceExclude(t *testing.T) {
+	root := filepath.Join("testdata", "projects")
+	mustExclude := func(patterns ...string) core.Exclusion {
+		ex, err := core.NewExclusion(patterns)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ex
+	}
+
+	// An excluded project is not detected; an excluded source file is not read.
+	s := &Source{Root: root, Exclude: mustExclude("XunitTests", "NUnitTests/SplitB.cs")}
+	tests, err := s.Tests()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []summary{{"NUnitTests.SplitTests.Shared", 6, []string{"001/FR-002=001/FR-002@5"}}}
+	if got := summarize(tests); !reflect.DeepEqual(got, want) {
+		t.Errorf("tests =\n%v\nwant\n%v", got, want)
+	}
+	for _, in := range s.InputFiles() {
+		if in == "NUnitTests/SplitB.cs" || in == "XunitTests/XunitTests.csproj" {
+			t.Errorf("excluded file %s was read", in)
+		}
+	}
+
+	// Exclusion wins over a glob that selects the project.
+	projects, err := MatchProjects(root, []string{"**/*.csproj"}, mustExclude("**/XunitTests"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range projects {
+		if p == "XunitTests/XunitTests.csproj" {
+			t.Errorf("MatchProjects = %v, want the excluded project left out", projects)
+		}
 	}
 }

@@ -107,16 +107,16 @@ scenario 7).
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] [FR-011] [FR-013] Write failing config tests for `exclude` (list of globs, absolute, `..`, empty and malformed patterns are errors with `aprumo.yml:<line>`) in internal/config/config_test.go
-- [ ] T026 [P] [US2] [FR-011] Write failing adapter tests: excluded projects and sources are not read in internal/dotnet/source_test.go and internal/golang/source_test.go; excluded result files are not read even when `tests.results` selects them in internal/results/source_test.go
-- [ ] T027 [P] [US2] [FR-011] [FR-012] Create fixtures testdata/fixtures/exclude-fixtures, exclude-invalid and exclude-everything (`exclude: ["**"]`) (quickstart.md scenarios 7, 8, 14)
-- [ ] T028 [US2] [FR-011] [FR-012] Write failing end-to-end tests with golden reports in cmd/aprumo/run_exclude_test.go, including that the specs directory and the configuration file are read under `exclude: ["**"]`
+- [X] T025 [P] [US2] [FR-011] [FR-013] Write failing config tests for `exclude` (list of globs, absolute, `..`, empty and malformed patterns are errors with `aprumo.yml:<line>`) in internal/config/config_test.go
+- [X] T026 [P] [US2] [FR-011] Write failing adapter tests: excluded projects and sources are not read in internal/dotnet/source_test.go and internal/golang/source_test.go; excluded result files are not read even when `tests.results` selects them in internal/results/source_test.go
+- [X] T027 [P] [US2] [FR-011] [FR-012] Create fixtures testdata/fixtures/exclude-fixtures, exclude-invalid and exclude-everything (`exclude: ["**"]`) (quickstart.md scenarios 7, 8, 14)
+- [X] T028 [US2] [FR-011] [FR-012] Write failing end-to-end tests with golden reports in cmd/aprumo/run_exclude_test.go, including that the specs directory and the configuration file are read under `exclude: ["**"]`
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] [FR-011] Parse and validate `exclude` (data-model.md → Configuration.Exclude) in internal/config/config.go (contracts/config.md); make T025 pass
-- [ ] T030 [US2] [FR-011] Add the `Exclude` field (data-model.md → Source.Exclude of the .NET, Go and results sources) and pass it to `WalkFiles` in internal/dotnet/source.go, internal/golang/source.go and internal/results/source.go; make T026 pass
-- [ ] T031 [US2] [FR-011] [FR-012] Pass the configured exclusion to the three sources (not to the Spec Kit source) in cmd/aprumo/run.go; make T027–T028 pass
+- [X] T029 [US2] [FR-011] Parse and validate `exclude` (data-model.md → Configuration.Exclude) in internal/config/config.go (contracts/config.md); make T025 pass
+- [X] T030 [US2] [FR-011] Add the `Exclude` field (data-model.md → Source.Exclude of the .NET, Go and results sources) and pass it to `WalkFiles` in internal/dotnet/source.go, internal/golang/source.go and internal/results/source.go; make T026 pass
+- [X] T031 [US2] [FR-011] [FR-012] Pass the configured exclusion to the three sources (not to the Spec Kit source) in cmd/aprumo/run.go; make T027–T028 pass
 
 **Checkpoint**: quickstart.md scenarios 7, 8 and 14 pass
 

@@ -97,15 +97,21 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, err)
 	}
 
+	// The exclusion applies to test sources and result files only: the specs
+	// directory and the configuration file are named explicitly (FR-012).
+	exclude, err := core.NewExclusion(cfg.Exclude)
+	if err != nil {
+		return fail(stderr, err)
+	}
 	specs := &speckit.Source{Root: root, SpecsDir: cfg.Specs}
-	dotnetTests := dotnet.New(root)
+	dotnetTests := &dotnet.Source{Root: root, Exclude: exclude}
 	if cfg.TestProjects != nil {
-		if dotnetTests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, core.Exclusion{}); err != nil {
+		if dotnetTests.Projects, err = dotnet.MatchProjects(root, cfg.TestProjects, exclude); err != nil {
 			return fail(stderr, err)
 		}
 	}
-	goTests := golang.New(root)
-	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults}
+	goTests := &golang.Source{Root: root, Exclude: exclude}
+	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults, Exclude: exclude}
 
 	auditor := core.Auditor{
 		Specs:            specs,
