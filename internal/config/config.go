@@ -41,7 +41,7 @@ func Default() Config { return Config{Specs: "specs"} }
 type file struct {
 	Specs   *string    `yaml:"specs"`
 	Exclude *[]located `yaml:"exclude"`
-	Tests *struct {
+	Tests   *struct {
 		Projects *[]string `yaml:"projects"`
 		Results  *[]string `yaml:"results"`
 	} `yaml:"tests"`
