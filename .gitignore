@@ -1,0 +1,9 @@
+# Go build output
+bin/
+dist/
+*.exe
+*.test
+*.out
+
+# Local JSON report written by quickstart scenarios
+out.json

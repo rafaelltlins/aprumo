@@ -37,12 +37,12 @@ reports in `testdata/golden/`.
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Initialize the Go module `github.com/rafaelltlins/aprumo` with `go 1.27` in go.mod (research R1)
-- [ ] T002 Create the directory layout from plan.md (cmd/aprumo, internal/{core,rules,speckit,dotnet,results/trx,results/junit,config,report}, testdata/{fixtures,golden}, scripts) with a `doc.go` package comment in each internal package
-- [ ] T003 [P] Add .gitignore entries for Go build output (`bin/`, `*.exe`, `*.test`, `*.out`) and the local JSON report `out.json` in .gitignore
-- [ ] T004 [P] Add .editorconfig (UTF-8, LF, tabs for .go, 2 spaces for .md/.yml/.json) in .editorconfig
-- [ ] T005 [P] Add cross-compilation scripts for windows/linux/darwin × amd64/arm64 with `CGO_ENABLED=0` in scripts/build.ps1 (`#Requires -Version 7`) and scripts/build.sh (research R16)
-- [ ] T006 Add a GitHub Actions workflow that runs on push and pull_request: `gofmt -l .` (fails if any file is listed), `go vet ./...` and `go test ./...` on ubuntu-latest and windows-latest, with the Go version read from go.mod (`actions/setup-go` `go-version-file`); do it after T002 so the module has packages, in .github/workflows/ci.yml
+- [X] T001 Initialize the Go module `github.com/rafaelltlins/aprumo` with `go 1.27` in go.mod (research R1)
+- [X] T002 Create the directory layout from plan.md (cmd/aprumo, internal/{core,rules,speckit,dotnet,results/trx,results/junit,config,report}, testdata/{fixtures,golden}, scripts) with a `doc.go` package comment in each internal package
+- [X] T003 [P] Add .gitignore entries for Go build output (`bin/`, `*.exe`, `*.test`, `*.out`) and the local JSON report `out.json` in .gitignore
+- [X] T004 [P] Add .editorconfig (UTF-8, LF, tabs for .go, 2 spaces for .md/.yml/.json) in .editorconfig
+- [X] T005 [P] Add cross-compilation scripts for windows/linux/darwin × amd64/arm64 with `CGO_ENABLED=0` in scripts/build.ps1 (`#Requires -Version 7`) and scripts/build.sh (research R16)
+- [X] T006 Add a GitHub Actions workflow that runs on push and pull_request: `gofmt -l .` (fails if any file is listed), `go vet ./...` and `go test ./...` on ubuntu-latest and windows-latest, with the Go version read from go.mod (`actions/setup-go` `go-version-file`); do it after T002 so the module has packages, in .github/workflows/ci.yml
 
 ---
 
