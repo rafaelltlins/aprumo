@@ -57,7 +57,7 @@ language adapter (.NET: xUnit, NUnit, MSTest, C# sources), two result readers (T
 | V. Adapter-Based Extensibility | Core model and rules know nothing about Spec Kit or .NET; `speckit`, `dotnet`, `trx` and `junit` are adapters behind interfaces in `internal/core` (see Project Structure) | Pass |
 | VI. Traceable Rules | Every rule maps to FR-008/009/010; each rule has violation and clean-case tests; Go tests carry `// Spec: 001/FR-NNN` (R15). Self-audit waits for a Go adapter (future feature) | Pass |
 | Technical constraints | Go core, single static binary, English code and docs, MIT, JUnit XML supported; `scripts/build.ps1` declares `#Requires -Version 7` | Pass |
-| Workflow & quality gates | Rule and parser changes ship with fixtures; determinism test present; v0 scope = the three core rules | Pass |
+| Workflow & quality gates | Rule and parser changes ship with fixtures; determinism test present; v0 scope = the three core rules; CI workflow (T006) runs gofmt/vet/test; implementation lands on `main` through a pull request from branch `001-minimal-audit-cli`, merged only with CI green | Pass |
 
 No violations; Complexity Tracking is empty.
 

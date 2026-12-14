@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="single" tests="2">
+  <properties><property name="os" value="linux" /></properties>
+  <testcase classname="App.Tests.OutcomeTests" name="Passes" />
+  <testcase classname="App.Tests.OutcomeTests" name="Fails"><failure /></testcase>
+  <system-out>log</system-out>
+</testsuite>

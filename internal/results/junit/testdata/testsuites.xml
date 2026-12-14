@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="sample">
+  <testsuite name="App.Tests" tests="7">
+    <testcase classname="App.Tests.OutcomeTests" name="Passes" time="0.001" />
+    <testcase classname="App.Tests.OutcomeTests" name="Fails"><failure message="boom">stack</failure></testcase>
+    <testcase classname="App.Tests.OutcomeTests" name="Errors"><error message="crash" /></testcase>
+    <testcase classname="App.Tests.OutcomeTests" name="Skipped"><skipped /></testcase>
+    <testcase classname="App.Tests.OutcomeTests" name="Theory(value: 1)" />
+    <testcase classname="App.Tests.OutcomeTests" name="Theory(value: 2)"><failure /></testcase>
+    <testcase classname="App.Tests.Outer+Nested" name="App.Tests.Outer+Nested.Inner" />
+    <testsuite name="nested">
+      <testcase classname="App.Tests.Deep" name="Down" />
+    </testsuite>
+  </testsuite>
+</testsuites>

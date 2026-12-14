@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000000" name="sample" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="a1" testName="Passes" outcome="Passed" />
+    <UnitTestResult testId="a2" testName="Fails" outcome="Failed" />
+    <UnitTestResult testId="a3" testName="Errors" outcome="Error" />
+    <UnitTestResult testId="a4" testName="TimesOut" outcome="Timeout" />
+    <UnitTestResult testId="a5" testName="Aborts" outcome="Aborted" />
+    <UnitTestResult testId="a6" testName="Skipped" outcome="NotExecuted" />
+    <UnitTestResult testId="a7" testName="Inconclusive" outcome="Inconclusive" />
+    <UnitTestResult testId="a8" testName="Pending" outcome="Pending" />
+    <UnitTestResult testId="a9" testName="Theory(value: 1)" outcome="Passed" />
+    <UnitTestResult testId="a10" testName="Theory(value: 2)" outcome="Failed" />
+    <UnitTestResult testId="a11" testName="Inner" outcome="Passed" />
+    <UnitTestResult testId="a12" testName="Rows" outcome="Failed" resultType="DataDrivenTest">
+      <InnerResults>
+        <UnitTestResult testId="a12" testName="Rows (1)" outcome="Passed" resultType="DataDrivenDataRow" />
+        <UnitTestResult testId="a12" testName="Rows (2)" outcome="Failed" resultType="DataDrivenDataRow" />
+      </InnerResults>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Passes" id="a1"><TestMethod className="App.Tests.OutcomeTests" name="Passes" /></UnitTest>
+    <UnitTest name="Fails" id="a2"><TestMethod className="App.Tests.OutcomeTests" name="Fails" /></UnitTest>
+    <UnitTest name="Errors" id="a3"><TestMethod className="App.Tests.OutcomeTests" name="Errors" /></UnitTest>
+    <UnitTest name="TimesOut" id="a4"><TestMethod className="App.Tests.OutcomeTests" name="TimesOut" /></UnitTest>
+    <UnitTest name="Aborts" id="a5"><TestMethod className="App.Tests.OutcomeTests" name="Aborts" /></UnitTest>
+    <UnitTest name="Skipped" id="a6"><TestMethod className="App.Tests.OutcomeTests" name="Skipped" /></UnitTest>
+    <UnitTest name="Inconclusive" id="a7"><TestMethod className="App.Tests.OutcomeTests" name="Inconclusive" /></UnitTest>
+    <UnitTest name="Pending" id="a8"><TestMethod className="App.Tests.OutcomeTests" name="Pending" /></UnitTest>
+    <UnitTest name="Theory(value: 1)" id="a9"><TestMethod className="App.Tests.OutcomeTests, App.Tests, Version=1.0.0.0" name="Theory(value: 1)" /></UnitTest>
+    <UnitTest name="Theory(value: 2)" id="a10"><TestMethod className="App.Tests.OutcomeTests, App.Tests, Version=1.0.0.0" name="Theory(value: 2)" /></UnitTest>
+    <UnitTest name="Inner" id="a11"><TestMethod className="App.Tests.Outer+Nested" name="Inner" /></UnitTest>
+    <UnitTest name="Rows" id="a12"><TestMethod className="App.Tests.OutcomeTests" name="Rows" /></UnitTest>
+  </TestDefinitions>
+</TestRun>

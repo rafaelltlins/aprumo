@@ -1,0 +1,10 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (0)
+
+orphan-test (1)
+  tests/Sample.Tests/NameTests.cs:9  Sample.Tests.NameTests.Rejects_empty_name  Test links to 001/FR-099, which does not exist.
+
+task-done-without-passing-test (0)
+
+Result: 1 findings (requirement-without-test: 0, orphan-test: 1, task-done-without-passing-test: 0)

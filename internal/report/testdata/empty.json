@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "tool": "aprumo",
+  "version": "test",
+  "specKit": {
+    "supported": "1.5.0",
+    "detected": ""
+  },
+  "counts": {
+    "requirement-without-test": 0,
+    "orphan-test": 0,
+    "task-done-without-passing-test": 0
+  },
+  "findings": [],
+  "exitCode": 0
+}

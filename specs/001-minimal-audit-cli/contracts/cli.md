@@ -27,7 +27,8 @@ aprumo help
 Exit 2 cases (non-exhaustive): unknown command or flag; invalid or unknown keys in the config
 file; missing specs directory; duplicate feature keys; duplicate requirement IDs in a spec;
 unreadable task line; `Spec` attribute on a class or with a non-literal value; result file that
-cannot be parsed; `--json` path that cannot be written. On exit 2 no JSON file is written.
+cannot be parsed; `--json` path that cannot be written; `--json` path that resolves to a file
+Aprumo reads as input (spec, task list, test source, result file or config). On exit 2 no JSON file is written.
 
 `aprumo version` prints `aprumo <version>` and exits 0. `aprumo help` (or no arguments) prints
 usage and exits 0; an unknown command prints usage to stderr and exits 2.
@@ -55,3 +56,5 @@ Result: 2 findings (requirement-without-test: 1, orphan-test: 1, task-done-witho
   `Notice: Spec Kit <detected> is not verified; supported version is 1.5.0.` follows the header.
   It does not change the exit code.
 - With no findings the last line is `Result: no findings`.
+- The message is for people. For another wording, read the JSON report's structured fields
+  (`subject`, `related`, `description`); the message text is not a stable interface.

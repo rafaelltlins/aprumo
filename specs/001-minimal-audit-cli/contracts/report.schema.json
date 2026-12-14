@@ -40,14 +40,15 @@
     "finding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rule", "path", "line", "subject", "related", "message"],
+      "required": ["rule", "path", "line", "subject", "related", "description", "message"],
       "properties": {
         "rule": { "enum": ["requirement-without-test", "orphan-test", "task-done-without-passing-test"] },
         "path": { "type": "string", "description": "Repository-relative, '/'-separated." },
         "line": { "type": "integer", "minimum": 0 },
         "subject": { "type": "string", "description": "Requirement key, test name or task key." },
         "related": { "type": "array", "items": { "type": "string" } },
-        "message": { "type": "string" }
+        "description": { "type": "string", "description": "The subject's own text (a task's description without its markers); empty when the subject has none." },
+        "message": { "type": "string", "description": "One English sentence for people, built from the fields above. Build other wordings from the structured fields; do not parse this one." }
       }
     }
   }

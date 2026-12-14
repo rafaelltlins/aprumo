@@ -82,7 +82,8 @@ result for its name is `passed` (FR-011). Results whose name matches no test are
 | `Where` | Location | The artifact the finding points to |
 | `Subject` | string | Requirement key, test name or task key (`001/T012`) |
 | `Related` | []string | Missing/unproven requirement keys or the malformed link value; sorted |
-| `Message` | string | One English sentence; built only from the fields above (no environment data) |
+| `Description` | string | The subject's own text when its artifact has one: for a task, `Task.Description` without its leading `[P]`, `[USn]` and `[FR-NNN]` markers. Empty for requirement and test subjects |
+| `Message` | string | One English sentence for people; built only from the fields above (no environment data). Tools that need another wording build it from the structured fields, never by parsing `Message` |
 
 ## Report
 
@@ -104,7 +105,8 @@ result for its name is `passed` (FR-011). Results whose name matches no test are
   `Subject` = test name, `Related` = `[Raw]`.
 - **task-done-without-passing-test** (FR-010): for each Task with `Done` and non-empty `Cites`,
   the set of cited requirements that are missing or have no linked Test with aggregate outcome
-  `passed`. Non-empty set → one finding with `Related` = that set.
+  `passed`. Non-empty set → one finding with `Related` = that set and `Description` = the
+  task's description, so the finding names the task ID, its description and its file (FR-010).
 
 ## Ports (interfaces in `internal/core`)
 

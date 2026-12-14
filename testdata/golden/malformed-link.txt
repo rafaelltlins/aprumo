@@ -1,0 +1,11 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (1)
+  specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.
+
+orphan-test (1)
+  tests/Sample.Tests/NameTests.cs:16  Sample.Tests.NameTests.Trims_name  Test link "FR-003" is malformed; expected <feature>/FR-NNN, for example 001/FR-003.
+
+task-done-without-passing-test (0)
+
+Result: 2 findings (requirement-without-test: 1, orphan-test: 1, task-done-without-passing-test: 0)
