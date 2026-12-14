@@ -42,7 +42,9 @@ func TestParse(t *testing.T) { ... }
   results, where `Xxx` is empty or does not start with a lower-case letter (the `go test` rule).
 - **Identity**: `<import path>.<function>`, where import path = module path + `/` + directory
   relative to the module (e.g. `example.com/app/internal/name.TestRejectsEmptyName`). Tests in
-  `package name_test` have the same import path as `package name` in that directory.
+  `package name_test` have the same import path as `package name` in that directory; two
+  functions with the same identity are one test whose links are the union of both.
+- `go.work` files and `replace` directives are ignored.
 
 ## G3. Go test results
 
@@ -54,7 +56,9 @@ gotestsum --junitfile TestResults/junit.xml ./...                # JUnit XML, th
 ```
 
 - **Go JSON stream** (`go test -json`): one JSON event per line. Lines that do not start with `{`
-  are ignored; a `{` line that is not valid JSON is an error. Only events with a `Test` field and
+  are ignored; a `{` line that is not valid JSON is an error naming the file and line. A `.json`
+  file with no `{` line is a valid, empty result. A `.json` file whose first `{` line is JSON but
+  not a Go test event (no `Action`) is not a Go result file. Only events with a `Test` field and
   action `run`, `pass`, `fail` or `skip` are used. UTF-8 (BOM allowed) or UTF-16 with a BOM.
 - Redirect only standard output into the file; `2>&1` is tolerated (plain-text lines are ignored)
   but not needed.
@@ -66,4 +70,6 @@ or `/`. What follows names a case of the test: a data-driven case (`Rejects(name
 subtest (`TestParse/empty`). Go JSON events use `Package` as the class and `Test` as the method.
 
 A test counts as passed only if it has at least one result and every result for it — its own and
-each case's or subtest's — passed. Failed, skipped and unfinished results are not passed.
+each case's or subtest's — passed. Failed, skipped and unfinished results are not passed. A Go
+test or subtest is unfinished when the stream has its `run` event but no `pass`, `fail` or `skip`
+for it (a panic or timeout ended the run).

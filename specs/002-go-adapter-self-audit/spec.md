@@ -46,6 +46,9 @@ done task; it reports exactly those three findings and fails.
    passing test.
 5. **Given** a Go test whose result and every subtest result passed, **When** the audit runs,
    **Then** it counts as passing evidence for the requirements it is linked to.
+6. **Given** no configuration file, a Go result stream saved as `TestResults/go-test.json` and an
+   unrelated `TestResults/settings.json`, **When** the audit runs, **Then** the stream's results
+   are used and the other JSON file is ignored without error.
 
 ---
 
@@ -71,6 +74,9 @@ real project.
    **Then** the audit completes and does not report an error for that file.
 3. **Given** an exclusion pattern that is absolute or climbs out of the repository, **When** the
    audit starts, **Then** Aprumo stops with the "could not run" code and names the pattern.
+4. **Given** an exclusion pattern that also matches the specs directory (for example `**`),
+   **When** the audit runs, **Then** the specs and the configuration file are still read and only
+   test sources, test projects and result files are left out.
 
 ---
 
@@ -104,7 +110,7 @@ repository. The pipeline fails when Aprumo's specs, tasks, tests and results dri
 **Why this priority**: It is the payoff of Stories 1 and 2 and a constitution requirement
 (Principle VI), but it depends on them.
 
-**Independent Test**: In a copy of the repository, remove the requirement link from one test and
+**Independent Test**: In a copy of the repository, remove every test link to one requirement and
 run the CI steps; the audit step fails and names that requirement.
 
 **Acceptance Scenarios**:
@@ -127,13 +133,22 @@ run the CI steps; the audit step fails and names that requirement.
 - A test in an external test package (`package foo_test`) and a test in `package foo` of the same
   directory: both have the identity of the package under test, so their results match.
 - Two tests with the same name in different packages: different identities, never mixed.
+- Two test functions with the same identity (same name in `package foo` and `package foo_test` of
+  one directory): one test, whose links are the union of both functions' links.
 - A repository with several Go modules (several module files): each module's tests get their own
   module's import path.
+- A Go workspace file (`go.work`) or `replace` directives in a module file: ignored; modules and
+  identities come only from each module file's `module` line.
 - A Go package that failed to build in the latest run: its tests have no passing result.
 - A Go test that was skipped, or whose run was interrupted before it finished: not passed.
-- A result stream that contains lines which are not test events (build output, plain text): those
-  lines are ignored; a stream with no readable test event at all is still a valid, empty result.
-- A Go result file that is not valid line-by-line JSON: an input error (could not run).
+- A result stream that contains lines which do not start with `{` (plain text, for example
+  redirected error output): those lines are ignored. A `.json` result file with no line starting
+  with `{` (empty or plain text only), or whose events are all package or build events, is a
+  valid, empty result.
+- A Go result file with a line that starts with `{` but is not valid JSON: an input error (could
+  not run), naming the file and line. A `.json` file whose first `{` line is valid JSON but not a
+  Go test event is not a Go result file: ignored by the default search, an error when the
+  configuration names it (FR-008).
 - Go source that cannot be parsed: an input error naming the file.
 - An excluded path that matches nothing: not an error.
 - A `testdata` or `vendor` directory: never searched for Go tests, without configuration.
@@ -148,9 +163,10 @@ run the CI steps; the audit step fails and names that requirement.
 
 **Finding Go tests and their links**
 
-- **FR-001**: Aprumo MUST treat as a Go test every top-level test function (named `Test` followed
-  by an upper-case letter, digit or underscore, with the standard test signature) in a `_test.go`
-  file that belongs to a Go module in the repository.
+- **FR-001**: Aprumo MUST treat as a Go test every top-level test function in a `_test.go` file
+  that belongs to a Go module in the repository, using the rule of the Go test tool: the name is
+  `Test`, or `Test` followed by a character that is not a lower-case letter, and the function takes
+  one `*testing.T` parameter and has no receiver, no type parameters and no results.
 - **FR-002**: Aprumo MUST read a Go test's requirement links from the comment block directly above
   the test function: each line of the form `// Spec: <feature key>/<requirement ID>` is one link.
   Values that do not match the link pattern of spec 001 are malformed links (orphan tests).
@@ -159,8 +175,9 @@ run the CI steps; the audit step fails and names that requirement.
 - **FR-004**: Aprumo MUST identify each Go test as the import path of its package, a dot, and the
   function name (for example `example.com/app/internal/name.TestRejectsEmpty`). Tests in an
   external test package get the import path of the package under test.
-- **FR-005**: Aprumo MUST NOT search `testdata` or `vendor` directories, or directories that are
-  not part of a Go module, for Go tests.
+- **FR-005**: Aprumo MUST NOT search for Go tests in directories the Go test tool ignores
+  (`testdata`, `vendor`, and directories whose name starts with `.` or `_`), in directories that
+  belong to another module, or in directories that are not part of a Go module.
 
 **Reading Go test results**
 
@@ -168,13 +185,14 @@ run the CI steps; the audit step fails and names that requirement.
   tool writes in its JSON mode, and keep reading TRX and JUnit XML results as in spec 001.
 - **FR-007**: Aprumo MUST count a Go test as passed only if its own result and the result of every
   one of its subtests passed (spec 001, FR-011); a failed, skipped or unfinished test or subtest
-  means not passed. This applies to every result format: a result named `TestX/<subtest>` for a
+  means not passed. Unfinished means the result stream shows the test or subtest started but has
+  no passed, failed or skipped outcome for it (for example a panic or timeout ended the run). This applies to every result format: a result named `TestX/<subtest>` for a
   Go test counts toward the test `TestX`, whether it comes from the JSON stream or from JUnit XML.
 - **FR-008**: Without configuration, Aprumo MUST read as Go results every `.json` file under a
   directory named `TestResults` whose content is a Go test result stream, and MUST ignore other
   JSON files there (as it does for non-JUnit XML files in spec 001). When the configuration names
-  result files, Aprumo MUST read those instead, and every named file must be a supported result
-  format.
+  result files, Aprumo MUST read those instead, and every named file that is not excluded
+  (FR-011) must be a supported result format.
 
 **Several languages in one repository**
 
@@ -184,14 +202,16 @@ run the CI steps; the audit step fails and names that requirement.
 - **FR-010**: The configuration file MUST let the developer select test projects per language,
   each by patterns that match the language's project files: `.csproj` files for .NET, `go.mod`
   files for Go (a selected Go module contributes all its packages, except `testdata` and
-  `vendor`). A setting for one language MUST NOT turn off the automatic detection of the others.
+  `vendor`). Without a setting, a language is detected automatically; an empty list turns that language
+  off. A setting for one language MUST NOT turn off the automatic detection of the others.
   Unknown language keys are errors (could not run).
 
 **Excluding paths**
 
 - **FR-011**: The configuration file MUST accept a list of exclusion patterns (repository-relative,
   same pattern rules as spec 001's configuration). Nothing under an excluded path is read as a
-  test source, test project or result file. Absolute patterns and patterns with `..` are errors.
+  test source, test project or result file, even when another setting selects it (exclusion
+  wins). Absolute patterns and patterns with `..` are errors.
 - **FR-012**: Exclusions MUST NOT apply to the specs directory or to the configuration file
   itself, which are named explicitly.
 
@@ -199,7 +219,11 @@ run the CI steps; the audit step fails and names that requirement.
 
 - **FR-013**: Every new input MUST keep spec 001's guarantees: identical reports for the same
   repository state, sorted findings, no file changed, and an input error (could not run) for
-  unreadable or malformed input.
+  unreadable or malformed input. The new input errors are: Go source that cannot be parsed, a
+  `// Spec:` line on something that is not a test (FR-003), a module file without a `module`
+  line, a Go result line that starts with `{` but is not valid JSON, a configured result file in
+  no supported format (FR-008), an invalid exclusion pattern (FR-011), an unknown language key or
+  the replaced `tests.projects` key (FR-010).
 
 **Aprumo's own repository**
 
@@ -207,12 +231,14 @@ These obligations apply to the Aprumo repository, not to the product. They are n
 requirements, so the self-audit does not ask for a linked test for them; the CI run itself
 verifies them (SC-001, SC-003).
 
-- **RO-001**: Aprumo's CI MUST, on every change, run Aprumo's tests with results written to a
-  file, then run Aprumo on Aprumo's own repository; the pipeline MUST fail when the audit exits
-  with any code other than 0, and the audit step MUST run even when the test step failed.
+- **RO-001**: Aprumo's CI MUST, on every push and every pull request, on every operating system
+  of its CI matrix, run Aprumo's tests with results written to a file, then run Aprumo on Aprumo's
+  own repository. The pipeline MUST fail when a test fails or when the audit exits with any code
+  other than 0, and the audit step MUST run even when the test step failed.
 - **RO-002**: Aprumo's own repository MUST pass its audit with no findings: every requirement of
   every spec has a linked test with passing results, including spec 001's FR-012 (running from
-  the current directory when no repository is given), which has no linked test today.
+  the current directory when no repository is given), which has no linked test today. The CI test
+  run MUST NOT skip linked tests (no short mode), since a skipped test is not passed.
 - **RO-003**: Aprumo's repository MUST keep its sample fixtures out of its own audit through the
   configuration file, not through special cases in Aprumo's code.
 
@@ -233,10 +259,10 @@ verifies them (SC-001, SC-003).
 
 - **SC-001**: Aprumo's own repository passes its audit with 0 findings, and every change to
   Aprumo runs that audit in CI.
-- **SC-002**: On a reference set of Go fixture repositories with planted drift, Aprumo reports
-  100% of the planted findings and 0 findings in the clean fixtures.
-- **SC-003**: Removing any single requirement link from Aprumo's tests makes the CI audit step
-  fail within the same pipeline run, naming that requirement.
+- **SC-002**: On the Go fixture repositories of this feature's validation guide (planted drift and
+  clean cases), Aprumo reports 100% of the planted findings and 0 findings in the clean fixtures.
+- **SC-003**: Removing the only test link to any requirement of Aprumo's specs makes the CI audit
+  step fail within the same pipeline run, naming that requirement.
 - **SC-004**: A full audit of a repository with 50 features, 1,000 requirements and 5,000 Go tests
   completes in under 5 seconds on a typical developer laptop (same budget as spec 001, SC-004).
 - **SC-005**: Running the audit 10 times on the same mixed .NET and Go repository yields 10
@@ -258,6 +284,11 @@ verifies them (SC-001, SC-003).
   per-language sections). Aprumo has no published release yet, so no compatibility shim for the
   old key is needed.
 - Languages beyond .NET and Go are out of scope.
+- Spec 001's contracts stay in force except where this feature replaces them: the configuration
+  file (version 2) and the rule that turns a result entry into a test identity, which now also
+  cuts at `/` (FR-007). .NET test names cannot contain `/`, so .NET identities only change for
+  custom display names that contain `/` before any `(`; the pull request states this change, as
+  the constitution requires for changes that alter existing findings.
 - The exclusion list applies to the test and result side only; auditing only some Spec Kit
   features stays out of scope, as in spec 001.
 

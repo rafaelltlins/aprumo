@@ -92,7 +92,8 @@ on a non-test (`path:line`), `go.mod` without module directive.
 | `Exclude` | core exclusion | Excluded files are never read, even when a glob selects them |
 
 Format detection by content: XML root (`TestRun` in the TRX namespace → TRX; `testsuites` /
-`testsuite` → JUnit) or Go stream (first `{` line decodes with a non-empty `Action`). Default search
+`testsuite` → JUnit) or Go stream (first `{` line decodes with a non-empty `Action`; a `.json`
+file with no `{` line is an empty Go stream; a `{` line that is not valid JSON is an input error). Default search
 adds `*.json` under a `TestResults` directory; JSON that is not a Go stream is ignored there and an
 error when selected by `tests.results`.
 

@@ -119,11 +119,15 @@ still hold unless a decision below replaces them.
 - **Decision**: the default search (no `tests.results`) reads every `*.trx`, every `*.xml` under a
   `TestResults` directory with a JUnit root (spec 001, R11), and now every `*.json` under a
   `TestResults` directory that is a Go stream. A file **is a Go stream** when its first line
-  starting with `{` decodes to an object with a non-empty `Action`. A `.json` file with only
-  blank lines is an empty Go stream. Other JSON files under `TestResults` are ignored in the
-  default search. With `tests.results`, every matched file must be TRX, JUnit XML or a Go stream;
-  anything else is an error. The format is chosen by content (first non-space byte `<` → XML
-  sniffing as before; `{` → Go stream check), not by extension.
+  starting with `{` decodes to an object with a non-empty `Action`. A `.json` file with no
+  line starting with `{` (empty, blank or plain text only) is an empty Go stream. A `.json` file
+  whose first `{` line is valid JSON without an `Action` is not a Go stream: ignored in the
+  default search. A first `{` line that is not valid JSON is an input error in both modes (a
+  corrupt stream, spec edge cases). With `tests.results`, every matched file that is not
+  excluded (exclusion wins, R11) must be TRX, JUnit XML or a Go stream; anything else is an
+  error. The format is chosen by content, not by extension: a first non-space byte `<` → XML
+  sniffing as before; otherwise the first `{` line decides as above (and a non-`.json` file with
+  no `{` line is not a result file).
 - **Rationale**: same pattern as JUnit in spec 001 (clarified option A), works with
   `go test -json ./... > TestResults/go-test.json` and no configuration.
 - **Alternatives considered**: a fixed file name; recognizing `.json` anywhere in the repository

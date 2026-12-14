@@ -39,6 +39,8 @@ Each fixture is a small repository in `testdata/fixtures/<name>/` with `specs/`,
 | 10 | `mixed-dotnet-go` | `bin/aprumo audit --config testdata/fixtures/mixed-dotnet-go/go-only.yml testdata/fixtures/mixed-dotnet-go` | 0 | `tests.go.projects` set; .NET still detected (Story 3, scenario 2) |
 | 11 | `invalid-config-language` | `bin/aprumo audit testdata/fixtures/invalid-config-language` | 2 | stderr `aprumo.yml:<line>: unknown key "python"` (Story 3, scenario 3) |
 | 12 | `invalid-config-v1` | `bin/aprumo audit testdata/fixtures/invalid-config-v1` | 2 | stderr has the migration hint for `tests.projects` ([contracts/config.md](contracts/config.md)) |
+| 13 | `go-clean` | `bin/aprumo audit testdata/fixtures/go-clean` | 0 | The fixture also holds an unrelated `TestResults/settings.json`, ignored without error (FR-008, Story 1 scenario 6) |
+| 14 | `exclude-everything` | `bin/aprumo audit testdata/fixtures/exclude-everything` | 1 | `exclude: ["**"]`: specs still read, so every requirement is reported as without test (FR-012, Story 2 scenario 4) |
 
 Unparseable Go source and other error inputs that must not be committed as `.go` files are
 covered by unit tests that write them to a temporary directory (research R13).
