@@ -51,7 +51,7 @@ Single Go module at the repository root (plan.md → Project Structure): `cmd/ap
 **⚠️ CRITICAL**: The release workflow (US1) cannot be written until this phase is complete
 
 - [X] T004 In .github/workflows/ci.yml add `workflow_call` to `on:` (keeping `push` and `pull_request`) and pin `actions/checkout` and `actions/setup-go` to full commit hashes with the version in a comment; restrict `push` to `branches: ['**']` so a tag push runs CI only through the release (research R1, R4; RO-002, RO-022)
-- [ ] T005 Push the branch and check that CI runs on Ubuntu and Windows with the pinned actions and the toolchain line: formatting, vet and tests pass; the self-audit still reports only the 5 `requirement-without-test` findings for 003/FR-001 to FR-005, which Phase 3 removes (quickstart.md §1)
+- [X] T005 Push the branch and check that CI runs on Ubuntu and Windows with the pinned actions and the toolchain line: formatting, vet and tests pass; the self-audit still reports only the 5 `requirement-without-test` findings for 003/FR-001 to FR-005, which Phase 3 removes (quickstart.md §1)
 
 **Checkpoint**: CI runs with pinned actions; `go test ./...` unchanged
 
@@ -71,14 +71,14 @@ version; `go install` at a tag is checked in Phase 7
 
 ### Tests for User Story 4 (write first, see them fail)
 
-- [ ] T006 [P] [US4] [FR-003] [FR-004] [FR-005] Write failing table tests for `resolveVersion` in cmd/aprumo/version_test.go covering every row of contracts/version.md: version set by flag (with and without `v`), `dev` and empty treated as not set, clean tag, `+dirty` at a tag, pseudo-version after a stable tag and after a pre-release (with and without `+dirty`), pseudo-version with no tag, `(devel)`, empty, no build info; and that a set version never gets a `-dev`/`.dev` suffix (data-model.md → Resolved program version)
-- [ ] T007 [P] [US4] [FR-001] [FR-002] Write failing tests in cmd/aprumo/version_test.go that `aprumo version` prints exactly one line `aprumo <version>` with nothing on stderr and exit 0, and that the text header and the JSON `version` field show the same version (contracts/version.md → Output)
+- [X] T006 [P] [US4] [FR-003] [FR-004] [FR-005] Write failing table tests for `resolveVersion` in cmd/aprumo/version_test.go covering every row of contracts/version.md: version set by flag (with and without `v`), `dev` and empty treated as not set, clean tag, `+dirty` at a tag, pseudo-version after a stable tag and after a pre-release (with and without `+dirty`), pseudo-version with no tag, `(devel)`, empty, no build info; and that a set version never gets a `-dev`/`.dev` suffix (data-model.md → Resolved program version)
+- [X] T007 [P] [US4] [FR-001] [FR-002] Write failing tests in cmd/aprumo/version_test.go that `aprumo version` prints exactly one line `aprumo <version>` with nothing on stderr and exit 0, and that the text header and the JSON `version` field show the same version (contracts/version.md → Output)
 
 ### Implementation for User Story 4
 
-- [ ] T008 [US4] [FR-003] [FR-004] [FR-005] Implement `resolveVersion(set string, info *debug.BuildInfo, ok bool) string` and the clean-version and pseudo-version helpers in cmd/aprumo/version.go (research R6)
-- [ ] T009 [US4] [FR-001] [FR-002] In cmd/aprumo/run.go resolve the version once at start-up with `debug.ReadBuildInfo` and use it for `aprumo version` and the report; keep the existing tests' `version = "test"` override working
-- [ ] T010 [US4] Run quickstart.md §2: `go test ./cmd/aprumo/`, a local `go build` reporting a `-dev` version, and `scripts/build.sh 0.1.0-rc.1` reporting `0.1.0-rc.1`
+- [X] T008 [US4] [FR-003] [FR-004] [FR-005] Implement `resolveVersion(set string, info *debug.BuildInfo, ok bool) string` and the clean-version and pseudo-version helpers in cmd/aprumo/version.go (research R6)
+- [X] T009 [US4] [FR-001] [FR-002] In cmd/aprumo/run.go resolve the version once at start-up with `debug.ReadBuildInfo` and use it for `aprumo version` and the report; keep the existing tests' `version = "test"` override working
+- [X] T010 [US4] Run quickstart.md §2: `go test ./cmd/aprumo/`, a local `go build` reporting a `-dev` version, and `scripts/build.sh 0.1.0-rc.1` reporting `0.1.0-rc.1`
 
 **Checkpoint**: quickstart.md §2 passes; the self-audit links FR-001 to FR-005 and CI is green
 
