@@ -1,0 +1,110 @@
+# Quickstart: Validating Release Distribution
+
+Runnable checks that prove the feature works. Contracts: [release](contracts/release.md),
+[version](contracts/version.md), [install](contracts/install.md). Commands use PowerShell 7 on
+Windows unless marked `sh`.
+
+## Prerequisites
+
+- Go (the version pinned in `go.mod`), Git, the GitHub CLI signed in as the maintainer.
+- A clean checkout of branch `003-release-distribution`.
+
+## 1. Unit and repository checks
+
+```powershell
+gofmt -l .            # prints nothing
+go vet ./...
+go test ./...         # includes FR-001..FR-005 tests and tools/releasenotes tests
+```
+
+Expected: all pass. Then the self-audit, as CI runs it:
+
+```powershell
+New-Item -ItemType Directory -Force TestResults | Out-Null
+go test -json ./... > TestResults/go-test.json
+go run ./cmd/aprumo audit     # Result: no findings
+```
+
+## 2. Version reporting (FR-001 to FR-005)
+
+```powershell
+go build -o bin/aprumo.exe ./cmd/aprumo; bin/aprumo.exe version      # aprumo dev
+go build -ldflags "-X main.version=0.1.0-rc.1" -o bin/aprumo.exe ./cmd/aprumo
+bin/aprumo.exe version                                                 # aprumo 0.1.0-rc.1
+bin/aprumo.exe audit testdata/fixtures/go-clean | Select-Object -First 1   # Aprumo 0.1.0-rc.1 — …
+```
+
+## 3. Local packaging dry run (RO-004 to RO-006, RO-012)
+
+```sh
+scripts/build.sh 0.1.0-rc.1 && scripts/package.sh 0.1.0-rc.1
+ls dist                         # 6 executables, 6 archives, LICENSE, SHA256SUMS
+(cd dist && sha256sum -c SHA256SUMS)
+mkdir -p /tmp/a && cp dist/aprumo-* /tmp/a && scripts/build.sh 0.1.0-rc.1
+for f in /tmp/a/aprumo-*; do cmp "$f" "dist/$(basename "$f")"; done   # no output: reproducible
+```
+
+## 4. Release notes extraction (RO-010)
+
+```powershell
+go run ./tools/releasenotes 0.1.0 CHANGELOG.md        # prints the 0.1.0 section
+go run ./tools/releasenotes 0.1.0-rc.1 CHANGELOG.md   # same section (falls back to 0.1.0)
+go run ./tools/releasenotes 9.9.9 CHANGELOG.md        # error, exit 1
+```
+
+## 5. Pre-release from this branch (RO-001 to RO-009, RO-012; SC-001, SC-004)
+
+With a `## [0.1.0]` section in `CHANGELOG.md` committed and pushed:
+
+```powershell
+git tag v0.1.0-rc.1; git push origin v0.1.0-rc.1
+gh run watch          # the release workflow
+gh release view v0.1.0-rc.1
+```
+
+Expected: the checks ran on Ubuntu and Windows; the release is a pre-release (not "latest") with
+14 assets; its notes are the 0.1.0 section plus the toolchain footer; the run took under 15 min.
+
+## 6. Negative runs (RO-001, RO-003, RO-008, RO-010)
+
+| Action | Expected |
+|---|---|
+| Push tag `test-tag` | Workflow ends with a notice; no release |
+| Push tag `v0.0.1` on a commit of this branch (not on `main`) | Run fails before building: not on `main`; no release |
+| Push tag `v0.1.0-rc.2` with `CHANGELOG.md` lacking 0.1.0 and 0.1.0-rc.2 sections (on a throwaway commit) | Run fails: notes missing; no release |
+| Re-run the workflow for `v0.1.0-rc.1` | Run fails: release exists; assets unchanged |
+
+Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
+
+## 7. Install from the release (RO-015, RO-016; SC-002, SC-003)
+
+- On Windows and on Linux (or WSL), follow the README's install section for `0.1.0-rc.1` in a new
+  shell: `aprumo version` prints `aprumo 0.1.0-rc.1`; time it (under 5 min).
+- Corrupt check: change one byte of the downloaded file and run the verification again; it fails.
+- CI: a scratch workflow on a branch with the README's two install steps and `aprumo version`
+  passes on `ubuntu-latest` and `windows-latest`; each install step takes under 30 s.
+
+## 8. Hooks (RO-017)
+
+In a copy of `testdata/fixtures/go-drift` made into a Git repository with a local bare remote,
+install the quick hook and push: the push is refused and the report is shown. Repeat with
+`go-clean`: the push succeeds. Repeat the drift case with the full hook (Go variant).
+
+## 9. Go install (FR-004, RO-018)
+
+After the pre-release exists:
+
+```powershell
+go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.1.0-rc.1
+aprumo version      # aprumo 0.1.0-rc.1
+```
+
+## 10. Cross-machine reproducibility (SC-006)
+
+On Windows, `scripts/build.ps1 -Version 0.1.0-rc.1` with the Go version named in the release
+notes; the SHA-256 of each executable equals the line in the release's `SHA256SUMS`.
+
+## 11. Documents (RO-011, RO-013, RO-014, RO-019, RO-020; SC-007)
+
+Read `docs/versioning.md`: classify its example table without other sources; check the pt-BR copy
+matches; check the README links the policy and the changelog and lists rules with their default.
