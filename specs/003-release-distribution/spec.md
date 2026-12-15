@@ -155,6 +155,8 @@ that tag's version, not `dev`.
   version may add findings); "latest" is documented only for trying Aprumo on a machine.
 - Git for Windows runs hooks with its own shell: the documented hook works there as well as on
   Linux and macOS.
+- A published version turns out to have a serious defect: it stays downloadable, so pinned CI jobs
+  keep working, and is marked as yanked with a pointer to the fixed version (RO-020).
 - The `version` output is used by scripts: it stays one line, `aprumo <version>`.
 
 ## Requirements *(mandatory)*
@@ -245,12 +247,18 @@ that tag's version, not `dev`.
   (Constitution, Principle III).
 - **RO-018**: The README and its pt-BR copy MAY document installing with the Go tool at a version
   tag, stating that the downloaded binaries are the supported route.
+- **RO-020**: When a published version has a serious defect, it MUST NOT be deleted or have its
+  files replaced. Instead: its release title and notes MUST gain a notice naming the defect and
+  the version that fixes it, its `CHANGELOG.md` entry MUST be marked `[YANKED]`, and the fix MUST
+  be published as a new version (normally the next patch). The versioning policy MUST describe
+  this procedure.
 
 ### Key Entities
 
 - **Release**: one published version of Aprumo, named by its tag (`vX.Y.Z[-pre]`); holds six
   executables, six archives, a checksums file, the license and release notes; stable or
-  pre-release; never modified once published.
+  pre-release; its files are never modified once published, and only its title and notes may
+  change, to add a yank notice (RO-020).
 - **Changelog entry**: the section of `CHANGELOG.md` for one version; the single
   source of that release's notes, with a breaking-changes section when there are any.
 - **Versioning policy**: the document that defines the public contract, what counts as breaking,
@@ -298,6 +306,9 @@ that tag's version, not `dev`.
   releases only from `main`; pre-releases from any branch, after the same checks (RO-003).
 - Q: What format does the changelog use, and does it need a pt-BR copy? → A: `CHANGELOG.md` in
   the Keep a Changelog format, in English only (RO-010).
+- Q: What happens to a published version that has a serious defect? → A: It stays downloadable;
+  its release title and notes get a notice pointing to the fix, its changelog entry is marked
+  `[YANKED]`, and the fix ships as a new patch version (RO-020).
 
 
 ## Assumptions
