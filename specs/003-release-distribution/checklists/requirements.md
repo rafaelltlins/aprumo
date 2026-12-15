@@ -34,10 +34,11 @@
 - GitHub Releases, GitHub Actions runners, SHA-256, Semantic Versioning 2.0.0 and the six
   platforms are named because the user's request fixes them as constraints (where Aprumo is
   published and how users verify it), not as implementation choices. How the release automation
-  is built (workflow steps, tools, the changelog format) is left to the plan.
-- Repository obligations (RO-001 to RO-018) follow spec 002's pattern: they are verified by the
+  is built (workflow steps and tools) is left to the plan.
+- Repository obligations (RO-001 to RO-019) follow spec 002's pattern: they are verified by the
   release run and the validation guide, not by linked tests; FR-001 to FR-005 describe program
   behavior and need linked tests.
 - Decided by default, open to `/speckit-clarify`: a rule that is on by default counts as a
-  breaking change (RO-014); binaries are plain files, not archives; tags are published only from
-  commits on `main` (RO-003).
+  breaking change (RO-014). Resolved in the second clarify session: executables ship
+  both plain and archived (RO-004, RO-004a); stable releases only from `main`, pre-releases from
+  any branch (RO-003); `CHANGELOG.md` in Keep a Changelog format, English only (RO-010).

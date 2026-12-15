@@ -35,14 +35,15 @@ with the binaries, a checksums file and release notes. If any check fails, nothi
 depends on it.
 
 **Independent Test**: Push a pre-release tag (for example `v0.1.0-rc.1`) on a commit of `main`;
-the release page shows six binaries, a checksums file and the notes for that version, and each
-downloaded binary prints that version.
+the release page shows six executables, six archives, a checksums file and the notes for that
+version, and each downloaded executable prints that version.
 
 **Acceptance Scenarios**:
 
 1. **Given** a commit of `main` whose checks pass and a release-notes entry for `0.1.0`, **When**
-   the maintainer pushes the tag `v0.1.0`, **Then** a release named `v0.1.0` is published with one
-   binary for each supported platform, a checksums file and those notes.
+   the maintainer pushes the tag `v0.1.0`, **Then** a release named `v0.1.0` is published with
+   one plain executable and one archive for each supported platform, a checksums file and those
+   notes.
 2. **Given** the same tag, **When** the checks (formatting, static analysis, tests or the
    self-audit) fail on that commit, **Then** no release is published and the run reports which
    check failed.
@@ -137,8 +138,9 @@ that tag's version, not `dev`.
 
 ### Edge Cases
 
-- A tag points at a commit that is not on `main` (for example on a feature branch): no release is
-  published.
+- A stable tag (for example `v0.1.0`) points at a commit that is not on `main`: no release is
+  published. A pre-release tag (for example `v0.1.0-rc.1`) on a feature branch is published as a
+  pre-release once the checks pass.
 - The tag has a pre-release suffix (`-rc.1`, `-beta.2`): the release is a pre-release; its notes
   entry uses the full version (`0.1.0-rc.1`), or the entry of the version it prepares (`0.1.0`)
   when there is none for the suffix.
@@ -179,10 +181,17 @@ that tag's version, not `dev`.
 - **RO-002**: Before building, the release process MUST run on the tagged commit the same checks
   as CI (formatting, static analysis, the full test suite and Aprumo's self-audit) and MUST stop
   without publishing if any fails.
-- **RO-003**: The release process MUST publish only tags whose commit is on the `main` branch.
+- **RO-003**: The release process MUST publish a stable release (no pre-release suffix) only
+  when the tagged commit is on the `main` branch. A pre-release MAY be published from a commit on
+  any branch, after the same checks (RO-002).
 - **RO-004**: A release MUST contain one executable for each supported platform — Windows, Linux
-  and macOS, each on amd64 and arm64 — with a predictable name `aprumo-<os>-<arch>` (`.exe` on
-  Windows), so a download address can be written from the version, system and processor alone.
+  and macOS, each on amd64 and arm64 — as a plain file with a predictable name
+  `aprumo-<os>-<arch>` (`.exe` on Windows), so a download address can be written from the
+  version, system and processor alone.
+- **RO-004a**: A release MUST also contain, for each supported platform, one archive
+  (`.zip` for Windows, `.tar.gz` for Linux and macOS) named `aprumo-<version>-<os>-<arch>` that
+  holds that platform's executable, the license and the README. The archived executable MUST be
+  byte-identical to the plain one.
 - **RO-005**: A release MUST contain a checksums file listing the SHA-256 digest of every other
   file in the release, in a format that standard command-line tools on Linux, macOS and Windows
   can check.
@@ -192,8 +201,12 @@ that tag's version, not `dev`.
 - **RO-008**: Published release files MUST NOT be replaced or deleted by the release process; a
   run for a version that is already published MUST fail.
 - **RO-009**: A release whose tag has a pre-release suffix MUST be marked as a pre-release.
-- **RO-010**: Each release MUST carry release notes taken from the repository's changelog entry
-  for that version; a release with no matching entry MUST NOT be published.
+- **RO-010**: Each release MUST carry release notes taken from that version's entry in
+  `CHANGELOG.md` at the repository root, written in the Keep a Changelog format (one section per
+  version with its date, an "Unreleased" section for changes not yet released, and change groups
+  such as Added, Changed, Fixed and Breaking); a release with no matching entry MUST NOT be
+  published. The changelog is in English only; it is a release record, not one of the documents
+  that need a pt-BR reading copy.
 - **RO-011**: Release notes for a version with breaking changes (as defined in RO-014) MUST list
   them in a separate section, each with its migration steps.
 - **RO-012**: Building the same tag twice with the same toolchain version MUST produce
@@ -236,9 +249,9 @@ that tag's version, not `dev`.
 ### Key Entities
 
 - **Release**: one published version of Aprumo, named by its tag (`vX.Y.Z[-pre]`); holds six
-  executables, a checksums file, the license and release notes; stable or pre-release; never
-  modified once published.
-- **Changelog entry**: the section of the repository's changelog for one version; the single
+  executables, six archives, a checksums file, the license and release notes; stable or
+  pre-release; never modified once published.
+- **Changelog entry**: the section of `CHANGELOG.md` for one version; the single
   source of that release's notes, with a breaking-changes section when there are any.
 - **Versioning policy**: the document that defines the public contract, what counts as breaking,
   and how version numbers move.
@@ -254,8 +267,8 @@ that tag's version, not `dev`.
   toolchain installed.
 - **SC-003**: The documented CI step installs a pinned version in under 30 seconds on both Ubuntu
   and Windows runners.
-- **SC-004**: 6 of 6 supported platforms have a binary in every release, and 100% of the files in
-  a release are listed in its checksums file.
+- **SC-004**: 6 of 6 supported platforms have an executable and an archive in every release, and
+  100% of the files in a release are listed in its checksums file.
 - **SC-005**: 0 releases are published from a commit whose checks fail, or with a missing platform
   binary or missing notes.
 - **SC-006**: Rebuilding a published tag yields the same SHA-256 digests as the published
@@ -277,22 +290,31 @@ that tag's version, not `dev`.
   GitHub Action that installs Aprumo is a later feature, recorded in the roadmap.
 - Q: Should the documented pre-push hook run the project's tests before auditing, or audit the
   results already on disk? → A: Both variants are documented; the quick one (existing results) is
-  recommended for daily work, and CI runs the full check as the enforcing gate (RO-017).
+    recommended for daily work, and CI runs the full check as the enforcing gate (RO-017).
+- Q: Are executables published as plain files or as archives? → A: Both: a plain executable and
+  an archive (`.zip` on Windows, `.tar.gz` elsewhere, with the license and README) per platform;
+  the documented install uses the plain executables (RO-004, RO-004a).
+- Q: Can a release be published from a tag on a commit that is not on `main`? → A: Stable
+  releases only from `main`; pre-releases from any branch, after the same checks (RO-003).
+- Q: What format does the changelog use, and does it need a pt-BR copy? → A: `CHANGELOG.md` in
+  the Keep a Changelog format, in English only (RO-010).
+
 
 ## Assumptions
 
 - The first release is `v0.1.0`; while the version is below `1.0.0`, the public contract may still
   change, but every breaking change is announced in the notes as RO-011 requires.
-- Executables are published as plain files, not archives, so installing is one download and one
-  checksum check.
+- The documented install uses the plain executables, so installing is one download and one
+  checksum check; the archives serve users and tools that expect a packaged download.
+
 - Only the maintainer can push tags to the repository. Protecting tags with repository settings is
   the maintainer's job, outside this feature.
 - The release process runs on GitHub's hosted automation, as CI does; it needs permission to
   create releases only for that run.
-- The changelog lives in the repository and follows a common, human-readable format with one
-  section per version; its first entry is written for `v0.1.0`.
+- The changelog's first released entry is written for `v0.1.0`.
 - Package managers (winget, Homebrew, Scoop), code signing and notarization, container images, a
-  dedicated GitHub Action for installing Aprumo and the Spec Kit extension are out of scope (see [docs/roadmap.md](../../docs/roadmap.md)). Users on
-  macOS may need to allow an unsigned binary; the README says how.
+  dedicated GitHub Action for installing Aprumo and the Spec Kit extension are out of scope (see
+  [docs/roadmap.md](../../docs/roadmap.md)). Users on macOS may need to allow an unsigned binary;
+  the README says how.
 - Aprumo's audit behavior, configuration and report formats do not change in this feature; the
   only program change is how the version is reported (FR-001 to FR-005).
