@@ -214,11 +214,15 @@ exec aprumo audit
 
 ## O que ele confere
 
-| Regra | Achado |
-|---|---|
-| `requirement-without-test` | Um requisito (`FR-NNN`) ao qual nenhum teste aponta. |
-| `orphan-test` | Um teste que aponta para um requisito que nenhuma spec define, ou cujo vínculo está malformado. |
-| `task-done-without-passing-test` | Uma tarefa marcada como concluída que cita um requisito sem teste que passou nos últimos resultados. |
+| Regra | Achado | Padrão |
+|---|---|---|
+| `requirement-without-test` | Um requisito (`FR-NNN`) ao qual nenhum teste aponta. | Ligada |
+| `orphan-test` | Um teste que aponta para um requisito que nenhuma spec define, ou cujo vínculo está malformado. | Ligada |
+| `task-done-without-passing-test` | Uma tarefa marcada como concluída que cita um requisito sem teste que passou nos últimos resultados. | Ligada |
+
+Regras novas saem desligadas por padrão e são ligadas na configuração, então atualizar nunca
+traz apontamentos de uma regra que você não pediu (veja a
+[política de versões](docs/versioning.pt-BR.md)).
 
 Um teste só conta como aprovado se todas as entradas de resultado dele passaram, incluindo cada
 caso de um teste com vários dados, cada subteste de Go e cada arquivo de resultado que o menciona.
@@ -380,6 +384,12 @@ Um arquivo da versão 1 para com exit 2 e uma mensagem que indica a chave nova.
 Em desenvolvimento inicial: o Aprumo cobre .NET, Go e o Spec Kit 1.5.0, e audita o próprio
 repositório no CI. Quando o Aprumo
 detecta outra versão do Spec Kit, ele mostra um aviso e roda mesmo assim.
+
+## Versões e mudanças
+
+O Aprumo segue o Versionamento Semântico. A [política de versões](docs/versioning.pt-BR.md)
+define o contrato público, o que conta como mudança que quebra e como uma versão com problema é
+retirada. As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md), em inglês.
 
 ## Segurança
 

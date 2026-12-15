@@ -209,11 +209,14 @@ exec aprumo audit
 
 ## What it checks
 
-| Rule | Finding |
-|---|---|
-| `requirement-without-test` | A requirement (`FR-NNN`) that no test links to. |
-| `orphan-test` | A test that links to a requirement no spec defines, or whose link is malformed. |
-| `task-done-without-passing-test` | A task marked done that cites a requirement with no passing test in the latest results. |
+| Rule | Finding | Default |
+|---|---|---|
+| `requirement-without-test` | A requirement (`FR-NNN`) that no test links to. | On |
+| `orphan-test` | A test that links to a requirement no spec defines, or whose link is malformed. | On |
+| `task-done-without-passing-test` | A task marked done that cites a requirement with no passing test in the latest results. | On |
+
+New rules ship off by default and are turned on in the configuration, so upgrading never adds
+findings from a rule you did not ask for (see the [versioning policy](docs/versioning.md)).
 
 A test counts as passed only if every result entry for it passed, including each case of a
 data-driven test, each Go subtest and each result file that mentions it.
@@ -372,6 +375,12 @@ A version 1 file stops with exit 2 and a message that names the new key.
 Early development: Aprumo covers .NET, Go and Spec Kit 1.5.0, and audits its own repository in
 its CI. When Aprumo detects another
 Spec Kit version, it prints a notice and still runs.
+
+## Versions and changes
+
+Aprumo follows Semantic Versioning. The [versioning policy](docs/versioning.md) defines the
+public contract, what counts as a breaking change, and how a bad release is withdrawn. Every
+release's changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
 

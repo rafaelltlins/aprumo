@@ -134,9 +134,9 @@ copy has identical commands; the commands themselves are run in Phase 7
 **Independent Test**: quickstart.md §11 — the policy alone classifies its examples; the pt-BR
 copy matches
 
-- [ ] T024 [US3] Write docs/versioning.md (research R10): SemVer 2.0.0 and how numbers move before and after `1.0.0`; the public contract (RO-013); breaking changes and fixes that are patches, with "may add findings" and "may stop with exit 2" (RO-013, RO-014); opt-in rules only in minor releases and how they are announced (RO-014, RO-019); `schemaVersion`; deprecation; tags never moved and pushed one at a time, tag protection recommended (RO-013, RO-023); the changelog workflow (RO-010); breaking changes listed under `### Breaking`, each with migration steps (RO-011); the yank procedure with the security exception and "latest" (RO-020, RO-024); a table of at least 10 classified examples covering every part of the contract, with at least 2 patch, 2 minor and 2 breaking (SC-007); maintainer steps to cut a release
-- [ ] T025 [US3] Write docs/versioning.pt-BR.md as the reading copy of docs/versioning.md
-- [ ] T026 [US3] In README.md and README.pt-BR.md link the versioning policy and CHANGELOG.md, and show the rule table with whether each rule is on or off by default (RO-019)
+- [X] T024 [US3] Write docs/versioning.md (research R10): SemVer 2.0.0 and how numbers move before and after `1.0.0`; the public contract (RO-013); breaking changes and fixes that are patches, with "may add findings" and "may stop with exit 2" (RO-013, RO-014); opt-in rules only in minor releases and how they are announced (RO-014, RO-019); `schemaVersion`; deprecation; tags never moved and pushed one at a time, tag protection recommended (RO-013, RO-023); the changelog workflow (RO-010); breaking changes listed under `### Breaking`, each with migration steps (RO-011); the yank procedure with the security exception and "latest" (RO-020, RO-024); a table of at least 10 classified examples covering every part of the contract, with at least 2 patch, 2 minor and 2 breaking (SC-007); maintainer steps to cut a release
+- [X] T025 [US3] Write docs/versioning.pt-BR.md as the reading copy of docs/versioning.md
+- [X] T026 [US3] In README.md and README.pt-BR.md link the versioning policy and CHANGELOG.md, and show the rule table with whether each rule is on or off by default (RO-019)
 
 **Checkpoint**: quickstart.md §11 passes
 
