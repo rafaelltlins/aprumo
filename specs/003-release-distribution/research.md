@@ -59,9 +59,14 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   3. `gh release edit <tag> --draft=false` only after all uploads succeeded.
   Any failure before step 3 leaves at most a draft, which users cannot see (RO-007). Pre-releases
   get `--prerelease --latest=false` (RO-009).
+  If step 1 finds a draft, the error says to delete the draft (`gh release delete <tag>`) and run
+  the release again; a published release is never deleted (RO-007, RO-008). Release runs share a
+  `concurrency` group, so two tags pushed together are released one after the other, and step 2
+  passes `--latest` only when the tag is the highest stable version among all releases, so
+  "latest" never moves backwards.
 - **Rationale**: drafts are GitHub's way to stage a release; publishing is the single last step.
   The `gh` CLI avoids third-party actions with write access, and only this job holds the write
-  token.
+  token (RO-021, RO-022).
 - **Alternatives**: `softprops/action-gh-release` and similar actions (third-party code with a
   write token); creating the release first and uploading after (users can see a partial release).
 
@@ -86,27 +91,40 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   start-up; its result feeds both `aprumo version` and the report header (FR-002):
   1. if `set` is not `dev`, return it without a leading `v` (FR-003);
   2. else, if build info is available and `info.Main.Version` is a clean release version, return it
-     without `v` (FR-004). Clean means: matches the SemVer grammar of R2, has no `+` metadata, is
-     not `(devel)`, and is not a Go pseudo-version (a pre-release part ending in
-     `<14-digit timestamp>-<12 hex digits>`);
-  3. else return `dev` (FR-005).
+     without `v` (FR-004). Clean means: matches the SemVer grammar of R2, has no `+` metadata, and
+     is not a Go pseudo-version;
+  3. else, if `info.Main.Version` is a pseudo-version or has `+` metadata, reduce it to its release
+     part and add the development suffix (FR-005):
+     - drop the `+…` metadata (`v0.1.0+dirty` → `0.1.0`);
+     - for a pseudo-version, drop the `-<14-digit timestamp>-<12 hex digits>` tail and the `0.`
+       that Go inserts before it: `v0.1.1-0.20261214…-abcdef123456` → `0.1.1`,
+       `v0.1.0-rc.1.0.20261214…-abcdef123456` → `0.1.0-rc.1`,
+       `v0.0.0-20261214…-abcdef123456` → `0.0.0`;
+     - append `-dev`, or `.dev` when the release part already has a pre-release suffix
+       (`0.1.1-dev`, `0.1.0-dev`, `0.1.0-rc.1.dev`, `0.0.0-dev`);
+  4. else (no build info, `(devel)` or an empty version) return `0.0.0-dev` (FR-005).
 - **Rationale**: `go install module@vX.Y.Z` records `vX.Y.Z` as the main module version. Since
-  Go 1.24, `go build` in a checkout also stamps a version from Git: a pseudo-version or `+dirty`
-  when the checkout is not exactly at a clean tag. Rejecting those keeps local builds at `dev`; a
-  clean checkout exactly at a release tag reports that release, which is correct. A pure function
-  is testable without building binaries.
-- **Alternatives**: `-buildvcs=false` for local builds (users run plain `go build`); trusting any
-  `Main.Version` (local builds would print `0.0.0-2026…+dirty`).
+  Go 1.24, `go build` in a checkout also stamps a version from Git: the tag when the checkout is
+  exactly at a clean tag, `+dirty` when there are local changes, and a pseudo-version for commits
+  after a tag (Go names those after the *next* patch, `v0.1.1-0.…` after `v0.1.0`, which is the
+  right SemVer order: `0.1.1-dev` sorts before `0.1.1`). Turning those into `<release>-dev` keeps a
+  meaningful, SemVer-valid version for local builds that can never be mistaken for a release. A
+  pure function is testable without building binaries.
+- **Alternatives**: a bare `dev` for every local build (loses where the build came from, and is not
+  a SemVer version); showing Go's full pseudo-version (long and hard to read, and it would make
+  the report header differ for every commit); `-buildvcs=false` for local builds (users run
+  plain `go build`).
 
 ## R7. Reproducible executables
 
 - **Decision**: pin the toolchain with a `toolchain go1.27.N` line in `go.mod` (the version CI
   already uses), which `actions/setup-go` reads through `go-version-file` (if a setup-go version
-  ignores the `toolchain` line, the workflows pass the same version explicitly); keep `CGO_ENABLED=0`,
-  `-trimpath`, `-ldflags "-s -w -X main.version=…"` and the default VCS stamping. The release job
-  builds twice into two folders and fails if any executable differs; the toolchain version goes in
-  the notes footer (RO-012). The archives are not required to be byte-identical (they hold file
-  times), only their executables are.
+  ignores the `toolchain` line, the workflows pass the same version explicitly); keep
+  `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -X main.version=…"` and the default VCS stamping.
+  The release job builds twice into two folders and fails if any executable differs; the
+  toolchain version goes in the notes footer (RO-012). The validation guide checks that the
+  release run used the pinned version (its `go version` line matches `go.mod`). The archives are
+  not required to be byte-identical (they hold file times), only their executables are.
 - **Rationale**: Go builds are reproducible given the same toolchain, flags and source; `-trimpath`
   removes local paths, and VCS stamping depends only on the commit. The double build catches a
   regression (for example a timestamp slipping into `-ldflags`) at release time; a cross-machine
@@ -170,7 +188,7 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   `tools/releasenotes` and `scripts/package.sh` get tests of their own (a Go test for the notes,
   and `scripts/package_test.go`, a test-only Go package that runs the shell script on dummy
   builds and is skipped where `sh` is not available). Repository obligations
-  RO-001 to RO-020 are verified by the validation guide: a pre-release tag pushed from this
+  RO-001 to RO-022 are verified by the validation guide: a pre-release tag pushed from this
   branch (`v0.1.0-rc.1`), negative runs (non-version tag, stable tag off `main`, missing notes,
   existing release) and install checks on Windows and Linux (quickstart.md).
 - **Rationale**: same split as spec 002: `FR` requirements have linked tests; repository

@@ -49,12 +49,16 @@ Also in every release: `LICENSE` and `SHA256SUMS`.
   ```
 
 - A release with breaking changes has a `### Breaking` group in its notes, each item with its
-  migration.
+  migration. A fix that may add findings says "may add findings" in the `### Fixed` group.
 
 ## Guarantees
 
-- **Whole or nothing**: a failed run leaves no published release; at most an invisible draft.
+- **Whole or nothing**: a failed run leaves no published release; at most an invisible draft,
+  which the maintainer deletes (`gh release delete <tag>`) before running the release again.
+- **One at a time**: release runs are serialized; "latest" is always the highest stable version.
+- **Least privilege**: only the publishing job can write to the repository, and the process uses
+  no third-party action beyond `actions/checkout` and `actions/setup-go`.
 - **Immutable**: a published release's files are never replaced or deleted. A run for a tag that
-  already has a release (draft or published) fails.
+  already has a release (draft or published) fails. Release tags are never moved or reused.
 - **Yank**: a defective release stays downloadable; its title, notes and changelog entry are
   marked `[YANKED]` with a pointer to the fixed version.

@@ -10,7 +10,8 @@ aprumo <version>
 ```
 
 - Exactly one line on stdout, ending with `\n`; nothing on stderr; exit code 0 (FR-001).
-- `<version>` has no leading `v`: `0.1.0`, `0.1.0-rc.1`, or `dev`.
+- `<version>` has no leading `v` and is always a SemVer version: a release (`0.1.0`,
+  `0.1.0-rc.1`) or a development version ending in `-dev` / `.dev` (`0.1.1-dev`).
 - The audit report header (text: `Aprumo <version> — Spec Kit …`; JSON: `"version"`) shows the
   same `<version>` (FR-002).
 
@@ -21,7 +22,11 @@ aprumo <version>
 | By the release process from tag `v0.1.0` | `0.1.0` | FR-003 |
 | `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.1.0` | `0.1.0` | FR-004 |
 | `go build` in a checkout exactly at a clean tag `v0.1.0` | `0.1.0` | FR-004 |
-| `go build` in any other checkout (untagged, ahead of a tag, uncommitted changes) | `dev` | FR-005 |
-| `scripts/build.sh` / `build.ps1` with no version argument | `dev` | FR-005 |
+| `go build` in a checkout with commits after `v0.1.0` | `0.1.1-dev` | FR-005 |
+| `go build` in a checkout at `v0.1.0` with uncommitted changes | `0.1.0-dev` | FR-005 |
+| `go build` in a checkout with commits after `v0.1.0-rc.1` | `0.1.0-rc.1.dev` | FR-005 |
+| `go build` in a repository with no tag yet | `0.0.0-dev` | FR-005 |
+| Source without Git information (for example a downloaded source archive) | `0.0.0-dev` | FR-005 |
+| `scripts/build.sh` / `build.ps1` with no version argument | as the `go build` rows above | FR-005 |
 
 The resolution order is in [research R6](../research.md#r6-reporting-the-version).

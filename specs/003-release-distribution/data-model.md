@@ -29,11 +29,13 @@ start-up by `resolveVersion` (research R6):
 | Input | Result |
 |---|---|
 | `-X main.version=<v>` set (not `dev`) | `<v>` without a leading `v` |
-| else build info main module version is a clean release version | that version without `v` |
-| else | `dev` |
+| else Go recorded a clean release version (`go install …@v0.1.0`, clean checkout at `v0.1.0`) | that version without `v` (`0.1.0`) |
+| else Go recorded a pseudo-version or a `+dirty` version | its release part + `-dev`, or + `.dev` after a pre-release (`0.1.1-dev`, `0.1.0-dev`, `0.1.0-rc.1.dev`) |
+| else (no Git information) | `0.0.0-dev` |
 
 "Clean release version" = matches the `Version` grammar, has no `+` part, is not `(devel)` and is
-not a Go pseudo-version.
+not a Go pseudo-version. Every result is a valid SemVer version, and a development version always
+sorts before the release it leads to.
 
 ## Release
 
@@ -54,10 +56,12 @@ State transitions:
             \--any failure--> nothing or draft (never published)
 ```
 
-- `draft` is invisible to users; a run that fails leaves at most a draft (RO-007).
+- `draft` is invisible to users; a run that fails leaves at most a draft (RO-007), which the
+  maintainer deletes before running the release again.
 - `published` assets are never replaced or deleted (RO-008); a run for an existing tag fails.
-- `yanked` changes only the title and notes (notice + pointer to the fix) and the changelog entry
-  (`[YANKED]`); assets stay downloadable (RO-020).
+- `yanked` changes only the title (` [YANKED]` appended) and notes (notice + pointer to the fix)
+  and the changelog entry (`[YANKED]`); assets stay downloadable (RO-020).
+- Release runs are serialized; "latest" is always the highest stable version.
 
 ## Asset
 
@@ -84,3 +88,6 @@ A section of `CHANGELOG.md` in Keep a Changelog format.
 
 Rules: a release needs a non-empty entry for its `Version` (or its `Base` when it is a
 pre-release); `Unreleased` is never used as release notes; the entry is in English (RO-010).
+Every user-visible pull request adds a line under `Unreleased`; cutting a release turns
+`Unreleased` into the version's section. A fix that may add findings says so in its `Fixed` line
+(RO-013).

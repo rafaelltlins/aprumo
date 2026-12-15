@@ -45,8 +45,10 @@ instructions for those systems and for GitHub's Ubuntu and Windows runners
 under 5 min by hand (SC-002) and under 30 s as a CI step (SC-003)
 
 **Constraints**: no partial or replaced release (RO-007, RO-008); executables byte-identical when
-rebuilt (RO-012); no third-party action holds the write token (R4); the CI install step uses only
-runner tools (RO-016); audit behavior, configuration and report formats unchanged
+rebuilt (RO-012); write permission only in the publishing job and no action beyond
+`actions/checkout` and `actions/setup-go` (RO-021, RO-022); the CI install step uses only runner
+tools (RO-016); local builds report `<release>-dev` versions (FR-005); audit behavior,
+configuration and report formats unchanged
 
 **Scale/Scope**: one release workflow, CI made callable, two scripts (`package.sh` new,
 `build.sh` reused), one Go tool, one function in `cmd/aprumo`, `CHANGELOG.md`, `docs/versioning`
@@ -85,7 +87,7 @@ specs/003-release-distribution/
 ├── quickstart.md        # Phase 1 output (/speckit-plan command)
 ├── contracts/           # Phase 1 output (/speckit-plan command)
 │   ├── release.md       # tags, assets, checksums, notes, guarantees
-│   ├── version.md       # `aprumo version` output and which version a build reports
+│   ├── version.md       # `aprumo version` output and which version a build reports (incl. -dev)
 │   └── install.md       # machine install, CI step, pre-push hooks
 └── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
 ```

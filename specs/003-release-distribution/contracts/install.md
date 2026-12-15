@@ -88,6 +88,11 @@ steps:
 ```
 
 - The audit step fails the job on exit 1 (drift) or 2 (could not run).
+- No network or a cut download: `curl -f` and `Invoke-WebRequest` fail the step, and a truncated
+  file fails the checksum check.
+- Other runners: for arm64 runners use `aprumo-linux-arm64` / `aprumo-windows-arm64.exe`; for
+  macOS runners use the Linux step with `aprumo-darwin-<arch>` and `shasum -a 256 -c` instead of
+  `sha256sum -c`.
 - `actions/checkout` is the only action the project's own workflow needs before these steps.
 
 ## Git pre-push hooks
@@ -119,5 +124,4 @@ exec aprumo audit
 - The quick hook can pass with stale results; the full one is as slow as the test suite. CI runs
   the full check and is the gate that cannot be skipped (`git push --no-verify` skips hooks).
 - Teams that want shared hooks may commit them to a folder and set `git config core.hooksPath`.
-- In the full hook, a failing test stops the push before the audit (`set -e`); remove `set -e`
-  for the test line to let the audit report failing tests as findings instead.
+- In the full hook, a failing test stops the push before the audit runs (`set -e`).
