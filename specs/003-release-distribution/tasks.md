@@ -147,7 +147,7 @@ copy matches
 **Purpose**: run the release process for real and check every repository obligation
 (quickstart.md §5–§10 and the verification map). **Ask the maintainer before pushing any tag.**
 
-- [ ] T027 Run quickstart.md §1 on the whole branch: `gofmt -l .` prints nothing, `go vet ./...`, `go test ./...`, and the self-audit reports no findings
+- [X] T027 Run quickstart.md §1 on the whole branch: `gofmt -l .` prints nothing, `go vet ./...`, `go test ./...`, and the self-audit reports no findings
 - [ ] T028 Move the Unreleased entries into a `## [0.1.0] - <today>` section of CHANGELOG.md (leaving an empty `## [Unreleased]`), commit and push; ask the maintainer, then push `v0.1.0-rc.1` from this branch and run quickstart.md §5: checks on both systems, 14 assets, pre-release not latest, notes with the toolchain footer matching go.mod, only the publishing job with write permission, only pinned `actions/checkout` and `actions/setup-go` (the verification map's `grep`), duration under 15 min (SC-001, SC-004)
 - [ ] T029 Ask the maintainer, then run the negative runs of quickstart.md §6 (non-version tag, stable tag off `main`, pre-release without a changelog entry, re-run of an existing tag, a failed publish leaving a draft, two tags together) and delete the test tags and drafts afterwards
 - [ ] T030 Run quickstart.md §7 on Windows and Linux (install, corrupt check, failed upgrade, no-sudo install, PATH) and the scratch CI workflow on `ubuntu-latest`, `windows-latest` and `macos-latest` (SC-002, SC-003)

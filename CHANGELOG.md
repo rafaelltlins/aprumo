@@ -10,6 +10,8 @@ Aprumo's addition: each entry there says what breaks and gives the migration ste
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - Versioned releases on GitHub: executables for Windows, Linux and macOS (amd64 and arm64),
