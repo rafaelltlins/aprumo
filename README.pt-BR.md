@@ -10,6 +10,208 @@ Não usa IA: o mesmo repositório sempre gera o mesmo relatório.
 Linguagens auditadas: .NET (C#, com xUnit, NUnit ou MSTest) e Go. Um repositório pode ter as
 duas; o Aprumo detecta todas na mesma execução e gera um único relatório.
 
+## Instalar
+
+Baixe o Aprumo só da página oficial de versões,
+<https://github.com/rafaelltlins/aprumo/releases>. Cada versão tem um arquivo `SHA256SUMS`:
+conferir o download com ele detecta um arquivo corrompido ou alterado no caminho até você. Isso
+não protege contra uma versão comprometida, porque o `SHA256SUMS` é publicado junto com os
+arquivos.
+
+As versões cobrem Windows, Linux e macOS em amd64 (x86-64) e arm64. Em outros sistemas,
+[compile a partir do código-fonte](#compilar-a-partir-do-código-fonte). Fixe uma versão (`0.1.0`
+abaixo) e use a mesma em todas as máquinas e no CI; a
+[política de versões](docs/versioning.pt-BR.md) diz o que uma versão nova pode mudar.
+
+### Numa máquina
+
+**Linux / macOS** (`sh`; ajuste `os` e `arch`; não precisa de administrador):
+
+```sh
+version=0.1.0; os=linux; arch=amd64            # os: linux | darwin; arch: amd64 | arm64
+sum="sha256sum"                                # macOS: sum="shasum -a 256"
+base=https://github.com/rafaelltlins/aprumo/releases/download/v$version
+dir="$HOME/.local/bin"; mkdir -p "$dir"; cd "$(mktemp -d)"
+curl -fsSLO "$base/aprumo-$os-$arch" -O "$base/SHA256SUMS" &&
+  $sum -c --ignore-missing SHA256SUMS &&
+  chmod +x "aprumo-$os-$arch" && mv "aprumo-$os-$arch" "$dir/aprumo" &&
+  echo "installed $dir/aprumo" ||
+  echo "install failed: download again; if the checksum fails again, open an issue" >&2
+case ":$PATH:" in *":$dir:"*) ;; *) echo "add $dir to PATH in your shell profile" ;; esac
+aprumo version
+```
+
+Todos os passos estão encadeados: se um download ou a conferência falhar, nada é marcado como
+executável nem movido, mesmo colando as linhas uma a uma. Para instalar para todos os usuários,
+use `dir=/usr/local/bin` e `sudo mv`.
+
+**Windows** (PowerShell 5.1 ou 7; instala para o usuário atual):
+
+```powershell
+$version = '0.1.0'; $arch = 'amd64'            # amd64 | arm64
+$base = "https://github.com/rafaelltlins/aprumo/releases/download/v$version"
+$file = "aprumo-windows-$arch.exe"
+$dir = "$env:LOCALAPPDATA\Programs\aprumo"; New-Item -ItemType Directory -Force $dir | Out-Null
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory $tmp | Out-Null
+Invoke-WebRequest "$base/$file" -OutFile "$tmp\$file" -UseBasicParsing
+Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+$expected = (Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match "  $([regex]::Escape($file))$" }) -replace ' .*$'
+if (-not $expected -or (Get-FileHash "$tmp\$file" -Algorithm SHA256).Hash -ne $expected) {
+  throw "checksum mismatch for ${file}: download it again; if it fails again, open an issue"
+}
+Move-Item -Force "$tmp\$file" "$dir\aprumo.exe"
+# once: put the folder on your user PATH, then open a new terminal
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (($userPath -split ';') -notcontains $dir) {
+  [Environment]::SetEnvironmentVariable('Path', (@($userPath, $dir) -ne '' -join ';'), 'User')
+}
+& "$dir\aprumo.exe" version
+```
+
+Os dois baixam para uma pasta temporária e só substituem o executável instalado depois que a
+conferência passa, então uma instalação ou atualização que falha deixa a versão anterior
+funcionando. Quando a conferência falha, a mensagem diz qual arquivo: baixe de novo e, se falhar
+outra vez, abra uma issue. As mensagens dentro dos comandos ficam em inglês.
+
+- **Conferir**: rode `aprumo version` num terminal novo. Se aparecer outra versão, outro
+  `aprumo` vem antes no seu `PATH` (por exemplo um instalado com `go install` em `~/go/bin`).
+- **Atualizar**: rode os mesmos comandos com a versão nova; o executável é substituído.
+- **Remover**: apague `~/.local/bin/aprumo` (ou `/usr/local/bin/aprumo`). No Windows, apague
+  `%LOCALAPPDATA%\Programs\aprumo` e tire essa pasta do `PATH` do usuário.
+- **Rede bloqueada ou proxy**: baixe o executável e o `SHA256SUMS` por outro meio para uma mesma
+  pasta e rode lá só a conferência:
+
+  ```sh
+  sha256sum -c --ignore-missing SHA256SUMS      # macOS: shasum -a 256 -c --ignore-missing SHA256SUMS
+  ```
+
+  No Windows, rode as linhas `$expected` e `if` acima com `$tmp` apontando para essa pasta.
+  Configurar o proxy fica por sua conta.
+- **macOS**: arquivos baixados com `curl` não ficam em quarentena. Um arquivo baixado pelo
+  navegador pode ser bloqueado por não ser assinado; `xattr -d com.apple.quarantine aprumo`
+  libera.
+- **Fixe uma versão**: `…/releases/latest/download/<arquivo>` serve para experimentar o Aprumo à
+  mão, mas uma versão nova pode trazer novos apontamentos; para uso real, fixe uma.
+- **Ferramentas**: `sha256sum` do GNU coreutils 8.25 ou mais recente, `shasum` do macOS 12 ou
+  mais recente, PowerShell 5.1 ou 7.
+- **Com Go** (opcional): `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.1.0`. Os
+  executáveis baixados são o caminho suportado.
+
+### No CI (GitHub Actions)
+
+Estes passos instalam uma versão fixa nos runners Ubuntu e Windows do GitHub usando só
+ferramentas que os runners já têm, sem Action de terceiros. Para mudar de versão, altere
+`APRUMO_VERSION`; mantenha a mesma versão das máquinas dos desenvolvedores.
+
+```yaml
+env:
+  APRUMO_VERSION: 0.1.0
+
+steps:
+  - name: Install Aprumo (unsupported runner)
+    if: (runner.os != 'Linux' && runner.os != 'Windows') || runner.arch != 'X64'
+    shell: bash
+    run: |
+      echo "::error::The Aprumo install steps cover Linux and Windows on x64; set the values for $RUNNER_OS $RUNNER_ARCH (see the README)"
+      exit 1
+
+  - name: Install Aprumo (Linux)
+    if: runner.os == 'Linux' && runner.arch == 'X64'
+    shell: bash
+    run: |
+      base=https://github.com/rafaelltlins/aprumo/releases/download/v$APRUMO_VERSION
+      dir="$RUNNER_TEMP/aprumo" && mkdir -p "$dir" && cd "$dir"
+      curl -fsSLO "$base/aprumo-linux-amd64" -O "$base/SHA256SUMS"
+      sha256sum -c --ignore-missing SHA256SUMS || {
+        echo "::error::checksum mismatch for aprumo-linux-amd64: re-run the job; if it fails again, open an issue"
+        exit 1
+      }
+      mv aprumo-linux-amd64 aprumo && chmod +x aprumo
+      echo "$dir" >> "$GITHUB_PATH"
+
+  - name: Install Aprumo (Windows)
+    if: runner.os == 'Windows' && runner.arch == 'X64'
+    shell: pwsh
+    run: |
+      $base = "https://github.com/rafaelltlins/aprumo/releases/download/v$env:APRUMO_VERSION"
+      $dir = Join-Path $env:RUNNER_TEMP 'aprumo'; New-Item -ItemType Directory -Force $dir | Out-Null
+      $file = 'aprumo-windows-amd64.exe'
+      Invoke-WebRequest "$base/$file" -OutFile "$dir\aprumo.exe"
+      Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$dir\SHA256SUMS"
+      $expected = (Get-Content "$dir\SHA256SUMS" | Where-Object { $_ -match "  $([regex]::Escape($file))$" }) -replace ' .*$'
+      if (-not $expected -or (Get-FileHash "$dir\aprumo.exe" -Algorithm SHA256).Hash -ne $expected) {
+        throw "checksum mismatch for ${file}: re-run the job; if it fails again, open an issue"
+      }
+      Add-Content $env:GITHUB_PATH $dir
+
+  # produce test results where Aprumo looks for them (see the configuration docs):
+  #   dotnet test --logger trx            or   go test -json ./... > TestResults/go-test.json
+  - name: Aprumo audit
+    run: aprumo audit
+```
+
+- Rode os testes antes do passo de auditoria, para os resultados estarem onde a
+  [configuração](#configuração-opcional) do Aprumo os lê (por padrão, todo `*.trx`, e JUnit XML e
+  JSON do Go dentro de `TestResults`).
+- O passo de auditoria reprova o job com exit 1 (desalinhamento) ou 2 (não conseguiu rodar).
+- Sem rede ou com o download interrompido, o passo de instalação falha (`curl -f`,
+  `Invoke-WebRequest` ou a conferência), e nenhum executável utilizável fica para trás.
+- **Outros runners**: em runners arm64, use `aprumo-linux-arm64` ou `aprumo-windows-arm64.exe`. Em
+  runners macOS, use o passo do Linux com `aprumo-darwin-<arch>` e `shasum -a 256 -c` no lugar de
+  `sha256sum -c`. Ajuste as três condições `if:`; enquanto isso, o primeiro passo falha com uma
+  mensagem que diz o sistema e o processador do runner.
+- **Outros sistemas de CI**: use os comandos de máquina do Linux ou do Windows num passo de
+  script.
+- Para guardar o relatório JSON, rode `aprumo audit --json aprumo-report.json` e envie o arquivo
+  com o passo de artefato que você já usa.
+
+### Hooks pre-push do Git
+
+Salve um destes como `.git/hooks/pre-push`. O Git roda hooks com `sh` no Windows (Git for
+Windows), no Linux e no macOS, sempre a partir da raiz do repositório, mesmo quando o push sai de
+uma subpasta. Os dois precisam do `aprumo` no `PATH`.
+
+**Rápido (recomendado no dia a dia)**: audita os resultados de teste que já estão no disco.
+
+```sh
+#!/bin/sh
+# Stops the push when Aprumo finds drift. Uses the latest test results on disk;
+# CI runs the full check.
+exec aprumo audit
+```
+
+**Completo**: roda os testes antes, para a auditoria usar resultados novos (mais lento).
+
+```sh
+#!/bin/sh
+set -e
+rm -f TestResults/*.trx TestResults/*.xml TestResults/*.json   # only old result files
+# .NET:
+dotnet test --logger trx --results-directory TestResults
+# Go:
+# mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
+exec aprumo audit
+```
+
+- **Para funcionar**: no Linux e no macOS, rode `chmod +x .git/hooks/pre-push`. O arquivo precisa
+  ter fim de linha LF; uma linha `#!/bin/sh` terminada em CRLF falha em todo lugar. No Git Bash do
+  Windows, `file .git/hooks/pre-push` mostra "CRLF" quando está errado, e
+  `sed -i 's/\r$//' .git/hooks/pre-push` corrige.
+- **Já existe um hook** (por exemplo o do Git LFS): não o substitua. Acrescente
+  `aprumo audit || exit 1` (sem `exec`) no fim, antes de um `exit 0` final, se houver.
+- No hook completo, um teste que falha barra o push antes da auditoria. Ele apaga só arquivos de
+  resultado em `TestResults/`; a pasta e o resto ficam.
+- Para a auditoria ler só esses resultados novos, coloque no `aprumo.yml`:
+  `tests: { results: ["TestResults/*.trx", "TestResults/*.xml", "TestResults/*.json"] }`. Com a
+  configuração padrão, que lê todo `*.trx` do repositório, arquivos de resultado antigos em outras
+  pastas (por exemplo a `TestResults` de um projeto de teste) ainda podem ser lidos.
+- O hook rápido pode passar com resultados velhos, e o completo demora o mesmo que os seus testes.
+  O CI roda a conferência completa e é a barreira que não dá para pular.
+- **Pular uma vez**: `git push --no-verify` pula o hook; o CI confere mesmo assim.
+- Equipes que querem hooks compartilhados podem versioná-los numa pasta e usar
+  `git config core.hooksPath`.
+
 ## O que ele confere
 
 | Regra | Achado |
@@ -24,17 +226,17 @@ caso de um teste com vários dados, cada subteste de Go e cada arquivo de result
 O Aprumo só lê arquivos. Ele nunca compila, executa ou testa o seu projeto, e nunca altera um
 arquivo dele. O único arquivo que ele pode gravar é o relatório JSON que você pede com `--json`.
 
-## Compilar
+## Compilar a partir do código-fonte
 
-O Aprumo é um único executável, sem dependências em tempo de execução. É preciso ter o
-[Go](https://go.dev/dl/) 1.27 ou mais recente.
+O Aprumo é um único executável, sem dependências em tempo de execução. Para compilar, é
+preciso ter o [Go](https://go.dev/dl/) 1.27 ou mais recente.
 
 ```powershell
 go build -o bin/aprumo.exe ./cmd/aprumo     # Windows
 go build -o bin/aprumo ./cmd/aprumo         # Linux e macOS
 ```
 
-Executáveis de distribuição para Windows, Linux e macOS (amd64 e arm64):
+Executáveis para todas as plataformas, como o processo de release os gera:
 
 ```powershell
 pwsh scripts/build.ps1 -Version 0.1.0       # ou: scripts/build.sh 0.1.0
@@ -173,40 +375,16 @@ Use `--config <file>` para apontar outro arquivo. Veja
 
 Um arquivo da versão 1 para com exit 2 e uma mensagem que indica a chave nova.
 
-## Git hook
-
-`.git/hooks/pre-push` (no Linux e no macOS, torne-o executável):
-
-```sh
-#!/bin/sh
-dotnet test --logger trx || exit 1
-aprumo audit
-```
-
-O push é bloqueado quando os testes falham, quando o Aprumo encontra desalinhamento (exit 1) ou
-quando a auditoria não consegue rodar (exit 2).
-
-## CI (GitHub Actions)
-
-```yaml
-- name: Test
-  run: dotnet test --logger trx
-  continue-on-error: true          # deixa o Aprumo apontar quais tarefas perderam a evidência
-- name: Audit
-  run: aprumo audit --json aprumo-report.json
-- name: Keep the report
-  if: always()
-  uses: actions/upload-artifact@v7
-  with:
-    name: aprumo-report
-    path: aprumo-report.json
-```
-
 ## Situação do projeto
 
 Em desenvolvimento inicial: o Aprumo cobre .NET, Go e o Spec Kit 1.5.0, e audita o próprio
 repositório no CI. Quando o Aprumo
 detecta outra versão do Spec Kit, ele mostra um aviso e roda mesmo assim.
+
+## Segurança
+
+Para relatar um problema de segurança, não abra uma issue pública; veja o
+[SECURITY.md](SECURITY.md).
 
 ## Licença
 

@@ -117,11 +117,11 @@ locally; the real tag push is validated in Phase 7
 **Independent Test**: the README's install section matches contracts/install.md and its pt-BR
 copy has identical commands; the commands themselves are run in Phase 7
 
-- [ ] T019 [US2] Add the Install section to README.md right after the opening description, from contracts/install.md: official download address and what checksums protect; Linux/macOS and Windows commands (temporary folder, chained steps, PATH, check with `aprumo version`, upgrade, removal, blocked network, macOS quarantine, tool versions, pin over "latest", optional `go install`) (RO-015, RO-018)
-- [ ] T020 [US2] Add the CI subsection to README.md from contracts/install.md: the unsupported-runner guard and the Linux and Windows steps, test results before the audit, one value to change the version, same version as machines, arm64 and macOS values, other CI systems (RO-016)
-- [ ] T021 [US2] Add the pre-push hooks subsection to README.md from contracts/install.md: quick and full hooks, deleting only result files, recommended `tests.results`, `chmod +x` and LF line endings with the check and fix commands, adding to an existing hook, repository root, `--no-verify`, trade-off and CI as the gate (RO-017)
-- [ ] T022 [P] [US2] Create SECURITY.md (how to report privately through GitHub's private vulnerability reporting, what to include, which versions get fixes) and link it from README.md (RO-025)
-- [ ] T023 [US2] Mirror T019–T022 in README.pt-BR.md: translated prose, every command and snippet identical to the English one, messages inside commands in English (RO-017a)
+- [X] T019 [US2] Add the Install section to README.md right after the opening description, from contracts/install.md: official download address and what checksums protect; Linux/macOS and Windows commands (temporary folder, chained steps, PATH, check with `aprumo version`, upgrade, removal, blocked network, macOS quarantine, tool versions, pin over "latest", optional `go install`) (RO-015, RO-018)
+- [X] T020 [US2] Add the CI subsection to README.md from contracts/install.md: the unsupported-runner guard and the Linux and Windows steps, test results before the audit, one value to change the version, same version as machines, arm64 and macOS values, other CI systems (RO-016)
+- [X] T021 [US2] Add the pre-push hooks subsection to README.md from contracts/install.md: quick and full hooks, deleting only result files, recommended `tests.results`, `chmod +x` and LF line endings with the check and fix commands, adding to an existing hook, repository root, `--no-verify`, trade-off and CI as the gate (RO-017)
+- [X] T022 [P] [US2] Create SECURITY.md (how to report privately through GitHub's private vulnerability reporting, what to include, which versions get fixes) and link it from README.md (RO-025)
+- [X] T023 [US2] Mirror T019–T022 in README.pt-BR.md: translated prose, every command and snippet identical to the English one, messages inside commands in English (RO-017a)
 
 **Checkpoint**: README and README.pt-BR.md install sections complete; code blocks identical
 
