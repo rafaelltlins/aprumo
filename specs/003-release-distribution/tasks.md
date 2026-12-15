@@ -50,7 +50,7 @@ Single Go module at the repository root (plan.md → Project Structure): `cmd/ap
 
 **⚠️ CRITICAL**: The release workflow (US1) cannot be written until this phase is complete
 
-- [ ] T004 In .github/workflows/ci.yml add `workflow_call` to `on:` (keeping `push` and `pull_request`) and pin `actions/checkout` and `actions/setup-go` to full commit hashes with the version in a comment; restrict `push` to `branches: ['**']` so a tag push runs CI only through the release (research R1, R4; RO-002, RO-022)
+- [X] T004 In .github/workflows/ci.yml add `workflow_call` to `on:` (keeping `push` and `pull_request`) and pin `actions/checkout` and `actions/setup-go` to full commit hashes with the version in a comment; restrict `push` to `branches: ['**']` so a tag push runs CI only through the release (research R1, R4; RO-002, RO-022)
 - [ ] T005 Push the branch and check that CI runs on Ubuntu and Windows with the pinned actions and the toolchain line: formatting, vet and tests pass; the self-audit still reports only the 5 `requirement-without-test` findings for 003/FR-001 to FR-005, which Phase 3 removes (quickstart.md §1)
 
 **Checkpoint**: CI runs with pinned actions; `go test ./...` unchanged
