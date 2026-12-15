@@ -153,8 +153,9 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   already uses), which `actions/setup-go` reads through `go-version-file` (if a setup-go version
   ignores the `toolchain` line, the workflows pass the same version explicitly); keep
   `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -X main.version=…"` and the default VCS stamping.
-  The release job builds, copies the executables aside, builds again and fails if any executable
-  differs; the toolchain
+  The release job builds, copies the executables aside (outside the checkout: Go records in
+  each executable whether the checkout has changes, so a scratch folder inside it would change
+  the second build), builds again and fails if any executable differs; the toolchain
   version goes in the notes footer (RO-012). The validation guide checks that the release run used
   the pinned version (its `go version` line matches `go.mod`). The build runs with `-mod=readonly`,
   so it uses only the versions in `go.mod`/`go.sum`, checked by the Go tool against its checksum

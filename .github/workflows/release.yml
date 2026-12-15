@@ -75,12 +75,12 @@ jobs:
         run: |
           # With read access GitHub shows published releases only; drafts are found by the
           # publish job, which has write access.
-          if gh release view "$TAG" > /dev/null 2> err.txt; then
+          if gh release view "$TAG" > /dev/null 2> "$RUNNER_TEMP/err.txt"; then
             echo "::error::$TAG already has a release. Published releases are never replaced; release a new version instead."
             exit 1
           fi
-          if ! grep -q "not found" err.txt; then
-            cat err.txt
+          if ! grep -q "not found" "$RUNNER_TEMP/err.txt"; then
+            cat "$RUNNER_TEMP/err.txt"
             exit 1
           fi
 
@@ -111,11 +111,19 @@ jobs:
         shell: bash
         run: |
           go version
+          # Go records in each executable whether the checkout had changes, so the build must
+          # start from a clean checkout and keep every scratch file outside it.
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::The checkout has changes before the build."
+            exit 1
+          fi
           scripts/build.sh "$VERSION"
-          mkdir first
-          cp dist/aprumo-* first/
+          first="$RUNNER_TEMP/first"
+          mkdir "$first"
+          cp dist/aprumo-* "$first/"
           scripts/build.sh "$VERSION"
-          for f in first/*; do
+          for f in "$first"/*; do
             cmp "$f" "dist/$(basename "$f")"
           done
           echo "The executables are byte-identical when rebuilt."
@@ -150,16 +158,16 @@ jobs:
       - name: Check the version has no release or draft (RO-007, RO-008)
         shell: bash
         run: |
-          if gh release view "$TAG" --json isDraft --jq .isDraft > draft.txt 2> err.txt; then
-            if [ "$(cat draft.txt)" = "true" ]; then
+          if gh release view "$TAG" --json isDraft --jq .isDraft > "$RUNNER_TEMP/draft.txt" 2> "$RUNNER_TEMP/err.txt"; then
+            if [ "$(cat "$RUNNER_TEMP/draft.txt")" = "true" ]; then
               echo "::error::A draft release for $TAG exists, left by an earlier failed run. Delete it (gh release delete $TAG) and run the release again."
             else
               echo "::error::$TAG already has a release. Published releases are never replaced; release a new version instead."
             fi
             exit 1
           fi
-          if ! grep -q "not found" err.txt; then
-            cat err.txt
+          if ! grep -q "not found" "$RUNNER_TEMP/err.txt"; then
+            cat "$RUNNER_TEMP/err.txt"
             exit 1
           fi
 
@@ -176,11 +184,16 @@ jobs:
         env:
           BUILD_SUMS: ${{ needs.build.outputs.sums }}
         run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::The checkout has changes before the build."
+            exit 1
+          fi
           scripts/build.sh "$VERSION"
           scripts/package.sh "$VERSION"
-          grep -E '  aprumo-(windows|linux|darwin)-(amd64|arm64)(\.exe)?$' dist/SHA256SUMS > mine.txt
-          printf '%s\n' "$BUILD_SUMS" > theirs.txt
-          if ! diff theirs.txt mine.txt; then
+          grep -E '  aprumo-(windows|linux|darwin)-(amd64|arm64)(\.exe)?$' dist/SHA256SUMS > "$RUNNER_TEMP/mine.txt"
+          printf '%s\n' "$BUILD_SUMS" > "$RUNNER_TEMP/theirs.txt"
+          if ! diff "$RUNNER_TEMP/theirs.txt" "$RUNNER_TEMP/mine.txt"; then
             echo "::error::The executables differ from the ones the build job checked."
             exit 1
           fi
@@ -189,10 +202,10 @@ jobs:
       - name: Release notes (RO-010, RO-012)
         shell: bash
         run: |
-          go run ./tools/releasenotes "$VERSION" CHANGELOG.md > notes.md
+          go run ./tools/releasenotes "$VERSION" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           printf '\n---\nBuilt with %s. Verify downloads against SHA256SUMS; see the README'"'"'s Install section.\n' \
-            "$(go env GOVERSION)" >> notes.md
-          cat notes.md
+            "$(go env GOVERSION)" >> "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
 
       - name: Decide "latest" (RO-009, RO-024)
         id: latest
@@ -220,7 +233,7 @@ jobs:
           FLAGS: ${{ steps.latest.outputs.flags }}
         run: |
           # shellcheck disable=SC2086 # FLAGS holds separate options
-          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file notes.md $FLAGS \
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" $FLAGS \
             dist/aprumo-* dist/LICENSE dist/SHA256SUMS
 
       - name: Publish the release
