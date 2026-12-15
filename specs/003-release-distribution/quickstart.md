@@ -78,7 +78,7 @@ starting (queue time not counted).
 | Push tag `v0.1.0-rc.2` with `CHANGELOG.md` lacking 0.1.0 and 0.1.0-rc.2 sections (on a throwaway commit) | Run fails: notes missing; no release |
 | Re-run the workflow for `v0.1.0-rc.1` | Run fails: release exists; assets unchanged |
 | Push `v0.1.0-rc.4` and `v0.1.0-rc.5` together | The second run waits for the first (RO-023); neither becomes "latest" |
-| Make the publish step fail once (for example, push `v0.1.0-rc.3` with a temporarily invalid notes footer) | Run fails; at most a draft exists; its message says to delete the draft; after `gh release delete v0.1.0-rc.3` a new run succeeds |
+| Make the publish step fail once (for example, push `v0.1.0-rc.3` with a temporarily invalid notes footer) | Run fails; at most a draft exists; a new run fails before publishing and says to delete the draft; after `gh release delete v0.1.0-rc.3` a new run succeeds |
 
 Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
 

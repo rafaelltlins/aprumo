@@ -58,7 +58,7 @@ Also in every release: `LICENSE` and `SHA256SUMS`.
 ## Guarantees
 
 - **Whole or nothing**: a failed run leaves no published release; at most an invisible draft. A
-  later run that finds the draft fails before building and says to delete it
+  later run that finds the draft fails before publishing anything and says to delete it
   (`gh release delete <tag>`).
 - **One at a time**: release runs are serialized (RO-023). Push release tags one at a time: with
   three or more at once, GitHub cancels a waiting run, which publishes nothing and must be run

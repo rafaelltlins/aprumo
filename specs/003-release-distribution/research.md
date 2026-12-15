@@ -34,13 +34,15 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
 
 - **Decision**: one Ubuntu job cross-compiles all six executables with the existing
   `scripts/build.sh <version>` (CGO disabled, `-trimpath`, `-s -w`, `-X main.version=<version>`,
-  where `<version>` is the tag without `v`). A new `scripts/package.sh <version>` then:
-  - creates one archive per platform in `dist/`, named `aprumo-<version>-<os>-<arch>.zip` (Windows)
-    or `.tar.gz` (Linux, macOS), each holding the executable under its plain name, `LICENSE` and
-    `README.md`;
-  - copies `LICENSE` into `dist/` as a release asset (RO-006);
-  - writes `dist/SHA256SUMS` with `sha256sum` output (`<hex>  <file name>`, sorted by name) for
-    every other file in `dist/` (RO-005).
+  where `<version>` is the tag without `v`). A new `scripts/package.sh <version> [dir]` (default
+  `dir`: the repository's `dist/`; `LICENSE` and `README.md` are always read from the repository
+  root) then:
+  - creates one archive per platform in that folder, named `aprumo-<version>-<os>-<arch>.zip`
+    (Windows) or `.tar.gz` (Linux, macOS), each holding the executable under its plain name,
+    `LICENSE` and `README.md`;
+  - copies `LICENSE` into the folder as a release asset (RO-006);
+  - writes `SHA256SUMS` in the folder with `sha256sum` output (`<hex>  <file name>`, sorted by
+    name) for every other file there (RO-005).
 - **Rationale**: Go cross-compiles every target from one machine, so one job is enough and the
   executables are identical to what `build.sh` already produces. The `sha256sum` format is checked
   directly by `sha256sum -c` (Linux) and `shasum -a 256 -c` (macOS); on Windows the documented
@@ -54,13 +56,22 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
 
 - **Decision**: a final job with `permissions: contents: write` uses the GitHub CLI (`gh`,
   preinstalled on GitHub runners):
-  1. `gh release view <tag>`: if a release exists (draft or published), fail (RO-008);
+  1. `gh release view <tag>`: if a release exists (draft or published), fail (RO-007, RO-008);
   2. `gh release create <tag> --draft --verify-tag --title <tag> --notes-file notes.md
      [--prerelease] [--latest=false]` with every file of `dist/`;
   3. `gh release edit <tag> --draft=false` only after all uploads succeeded.
+  The build job does not hand files to the publishing job (that would need
+  `actions/upload-artifact`, which RO-022 forbids). Instead it exposes the executables' lines of
+  `SHA256SUMS` as a job output; the publishing job checks out the tag, rebuilds and repackages
+  with the same scripts, and fails if its executables' lines differ from the build job's. The
+  executables are byte-identical by RO-012, so the published files are the ones the build job
+  checked, and the comparison is a third reproducibility check. The archives may differ in file
+  times (R7), so the published `SHA256SUMS` is the one the publishing job wrote.
   Any failure before step 3 leaves at most a draft, which users cannot see (RO-007). Pre-releases
   get `--prerelease --latest=false` (RO-009).
-  If step 1 finds a draft, the run fails before building and the error says to delete the draft
+  The `tag` job already runs `gh release view <tag>` with read access and fails before building
+  when a published release exists; drafts are visible only with write access, so a draft is found
+  by step 1, before anything is published; its error says to delete the draft
   (`gh release delete <tag>`) and run the release again; a published release is never deleted
   (RO-007, RO-008). Release runs share a `concurrency` group without `cancel-in-progress`, so
   two tags pushed together are released one after the other (RO-023). GitHub keeps one waiting
@@ -142,7 +153,8 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   already uses), which `actions/setup-go` reads through `go-version-file` (if a setup-go version
   ignores the `toolchain` line, the workflows pass the same version explicitly); keep
   `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -X main.version=…"` and the default VCS stamping.
-  The release job builds twice into two folders and fails if any executable differs; the toolchain
+  The release job builds, copies the executables aside, builds again and fails if any executable
+  differs; the toolchain
   version goes in the notes footer (RO-012). The validation guide checks that the release run used
   the pinned version (its `go version` line matches `go.mod`). The build runs with `-mod=readonly`,
   so it uses only the versions in `go.mod`/`go.sum`, checked by the Go tool against its checksum

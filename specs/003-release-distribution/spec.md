@@ -245,8 +245,9 @@ that tag's version, not a development version.
 - **RO-006**: A release MUST contain a copy of the license.
 - **RO-007**: A release MUST be published whole or not at all: if any build, check or upload
   fails, no published release may contain a partial set of files. A failed run MAY leave an
-  unpublished draft. A later run for the same tag that finds that draft MUST fail before building,
-  with a message saying the draft must be deleted before the release is run again.
+  unpublished draft. A later run for the same tag that finds that draft MUST fail before
+  publishing anything, with a message saying the draft must be deleted before the release is run
+  again.
 - **RO-008**: Published release files MUST NOT be replaced or deleted by the release process; a
   run for a version that is already published MUST fail, and so MUST a run that finds a draft for
   it (RO-007).

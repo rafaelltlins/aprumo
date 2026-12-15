@@ -66,7 +66,8 @@ State transitions:
   and the changelog entry (`[YANKED]`); assets stay downloadable (RO-020).
 - Release runs are serialized (RO-023); a waiting run cancelled by a third tag publishes nothing.
 - "Latest" is always the highest stable version that is not yanked (RO-024).
-- A run that finds a draft for its tag fails before building and says to delete the draft.
+- A run that finds a draft for its tag fails before publishing anything and says to delete the
+  draft.
 
 ## Asset
 
