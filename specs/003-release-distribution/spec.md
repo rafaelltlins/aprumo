@@ -70,7 +70,8 @@ release exists.
 
 **Independent Test**: On a clean Windows machine and on a clean Linux machine, follow only the
 README's install section for a published version; `aprumo version` prints that version, and a
-copy of the documented CI step passes on both runner systems.
+copy of the documented CI step passes on both runner systems. macOS is checked by running the
+README's macOS commands on a GitHub `macos-latest` runner, which stands in for a clean Mac.
 
 **Acceptance Scenarios**:
 
@@ -297,23 +298,52 @@ that tag's version, not a development version.
   Adding a new optional JSON field or support for a new language is not breaking.
 - **RO-015**: The README and its pt-BR copy MUST document installation of a pinned version from
   the releases: on Windows (PowerShell), on Linux and on macOS, including verification against the
-      checksums file and the list of supported systems. The documented commands MUST stop with an
-  error when GitHub cannot be reached or a download is incomplete, before the binary is made
-  executable or put on the path; a file left on disk is never used.
+  checksums file and the list of supported systems. The install section MUST come right after
+  the README's opening description. It MUST:
+  - install without administrator rights by default: into `~/.local/bin` on Linux and macOS (with
+    how to add it to the `PATH` if it is not there), with `/usr/local/bin` and `sudo` shown as an
+    alternative, and into a folder of the user on Windows, with the command that adds that folder
+    to the user's `PATH`;
+  - stop with an error when GitHub cannot be reached or a download is incomplete, before the
+    binary is made executable or put on the path; a file left on disk is never used. A failed
+    checksum check MUST name the file and say to download it again and, if it fails again, to
+    open an issue;
+  - say how to upgrade (repeat the install with the new version, which replaces the binary) and
+    how to remove Aprumo (delete the binary);
+  - say to run `aprumo version` after installing, and that a different version means another
+    `aprumo` comes first on the `PATH` (for example one installed with the Go tool);
+  - say that where GitHub is blocked or a proxy is needed, the two files can be downloaded by
+    other means and then checked with the same verification command; proxy setup is out of scope.
 - **RO-016**: The README and its pt-BR copy MUST give a copyable CI step for GitHub Actions that
   installs a pinned version on Ubuntu and on Windows runners, and recommend pinning over "latest"
   with the reason. The step MUST download the pinned binary, verify it against the checksums
     file and put it on the job's path, without any third-party action or tool beyond what the runner
   provides, and MUST fail when the download fails. The README MUST say which values to change to
-  use the step on arm64 or macOS runners.
+  use the step on arm64 or macOS runners, and the documented steps MUST fail with a message
+  naming the runner system when none of them applies, instead of leaving the audit step to fail
+  with "command not found". The README MUST also say that test results must be produced before
+  the audit step, where Aprumo's configuration looks for them; that moving to a new version means
+  changing one value; and that CI and developers' machines should use the same version. CI
+  systems other than GitHub Actions are out of scope: the README says to use the machine commands
+  for Linux or Windows in a script step there.
 - **RO-017**: The README and its pt-BR copy MUST give two copyable pre-push Git hooks, written as
   POSIX `sh` scripts (the shell Git runs hooks with on Windows, Linux and macOS), that need
   `aprumo` on the `PATH` and stop the push when `aprumo audit` exits non-zero: a quick one that
   audits the test results already on disk, and a full one that first runs the project's tests to
   produce fresh results (showing the .NET and the Go test commands) and stops the push if the
-  tests fail, before the audit runs. The README MUST explain the trade-off (speed against
-  possibly stale results), recommend the quick hook for daily work, and state that CI runs the
-  full check and is the enforcing gate (Constitution, Principle III).
+  tests fail, before the audit runs. The full hook MUST delete the previous test results it produces
+  before running the tests, so the audit never reads results from an older run. The README MUST
+  explain the trade-off (speed against possibly stale results), recommend the quick hook for
+  daily work, and state that CI runs the full check and is the enforcing gate (Constitution,
+  Principle III). It MUST also say:
+  - how to make the hook executable on Linux and macOS, and that the file must use LF line
+    endings, with a command to check this on Windows;
+  - that when a `pre-push` hook already exists (for example Git LFS's), the Aprumo line is added
+    at its end instead of replacing it;
+  - that Git runs the hook from the repository root, also when the push starts in a subfolder;
+  - how to skip the hook once (`git push --no-verify`), and that CI still runs the check.
+- **RO-017a**: In the pt-BR README, every command and snippet of the install section MUST be
+  identical to the English one; only the prose is translated.
 - **RO-018**: The README and its pt-BR copy MAY document installing with the Go tool at a version
   tag, stating that the downloaded binaries are the supported route.
 - **RO-019**: The versioning policy MUST require that every opt-in rule be announced in the
@@ -365,7 +395,8 @@ that tag's version, not a development version.
   no manual step after the tag push.
 - **SC-002**: A developer on a clean Windows, Linux or macOS machine with internet access and no
   Go toolchain goes from opening the README's install section to running `aprumo version` on a
-  pinned, checksum-verified binary in under 5 minutes.
+  pinned, checksum-verified binary in under 5 minutes, including putting it on the `PATH` and
+  opening a new terminal where needed.
 - **SC-003**: The documented CI step installs a pinned version in under 30 seconds on both Ubuntu
   and Windows runners.
 - **SC-004**: 6 of 6 supported platforms have an executable and an archive in every release, and
@@ -414,6 +445,10 @@ that tag's version, not a development version.
   breaking change? → A: No, it is a patch marked "may stop with exit 2"; rejecting input the
   contract called valid is breaking (RO-013).
 - Q: May a new opt-in rule ship in a patch release? → A: No, only in a minor release (RO-014).
+- Q: Where does the documented install put Aprumo on Linux and macOS? → A: In `~/.local/bin`,
+  without administrator rights; `/usr/local/bin` with `sudo` is shown as an alternative (RO-015).
+- Q: Are CI systems other than GitHub Actions covered? → A: No; the README says to use the
+  machine commands in a script step there (RO-016).
 - Q: How are the actions used by the release process pinned? → A: By full commit hash, with the
   version in a comment, in both the release workflow and the CI workflow it runs (RO-022).
 - Q: Must removals from the public contract be announced first? → A: Announcing them as
@@ -436,6 +471,9 @@ that tag's version, not a development version.
 - The release runs on GitHub-hosted Ubuntu and Windows runners, which provide `gh`, `zip`, `tar`,
   `sha256sum`, `curl` and PowerShell. If one is missing, the run fails without publishing; a
   draft can be left only when the failure comes after the publishing job created it (RO-007).
+- The documented verification needs `sha256sum` from GNU coreutils 8.25 or later (Ubuntu 18.04
+  and later), the `shasum` of macOS 12 or later, or PowerShell 5.1 or 7 on Windows; GitHub's
+  runners meet all three.
 - Local development versions (FR-005) rely on the Go tool recording a version from Git in every
   build, which Go does from version 1.24 on; Aprumo requires Go 1.27. This concerns building only:
   the built executable still needs no runtime (Constitution, Technical Constraints).

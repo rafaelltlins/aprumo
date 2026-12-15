@@ -28,7 +28,9 @@
    [discovery-notes.md](discovery-notes.md) §1–§2.
 3. **Install action** (any time after distribution): a GitHub Action
    (`uses: rafaelltlins/aprumo@vX.Y.Z`) that installs a pinned, checksum-verified Aprumo. Until
-   then, the README's copyable CI step from spec 003 is the way.
+   then, the README's copyable CI step from spec 003 is the way. CI systems other than GitHub
+   Actions (for example Azure Pipelines) use the README's machine commands in a script step; a
+   ready-made step for them waits until a project needs it.
 4. **First real use in Refinei** (not an Aprumo spec): issues found there drive fixes.
 5. **New rules** (below), chosen by what Refinei shows is missing.
 6. **Language adapters** (below), when a project needs them.

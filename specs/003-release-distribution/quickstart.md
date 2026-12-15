@@ -86,17 +86,28 @@ Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
 
 - On Windows and on Linux (or WSL), follow the README's install section for `0.1.0-rc.1` in a new
   shell: `aprumo version` prints `aprumo 0.1.0-rc.1`; time it (under 5 min).
-- Corrupt check: change one byte of the downloaded file and run the verification again; it fails.
+- Corrupt check: change one byte of the downloaded file and run the verification again; it fails,
+  names the file and says to download again, and nothing is moved or made executable.
+- Linux: the install works without `sudo` into `~/.local/bin`; Windows: after the PATH line and a
+  new terminal, `aprumo version` works by name. Repeating the install with another version
+  replaces the binary.
 - CI: a scratch workflow on a branch with the README's two install steps and `aprumo version`
   passes on `ubuntu-latest` and `windows-latest`; each install step takes under 30 s.
 - macOS: the same scratch workflow runs the README's Linux/macOS machine commands on
   `macos-latest` (arm64) with `os=darwin arch=arm64`; `aprumo version` prints the pinned version.
+  The README's CI steps on `macos-latest` unchanged fail in the first step with a message naming
+  macOS.
+- Compare the install sections of `README.md` and `README.pt-BR.md`: every code block is
+  identical (RO-017a).
 
 ## 8. Hooks (RO-017)
 
 In a copy of `testdata/fixtures/go-drift` made into a Git repository with a local bare remote,
 install the quick hook and push: the push is refused and the report is shown. Repeat with
-`go-clean`: the push succeeds. Repeat the drift case with the full hook (Go variant).
+`go-clean`: the push succeeds. Repeat the drift case with the full hook (Go variant), with an old
+results file left in `TestResults/`: it is deleted before the tests run. Save the hook with CRLF
+line endings: the push fails, and the README's check and fix commands find and fix it. With an
+existing hook that prints a line, add the Aprumo line at its end: both run.
 
 ## 9. Go install (FR-004, RO-018)
 
@@ -137,7 +148,7 @@ Each repository obligation and where it is checked:
 | RO-012 reproducible | §3, §10 |
 | RO-013, RO-014, RO-019, RO-020 policy | §11 |
 | RO-015, RO-016 install docs | §7 |
-| RO-017 hooks | §8 |
+| RO-017, RO-017a hooks, pt-BR snippets | §7, §8 |
 | RO-018 go install | §9 |
 | RO-021, RO-022 least privilege, no extra actions | §5: `grep -n "permissions:\|contents:\|uses:" .github/workflows/release.yml .github/workflows/ci.yml` shows `contents: write` only on the publishing job and only `actions/checkout` and `actions/setup-go`, each at a 40-character commit hash |
 | RO-023 one run at a time | §6 (two tags together) |

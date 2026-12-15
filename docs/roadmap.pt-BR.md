@@ -30,7 +30,9 @@
    [discovery-notes.pt-BR.md](discovery-notes.pt-BR.md) §1–§2.
 3. **Action de instalação** (a qualquer momento após a distribuição): uma GitHub Action
    (`uses: rafaelltlins/aprumo@vX.Y.Z`) que instala uma versão fixada e conferida do Aprumo. Até
-   lá, o passo copiável de CI do README, da spec 003, é o caminho.
+   lá, o passo copiável de CI do README, da spec 003, é o caminho. Sistemas de CI que não são o
+   GitHub Actions (por exemplo Azure Pipelines) usam os comandos de máquina do README num passo de
+   script; um passo pronto para eles espera até um projeto precisar.
 4. **Primeiro uso real no Refinei** (não é spec do Aprumo): os issues encontrados lá guiam as
    correções.
 5. **Regras novas** (abaixo), escolhidas pelo que o Refinei mostrar que falta.
