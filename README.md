@@ -191,13 +191,15 @@ exec aprumo audit
 ```
 
 - **Make it run**: on Linux and macOS, run `chmod +x .git/hooks/pre-push`. The file must use LF
-  line endings; a `#!/bin/sh` line that ends in CRLF fails everywhere. In Git Bash on Windows,
-  `file .git/hooks/pre-push` reports "CRLF" when it is wrong, and
+  line endings: a `#!/bin/sh` line that ends in CRLF fails on Linux and macOS (Git for Windows
+  tolerates it, so a hook written on Windows can work there and fail elsewhere). In Git Bash on
+  Windows, `file .git/hooks/pre-push` reports "CRLF" when it is wrong, and
   `sed -i 's/\r$//' .git/hooks/pre-push` fixes it.
 - **A hook already exists** (for example Git LFS's): do not replace it. Add
   `aprumo audit || exit 1` (without `exec`) at its end, before any final `exit 0`.
-- In the full hook, a failing test stops the push before the audit runs. It deletes only result
-  files in `TestResults/`; the folder and anything else stay.
+- In the full hook, a failing test stops the push before the audit runs. It first deletes every
+  `.trx`, `.xml` and `.json` file directly in `TestResults/`, so keep no other files with those
+  extensions there; subfolders and other files stay.
 - To make the audit read only those fresh results, set this in `aprumo.yml`:
   `tests: { results: ["TestResults/*.trx", "TestResults/*.xml", "TestResults/*.json"] }`. With
   the default configuration, which reads every `*.trx` in the repository, older result files in

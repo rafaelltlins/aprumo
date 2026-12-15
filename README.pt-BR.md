@@ -195,13 +195,15 @@ exec aprumo audit
 ```
 
 - **Para funcionar**: no Linux e no macOS, rode `chmod +x .git/hooks/pre-push`. O arquivo precisa
-  ter fim de linha LF; uma linha `#!/bin/sh` terminada em CRLF falha em todo lugar. No Git Bash do
-  Windows, `file .git/hooks/pre-push` mostra "CRLF" quando está errado, e
+  ter fim de linha LF: uma linha `#!/bin/sh` terminada em CRLF falha no Linux e no macOS (o Git
+  for Windows aceita, então um hook escrito no Windows pode funcionar lá e falhar em outro
+  sistema). No Git Bash do Windows, `file .git/hooks/pre-push` mostra "CRLF" quando está errado, e
   `sed -i 's/\r$//' .git/hooks/pre-push` corrige.
 - **Já existe um hook** (por exemplo o do Git LFS): não o substitua. Acrescente
   `aprumo audit || exit 1` (sem `exec`) no fim, antes de um `exit 0` final, se houver.
-- No hook completo, um teste que falha barra o push antes da auditoria. Ele apaga só arquivos de
-  resultado em `TestResults/`; a pasta e o resto ficam.
+- No hook completo, um teste que falha barra o push antes da auditoria. Antes, ele apaga todo
+  arquivo `.trx`, `.xml` e `.json` que esteja direto em `TestResults/`, então não guarde outros
+  arquivos com essas extensões ali; subpastas e outros arquivos ficam.
 - Para a auditoria ler só esses resultados novos, coloque no `aprumo.yml`:
   `tests: { results: ["TestResults/*.trx", "TestResults/*.xml", "TestResults/*.json"] }`. Com a
   configuração padrão, que lê todo `*.trx` do repositório, arquivos de resultado antigos em outras

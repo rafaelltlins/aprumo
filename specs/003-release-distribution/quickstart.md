@@ -108,8 +108,8 @@ Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
 In a copy of `testdata/fixtures/go-drift` made into a Git repository with a local bare remote,
 install the quick hook and push: the push is refused and the report is shown. Repeat with
 `go-clean`: the push succeeds. Repeat the drift case with the full hook (Go variant), with an old
-results file left in `TestResults/`: it is deleted before the tests run. Save the hook with CRLF
-line endings: the push fails, and the README's check and fix commands find and fix it. With an
+results file left in `TestResults/`: it is deleted before the tests run. Save the hook with CRLF line endings: on Linux or macOS the push fails (Git for Windows tolerates
+it), and the README's check and fix commands find and fix it. With an
 existing hook that prints a line, add the Aprumo line at its end: both run.
 
 ## 9. Go install (FR-004, RO-018)
