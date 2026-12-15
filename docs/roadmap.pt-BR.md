@@ -24,14 +24,21 @@
 
 1. **Distribuição**: binários de release (Windows, Linux, macOS; amd64 e arm64) publicados no
    GitHub, para um job de CI baixar o Aprumo sem compilar. Necessário antes do CI do Refinei.
+   Feito na spec 003 (`specs/003-release-distribution`), valendo a partir da primeira versão
+   estável.
 2. **Extensão do Spec Kit** (`spec-kit-aprumo`, comandos `/speckit.aprumo.*`): uma camada fina sobre
    a CLI — um comando de auditoria, ganchos depois do `/speckit-tasks` e do `/speckit-implement`,
    um modelo de CI. O bloqueio de verdade continua no hook do Git e no CI (código de saída). Ver
    [discovery-notes.pt-BR.md](discovery-notes.pt-BR.md) §1–§2.
-3. **Primeiro uso real no Refinei** (não é spec do Aprumo): os issues encontrados lá guiam as
+3. **Action de instalação** (a qualquer momento após a distribuição): uma GitHub Action
+   (`uses: rafaelltlins/aprumo@vX.Y.Z`) que instala uma versão fixada e conferida do Aprumo. Até
+   lá, o passo copiável de CI do README, da spec 003, é o caminho. Sistemas de CI que não são o
+   GitHub Actions (por exemplo Azure Pipelines) usam os comandos de máquina do README num passo de
+   script; um passo pronto para eles espera até um projeto precisar.
+4. **Primeiro uso real no Refinei** (não é spec do Aprumo): os issues encontrados lá guiam as
    correções.
-4. **Regras novas** (abaixo), escolhidas pelo que o Refinei mostrar que falta.
-5. **Adaptadores de linguagem** (abaixo), quando um projeto precisar.
+5. **Regras novas** (abaixo), escolhidas pelo que o Refinei mostrar que falta.
+6. **Adaptadores de linguagem** (abaixo), quando um projeto precisar.
 
 ## Regras futuras
 
@@ -63,6 +70,15 @@ vínculos no código, e fazer a identidade do teste bater com o nome do JUnit.
 | **Python** | `@pytest.mark.spec("001/FR-003")` | `pytest --junitxml` | Médio (leitor próprio de decorators; `test_x[caso]` parametrizado conta para `test_x`) | Primeiro, se o scraping ou os workers de IA do Refinei forem em Python |
 | **Java + Kotlin** | `@Tag("001/FR-003")` (JUnit 5) | XML do Surefire ou do Gradle | Médio (classe + método do JUnit já batem com a identidade do Aprumo; nomes Kotlin com crase e espaços) | Uma spec para os dois |
 | **TypeScript / JavaScript** | Comentário `// Spec:` acima do `it(...)`/`test(...)`, ou o ID no título | `jest-junit`, Vitest `--reporter=junit` | Alto (testes são chamadas, não funções nomeadas; a identidade é o caminho de `describe` + título, que pode ser montado em tempo de execução) | Por último, ou quando o portal de notícias precisar |
+
+## Reforço da distribuição
+
+Deixados de fora da spec 003 de propósito; cada um vale uma spec quando os usuários pedirem
+garantias mais fortes que checksums e builds reproduzíveis:
+
+- assinar os binários (e notarizá-los para o macOS);
+- prova de origem do build: atestados do GitHub, conferidos com `gh attestation verify` (exige mais
+  uma action e as permissões `id-token` e `attestations` no workflow de release).
 
 ## Outros frameworks de desenvolvimento guiado por spec
 

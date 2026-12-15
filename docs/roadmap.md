@@ -22,13 +22,19 @@
 
 1. **Distribution**: release binaries (Windows, Linux, macOS; amd64 and arm64) published on
    GitHub, so a CI job can download Aprumo without building it. Needed before Refinei's CI.
+   Done in spec 003 (`specs/003-release-distribution`), effective with the first stable release.
 2. **Spec Kit extension** (`spec-kit-aprumo`, commands `/speckit.aprumo.*`): a thin wrapper over
    the CLI — an audit command, hooks after `/speckit-tasks` and `/speckit-implement`, a CI
    template. Hard blocking stays in the Git hook and CI (exit code). See
    [discovery-notes.md](discovery-notes.md) §1–§2.
-3. **First real use in Refinei** (not an Aprumo spec): issues found there drive fixes.
-4. **New rules** (below), chosen by what Refinei shows is missing.
-5. **Language adapters** (below), when a project needs them.
+3. **Install action** (any time after distribution): a GitHub Action
+   (`uses: rafaelltlins/aprumo@vX.Y.Z`) that installs a pinned, checksum-verified Aprumo. Until
+   then, the README's copyable CI step from spec 003 is the way. CI systems other than GitHub
+   Actions (for example Azure Pipelines) use the README's machine commands in a script step; a
+   ready-made step for them waits until a project needs it.
+4. **First real use in Refinei** (not an Aprumo spec): issues found there drive fixes.
+5. **New rules** (below), chosen by what Refinei shows is missing.
+6. **Language adapters** (below), when a project needs them.
 
 ## Future rules
 
@@ -60,6 +66,15 @@ and links in source, and making the test identity match the JUnit name.
 | **Python** | `@pytest.mark.spec("001/FR-003")` | `pytest --junitxml` | Medium (own decorator reader; parametrized `test_x[case]` counts toward `test_x`) | First if Refinei's scraping or AI workers are in Python |
 | **Java + Kotlin** | `@Tag("001/FR-003")` (JUnit 5) | Surefire or Gradle XML | Medium (JUnit's class + method already fits Aprumo's identity; Kotlin backtick names with spaces) | One spec for both |
 | **TypeScript / JavaScript** | `// Spec:` comment above `it(...)`/`test(...)`, or the ID in the title | `jest-junit`, Vitest `--reporter=junit` | High (tests are calls, not named functions; identity is `describe` path + title, which can be built at run time) | Last, or when the news portal needs it |
+
+## Distribution hardening
+
+Left out of spec 003 on purpose; each is worth a spec when users ask for stronger guarantees than
+checksums and reproducible builds:
+
+- signing the binaries (and notarizing them for macOS);
+- build provenance: GitHub attestations users check with `gh attestation verify` (needs one more
+  action and the `id-token` and `attestations` permissions in the release workflow).
 
 ## Other spec-driven frameworks
 

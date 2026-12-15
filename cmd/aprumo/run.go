@@ -20,7 +20,9 @@ import (
 	"github.com/rafaelltlins/aprumo/internal/speckit"
 )
 
-// version is set at build time with -ldflags "-X main.version=...".
+// version is set at build time with -ldflags "-X main.version=...". "dev" (the
+// placeholder the build scripts pass) counts as not set: currentVersion then
+// derives the version from what the Go tool recorded (spec 003, research R6).
 var version = "dev"
 
 // Exit codes (contracts/cli.md).
@@ -51,7 +53,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stdout, usage)
 		return exitOK
 	case "version":
-		fmt.Fprintf(stdout, "aprumo %s\n", version)
+		fmt.Fprintf(stdout, "aprumo %s\n", currentVersion())
 		return exitOK
 	case "audit":
 		return runAudit(args[1:], stdout, stderr)
@@ -123,7 +125,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 		Tests:            core.TestSources{dotnetTests, goTests},
 		Results:          resultFiles,
 		Checks:           checks(),
-		Version:          version,
+		Version:          currentVersion(),
 		SupportedSpecKit: speckit.SupportedVersion,
 	}
 	rep, err := auditor.Run()
