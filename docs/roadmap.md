@@ -22,6 +22,7 @@
 
 1. **Distribution**: release binaries (Windows, Linux, macOS; amd64 and arm64) published on
    GitHub, so a CI job can download Aprumo without building it. Needed before Refinei's CI.
+   Done in spec 003 (`specs/003-release-distribution`), effective with the first stable release.
 2. **Spec Kit extension** (`spec-kit-aprumo`, commands `/speckit.aprumo.*`): a thin wrapper over
    the CLI — an audit command, hooks after `/speckit-tasks` and `/speckit-implement`, a CI
    template. Hard blocking stays in the Git hook and CI (exit code). See

@@ -24,6 +24,8 @@
 
 1. **Distribuição**: binários de release (Windows, Linux, macOS; amd64 e arm64) publicados no
    GitHub, para um job de CI baixar o Aprumo sem compilar. Necessário antes do CI do Refinei.
+   Feito na spec 003 (`specs/003-release-distribution`), valendo a partir da primeira versão
+   estável.
 2. **Extensão do Spec Kit** (`spec-kit-aprumo`, comandos `/speckit.aprumo.*`): uma camada fina sobre
    a CLI — um comando de auditoria, ganchos depois do `/speckit-tasks` e do `/speckit-implement`,
    um modelo de CI. O bloqueio de verdade continua no hook do Git e no CI (código de saída). Ver

@@ -15,7 +15,8 @@ existing build script, packages per-platform archives with `LICENSE` and `README
 `SHA256SUMS` file, and publishes through the GitHub CLI as a draft that only becomes public after
 every upload succeeded. Release notes come from `CHANGELOG.md` (Keep a Changelog) through a small
 tested Go tool. In the program, a pure `resolveVersion` makes `aprumo version` and the report
-header show the tag's version for release builds and `go install`, and `dev` for local builds.
+header show the tag's version for release builds and `go install`, and a development version
+(`0.1.1-dev`, `0.1.0-rc.1.dev` or `0.0.0-dev`) for other builds (FR-005).
 The README gains install instructions (machine, CI step, quick and full pre-push hooks), and
 `docs/versioning.md` defines the public contract, breaking changes, opt-in rules and yanking.
 
@@ -100,7 +101,8 @@ specs/003-release-distribution/
 ├── ci.yml               # + on: workflow_call; actions pinned by commit hash (R1, RO-022)
 ├── dependabot.yml       # new (in .github/): weekly updates for actions and Go modules (R4)
 └── release.yml          # new: validate tag → call CI → main check → build ×2 → package →
-                         #      notes → publish draft → make public (R2–R5, R7)
+                         #      notes → publish (rebuild, compare checksums, draft) →
+                         #      make public (R2–R5, R7)
 cmd/aprumo/
 ├── run.go               # version resolved once via resolveVersion (R6)
 ├── version.go           # new: resolveVersion and the clean-version check

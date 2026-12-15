@@ -19,7 +19,8 @@ Rules:
 
 - A tag that does not match the grammar is not a version: nothing is published (RO-001).
 - `Stable` versions are released only from commits on `main` (RO-003).
-- `Version` order follows SemVer; "latest" on GitHub is the highest stable release (RO-009).
+- `Version` order follows SemVer; "latest" on GitHub is the highest stable release that is not
+  yanked (RO-024).
 
 ## Resolved program version
 
