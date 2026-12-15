@@ -66,7 +66,8 @@ gh release view v0.1.0-rc.1
 Expected: the checks ran on Ubuntu and Windows; the release is a pre-release (not "latest") with
 14 assets; its notes are the 0.1.0 section plus the toolchain footer, whose Go version equals the
 `toolchain` line of `go.mod`; only the publishing job had write permission and no action other
-than `actions/checkout` and `actions/setup-go` ran; the run took under 15 min from its first job
+than `actions/checkout` and `actions/setup-go` ran; the publishing job's executables matched the
+build job's (its log shows the comparison); the run took under 15 min from its first job
 starting (queue time not counted).
 
 ## 6. Negative runs (RO-001, RO-003, RO-008, RO-010)
