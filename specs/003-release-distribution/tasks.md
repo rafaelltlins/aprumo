@@ -38,9 +38,9 @@ Single Go module at the repository root (plan.md → Project Structure): `cmd/ap
 
 **Purpose**: Toolchain pin, dependency updates and the changelog every later phase relies on
 
-- [ ] T001 Add a `toolchain go1.27.N` line to go.mod, with N the version CI uses today (`go version` in a CI log), and run `go mod tidy` to confirm nothing else changes (research R7)
-- [ ] T002 [P] Create .github/dependabot.yml with weekly updates for `github-actions` and `gomod` (research R4)
-- [ ] T003 [P] Create CHANGELOG.md in Keep a Changelog format with an `## [Unreleased]` section listing this feature's user-visible changes under Added (releases, install docs, versioning policy, `-dev` versions), and a header note listing the change groups, including `### Breaking`, whose entries each give migration steps (data-model.md → Changelog entry.Heading, Changelog entry.Groups; RO-010, RO-011)
+- [X] T001 Add a `toolchain go1.27.N` line to go.mod, with N the version CI uses today (`go version` in a CI log), and run `go mod tidy` to confirm nothing else changes (research R7)
+- [X] T002 [P] Create .github/dependabot.yml with weekly updates for `github-actions` and `gomod` (research R4)
+- [X] T003 [P] Create CHANGELOG.md in Keep a Changelog format with an `## [Unreleased]` section listing this feature's user-visible changes under Added (releases, install docs, versioning policy, `-dev` versions), and a header note listing the change groups, including `### Breaking`, whose entries each give migration steps (data-model.md → Changelog entry.Heading, Changelog entry.Groups; RO-010, RO-011)
 
 ---
 

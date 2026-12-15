@@ -1,0 +1,12 @@
+# Keeps the hash-pinned actions and the Go modules current (spec 003, research R4).
+# Dependabot's pull requests go through review and CI like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
