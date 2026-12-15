@@ -39,7 +39,9 @@ Also in every release: `LICENSE` and `SHA256SUMS`.
 ## Release page
 
 - Title: the tag (`v0.1.0`); a yanked release's title gets ` [YANKED]` appended.
-- Pre-release tags are marked as pre-releases and never become "latest".
+- Pre-release tags are marked as pre-releases and never become "latest". "Latest" is always the
+  highest stable version, by SemVer order, that is not yanked; a stable release lower than the
+  current latest does not change it (RO-024).
 - Notes: the `CHANGELOG.md` section `## [<version>]` (for a pre-release without its own section,
   the section of the version it prepares), followed by a footer:
 
@@ -49,16 +51,21 @@ Also in every release: `LICENSE` and `SHA256SUMS`.
   ```
 
 - A release with breaking changes has a `### Breaking` group in its notes, each item with its
-  migration. A fix that may add findings says "may add findings" in the `### Fixed` group.
+  migration. A fix that may add findings says "may add findings", and one that may stop with exit 2
+  on input the contract already called invalid says "may stop with exit 2", in the `### Fixed`
+  group.
 
 ## Guarantees
 
-- **Whole or nothing**: a failed run leaves no published release; at most an invisible draft,
-  which the maintainer deletes (`gh release delete <tag>`) before running the release again.
-- **One at a time**: release runs are serialized; "latest" is always the highest stable version.
-- **Least privilege**: only the publishing job can write to the repository, and the process uses
-  no third-party action beyond `actions/checkout` and `actions/setup-go`.
+- **Whole or nothing**: a failed run leaves no published release; at most an invisible draft. A
+  later run that finds the draft fails before building and says to delete it
+  (`gh release delete <tag>`).
+- **One at a time**: release runs are serialized (RO-023).
+- **Least privilege**: only the publishing job can write to the repository, with
+  `contents: write` and no other permission; the process uses no third-party action other than
+  `actions/checkout` and `actions/setup-go`, pinned by full commit hash (RO-021, RO-022).
 - **Immutable**: a published release's files are never replaced or deleted. A run for a tag that
   already has a release (draft or published) fails. Release tags are never moved or reused.
-- **Yank**: a defective release stays downloadable; its title, notes and changelog entry are
-  marked `[YANKED]` with a pointer to the fixed version.
+- **Yank**: the fix is published first; then the defective release (stable or pre-release) stays
+  downloadable, and its title, notes and changelog entry are marked `[YANKED]` with a pointer to
+  the fixed version.

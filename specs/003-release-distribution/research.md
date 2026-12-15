@@ -59,14 +59,19 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   3. `gh release edit <tag> --draft=false` only after all uploads succeeded.
   Any failure before step 3 leaves at most a draft, which users cannot see (RO-007). Pre-releases
   get `--prerelease --latest=false` (RO-009).
-  If step 1 finds a draft, the error says to delete the draft (`gh release delete <tag>`) and run
-  the release again; a published release is never deleted (RO-007, RO-008). Release runs share a
-  `concurrency` group, so two tags pushed together are released one after the other, and step 2
-  passes `--latest` only when the tag is the highest stable version among all releases, so
-  "latest" never moves backwards.
+  If step 1 finds a draft, the run fails before building and the error says to delete the draft
+  (`gh release delete <tag>`) and run the release again; a published release is never deleted
+  (RO-007, RO-008). Release runs share a `concurrency` group without cancellation, so two tags
+  pushed together are released one after the other (RO-023). Step 2 passes `--latest` only when
+  the tag is a stable version higher, by SemVer order, than every published stable release that
+  is not yanked; otherwise `--latest=false`, so "latest" never moves backwards (RO-024). When a
+  yanked release was latest, its fix is published first and becomes latest by the same rule.
+  The publishing job declares `permissions: contents: write` and nothing else; the workflow's
+  default is `contents: read`. In `release.yml`, `actions/checkout` and `actions/setup-go` are
+  pinned by full commit hash with the version in a comment (RO-021, RO-022).
 - **Rationale**: drafts are GitHub's way to stage a release; publishing is the single last step.
   The `gh` CLI avoids third-party actions with write access, and only this job holds the write
-  token (RO-021, RO-022).
+  token. A commit hash cannot be moved to other code, unlike a version tag.
 - **Alternatives**: `softprops/action-gh-release` and similar actions (third-party code with a
   write token); creating the release first and uploading after (users can see a partial release).
 
@@ -89,26 +94,33 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
 - **Decision**: `cmd/aprumo` keeps `var version = "dev"` set by `-ldflags`, and adds a pure
   function `resolveVersion(set string, info *debug.BuildInfo, ok bool) string` called once at
   start-up; its result feeds both `aprumo version` and the report header (FR-002):
-  1. if `set` is not `dev`, return it without a leading `v` (FR-003);
+  1. if `set` is not empty and not `dev`, return it without a leading `v` (FR-003);
   2. else, if build info is available and `info.Main.Version` is a clean release version, return it
      without `v` (FR-004). Clean means: matches the SemVer grammar of R2, has no `+` metadata, and
      is not a Go pseudo-version;
   3. else, if `info.Main.Version` is a pseudo-version or has `+` metadata, reduce it to its release
-     part and add the development suffix (FR-005):
-     - drop the `+…` metadata (`v0.1.0+dirty` → `0.1.0`);
+     part and build the development version (FR-005):
+     - drop the `+…` metadata (`v0.1.0+dirty` → `v0.1.0`; a pseudo-version with `+dirty` → the
+       pseudo-version);
      - for a pseudo-version, drop the `-<14-digit timestamp>-<12 hex digits>` tail and the `0.`
-       that Go inserts before it: `v0.1.1-0.20261214…-abcdef123456` → `0.1.1`,
-       `v0.1.0-rc.1.0.20261214…-abcdef123456` → `0.1.0-rc.1`,
-       `v0.0.0-20261214…-abcdef123456` → `0.0.0`;
-     - append `-dev`, or `.dev` when the release part already has a pre-release suffix
-       (`0.1.1-dev`, `0.1.0-dev`, `0.1.0-rc.1.dev`, `0.0.0-dev`);
-  4. else (no build info, `(devel)` or an empty version) return `0.0.0-dev` (FR-005).
+       that Go inserts before it, then step the release back to what Go started from:
+       `v0.1.1-0.20261214…-abcdef123456` → `0.1.0` (Go names commits after `v0.1.0` after the
+       next patch), `v0.1.0-rc.1.0.20261214…-abcdef123456` → `0.1.0-rc.1`,
+       `v0.0.0-20261214…-abcdef123456` → no release (go to step 4);
+     - a stable release part `X.Y.Z` gives `X.Y.(Z+1)-dev`; a pre-release part gives `<part>.dev`
+       (`v0.1.0+dirty` → `0.1.1-dev`; after `v0.1.0` → `0.1.1-dev`; after `v0.1.0-rc.1` →
+       `0.1.0-rc.1.dev`);
+  4. else (no build info, `(devel)`, an empty version, or a pseudo-version with no tag before
+     it) return `0.0.0-dev` (FR-005).
+  In every case the result sorts after the release the build started from and before the next
+  one: `0.1.0` < `0.1.1-dev` < `0.1.1`, and `0.1.0-rc.1` < `0.1.0-rc.1.dev` < `0.1.0-rc.2`.
 - **Rationale**: `go install module@vX.Y.Z` records `vX.Y.Z` as the main module version. Since
   Go 1.24, `go build` in a checkout also stamps a version from Git: the tag when the checkout is
   exactly at a clean tag, `+dirty` when there are local changes, and a pseudo-version for commits
-  after a tag (Go names those after the *next* patch, `v0.1.1-0.…` after `v0.1.0`, which is the
-  right SemVer order: `0.1.1-dev` sorts before `0.1.1`). Turning those into `<release>-dev` keeps a
-  meaningful, SemVer-valid version for local builds that can never be mistaken for a release. A
+  after a tag (Go names those after the *next* patch, `v0.1.1-0.…` after `v0.1.0`). Reporting the
+  next patch plus `-dev` for both commits after a tag and uncommitted changes keeps one rule, a
+  SemVer-valid version, and the right order (a bare `0.1.0-dev` would sort *before* `0.1.0`
+  although the code is newer); it can never be mistaken for a release. A
   pure function is testable without building binaries.
 - **Alternatives**: a bare `dev` for every local build (loses where the build came from, and is not
   a SemVer version); showing Go's full pseudo-version (long and hard to read, and it would make
@@ -188,7 +200,7 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   `tools/releasenotes` and `scripts/package.sh` get tests of their own (a Go test for the notes,
   and `scripts/package_test.go`, a test-only Go package that runs the shell script on dummy
   builds and is skipped where `sh` is not available). Repository obligations
-  RO-001 to RO-022 are verified by the validation guide: a pre-release tag pushed from this
+  RO-001 to RO-024 are verified by the validation guide: a pre-release tag pushed from this
   branch (`v0.1.0-rc.1`), negative runs (non-version tag, stable tag off `main`, missing notes,
   existing release) and install checks on Windows and Linux (quickstart.md).
 - **Rationale**: same split as spec 002: `FR` requirements have linked tests; repository

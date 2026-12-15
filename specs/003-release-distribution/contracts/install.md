@@ -89,8 +89,8 @@ steps:
 
 - The audit step fails the job on exit 1 (drift) or 2 (could not run).
 - No network or a cut download: `curl -f` and `Invoke-WebRequest` fail the step, and a truncated
-  file fails the checksum check.
-- Other runners: for arm64 runners use `aprumo-linux-arm64` / `aprumo-windows-arm64.exe`; for
+  file fails the checksum check, so no usable binary is left (RO-015, RO-016).
+- Other runners (RO-016): for arm64 runners use `aprumo-linux-arm64` / `aprumo-windows-arm64.exe`; for
   macOS runners use the Linux step with `aprumo-darwin-<arch>` and `shasum -a 256 -c` instead of
   `sha256sum -c`.
 - `actions/checkout` is the only action the project's own workflow needs before these steps.

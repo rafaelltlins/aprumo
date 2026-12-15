@@ -30,12 +30,14 @@ start-up by `resolveVersion` (research R6):
 |---|---|
 | `-X main.version=<v>` set (not `dev`) | `<v>` without a leading `v` |
 | else Go recorded a clean release version (`go install …@v0.1.0`, clean checkout at `v0.1.0`) | that version without `v` (`0.1.0`) |
-| else Go recorded a pseudo-version or a `+dirty` version | its release part + `-dev`, or + `.dev` after a pre-release (`0.1.1-dev`, `0.1.0-dev`, `0.1.0-rc.1.dev`) |
-| else (no Git information) | `0.0.0-dev` |
+| else Go recorded a pseudo-version or a `+dirty` version after a stable release `X.Y.Z` | `X.Y.(Z+1)-dev` (`0.1.1-dev` after `v0.1.0`, with or without uncommitted changes) |
+| else Go recorded such a version after a pre-release | the pre-release + `.dev` (`0.1.0-rc.1.dev`) |
+| else (no Git information, `(devel)`, empty, or no tag yet) | `0.0.0-dev` |
 
 "Clean release version" = matches the `Version` grammar, has no `+` part, is not `(devel)` and is
-not a Go pseudo-version. Every result is a valid SemVer version, and a development version always
-sorts before the release it leads to.
+not a Go pseudo-version. "Not set" means empty or the placeholder `dev`. Every result is a valid
+SemVer version; a development version sorts after the release it started from and before the next
+one, and a released binary never has a `-dev` or `.dev` suffix.
 
 ## Release
 
@@ -59,9 +61,12 @@ State transitions:
 - `draft` is invisible to users; a run that fails leaves at most a draft (RO-007), which the
   maintainer deletes before running the release again.
 - `published` assets are never replaced or deleted (RO-008); a run for an existing tag fails.
-- `yanked` changes only the title (` [YANKED]` appended) and notes (notice + pointer to the fix)
+- `yanked` (stable or pre-release) happens only after the fix is published, and changes only the
+  title (` [YANKED]` appended) and notes (notice + pointer to the fix)
   and the changelog entry (`[YANKED]`); assets stay downloadable (RO-020).
-- Release runs are serialized; "latest" is always the highest stable version.
+- Release runs are serialized (RO-023); "latest" is always the highest stable version that is not
+  yanked (RO-024).
+- A run that finds a draft for its tag fails before building and says to delete the draft.
 
 ## Asset
 

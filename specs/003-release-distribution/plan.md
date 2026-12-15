@@ -41,12 +41,14 @@ instructions for those systems and for GitHub's Ubuntu and Windows runners
 
 **Project Type**: CLI tool (unchanged) plus release automation and documentation
 
-**Performance Goals**: tag push to published release under 15 min (SC-001); install from README
-under 5 min by hand (SC-002) and under 30 s as a CI step (SC-003)
+**Performance Goals**: release jobs finish under 15 min, queue time not counted (SC-001);
+install from README under 5 min by hand (SC-002) and under 30 s as a CI step (SC-003)
 
 **Constraints**: no partial or replaced release (RO-007, RO-008); executables byte-identical when
-rebuilt (RO-012); write permission only in the publishing job and no action beyond
-`actions/checkout` and `actions/setup-go` (RO-021, RO-022); the CI install step uses only runner
+rebuilt (RO-012); write permission (`contents: write` only) in the publishing job and no
+action beyond `actions/checkout` and `actions/setup-go`, pinned by commit hash in the release
+workflow (RO-021, RO-022); release runs serialized and "latest" the highest non-yanked stable
+version (RO-023, RO-024); the CI install step uses only runner
 tools (RO-016); local builds report `<release>-dev` versions (FR-005); audit behavior,
 configuration and report formats unchanged
 

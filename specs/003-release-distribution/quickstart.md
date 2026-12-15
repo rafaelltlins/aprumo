@@ -66,7 +66,8 @@ gh release view v0.1.0-rc.1
 Expected: the checks ran on Ubuntu and Windows; the release is a pre-release (not "latest") with
 14 assets; its notes are the 0.1.0 section plus the toolchain footer, whose Go version equals the
 `toolchain` line of `go.mod`; only the publishing job had write permission and no action other
-than `actions/checkout` and `actions/setup-go` ran; the run took under 15 min from the tag push.
+than `actions/checkout` and `actions/setup-go` ran; the run took under 15 min from its first job
+starting (queue time not counted).
 
 ## 6. Negative runs (RO-001, RO-003, RO-008, RO-010)
 
@@ -76,6 +77,7 @@ than `actions/checkout` and `actions/setup-go` ran; the run took under 15 min fr
 | Push tag `v0.0.1` on a commit of this branch (not on `main`) | Run fails before building: not on `main`; no release |
 | Push tag `v0.1.0-rc.2` with `CHANGELOG.md` lacking 0.1.0 and 0.1.0-rc.2 sections (on a throwaway commit) | Run fails: notes missing; no release |
 | Re-run the workflow for `v0.1.0-rc.1` | Run fails: release exists; assets unchanged |
+| Push `v0.1.0-rc.4` and `v0.1.0-rc.5` together | The second run waits for the first (RO-023); neither becomes "latest" |
 | Make the publish step fail once (for example, push `v0.1.0-rc.3` with a temporarily invalid notes footer) | Run fails; at most a draft exists; its message says to delete the draft; after `gh release delete v0.1.0-rc.3` a new run succeeds |
 
 Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
@@ -137,4 +139,6 @@ Each repository obligation and where it is checked:
 | RO-015, RO-016 install docs | §7 |
 | RO-017 hooks | §8 |
 | RO-018 go install | §9 |
-| RO-021, RO-022 least privilege, no extra actions | §5 (workflow review) |
+| RO-021, RO-022 least privilege, no extra actions | §5: `grep -n "permissions:\|contents:\|uses:" .github/workflows/release.yml` shows `contents: write` only on the publishing job and only `actions/checkout` and `actions/setup-go`, each at a 40-character commit hash |
+| RO-023 one run at a time | §6 (two tags together) |
+| RO-024 "latest" | §5 (pre-release not latest), §6 |

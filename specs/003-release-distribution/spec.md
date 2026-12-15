@@ -119,7 +119,7 @@ one unambiguous answer for each.
 
 ---
 
-### User Story 4 - Version shown for builds made with the Go tool (Priority: P3)
+### User Story 4 - Version shown by builds that do not come from a release (Priority: P3)
 
 A Go developer installs Aprumo with the Go tool at a version tag instead of downloading a binary;
 `aprumo version` still prints that version. A local build of a checkout shows a development
@@ -135,8 +135,9 @@ that tag's version, not a development version.
 
 1. **Given** Aprumo installed with the Go tool at `v0.1.0`, **When** the user runs
    `aprumo version`, **Then** it prints `aprumo 0.1.0`.
-2. **Given** Aprumo built from a local checkout with commits after `v0.1.0` and no version
-   given, **When** the user runs `aprumo version`, **Then** it prints `aprumo 0.1.1-dev`.
+2. **Given** Aprumo built from a local checkout with commits after `v0.1.0`, or at `v0.1.0`
+   with uncommitted changes, and no version given, **When** the user runs `aprumo version`,
+   **Then** it prints `aprumo 0.1.1-dev`.
 3. **Given** Aprumo built from source with no Git information, **When** the user runs
    `aprumo version`, **Then** it prints `aprumo 0.0.0-dev`.
 
@@ -155,13 +156,17 @@ that tag's version, not a development version.
   release is left as a draft, never as a published release. The maintainer deletes that draft
   before running the release again; deleting a draft does not touch any published file (RO-007,
   RO-008).
-- A tag is moved or deleted and re-created after its release was published: the published release
-  and its files do not change, and the new run fails (RO-008). The versioning policy forbids moving
-  release tags.
+- A tag is moved or deleted and re-created after its release was published, even onto a different
+  commit: the published release and its files do not change, and the new run fails because the
+  version is already published (RO-008). The versioning policy forbids moving release tags.
+- A stable version lower than the latest is tagged later (for example `v0.1.2` after `v0.2.0`):
+  maintenance series are not supported, since stable releases come only from `main`; if such a
+  release is published, "latest" does not change (RO-024).
 - Two version tags are pushed at about the same time: their release runs happen one after the
   other, and "latest" always points at the highest stable version by SemVer order.
 - Pre-release order follows SemVer precedence: `-rc.10` comes after `-rc.2`, because numeric
-  identifiers compare as numbers.
+  identifiers compare as numbers. This order is the one RO-024 uses for "latest"; pre-release notes
+  use RO-010's fallback, which does not depend on order.
 - A user's system is not one of the six supported (for example 32-bit Windows): the README says
   which systems are supported and that others must build from source.
 - The checksums file is missing or does not list the downloaded file: the documented verification
@@ -189,15 +194,21 @@ that tag's version, not a development version.
 - **FR-002**: The version printed by `aprumo version` MUST be the same one shown in the audit
   report header (text and JSON) of that binary.
 - **FR-003**: A binary built by the release process MUST report the version of the tag it was
-  built from.
-- **FR-004**: When no version was set at build time and the Go tool recorded a clean release
+  built from; a released binary never reports a development version (one ending in `-dev` or
+  `.dev`).
+- **FR-004**: When no version was set at build time (none given, or the placeholder `dev` that
+  the build scripts pass by default) and the Go tool recorded a clean release
   version for the build (installing with the Go tool at a version tag, or building a checkout that
   is exactly at a release tag with no local changes), Aprumo MUST report that version.
-- **FR-005**: Any other build MUST report a development version: the version the Go tool recorded
-  for the build, reduced to its release part, followed by `-dev` (or by `.dev` when that release
-  part already has a pre-release suffix); for example `0.1.1-dev` for commits after `v0.1.0`,
-  `0.1.0-dev` for a checkout at `v0.1.0` with local changes, and `0.1.0-rc.1.dev` for commits after
-  `v0.1.0-rc.1`. When the Go tool recorded no version from Git, Aprumo MUST report `0.0.0-dev`.
+- **FR-005**: Any other build MUST report a development version, built from the version the Go
+  tool recorded for the build. Its release part is that version without `+` metadata and without
+  the tail Go adds to commits after a tag (a timestamp and a commit hash, and the `0.` before
+  them). If the release part is a stable version, Aprumo MUST report the next patch version
+  followed by `-dev`; if it has a pre-release suffix, Aprumo MUST report it followed by `.dev`.
+  For example: commits after `v0.1.0`, or `v0.1.0` with uncommitted changes, report `0.1.1-dev`;
+  commits after `v0.1.0-rc.1` report `0.1.0-rc.1.dev`. When the Go tool recorded no version from
+  Git, Aprumo MUST report `0.0.0-dev`. A development version therefore always sorts after the
+  release it started from and before the next one.
 
 ### Repository Obligations
 
@@ -227,10 +238,11 @@ that tag's version, not a development version.
 - **RO-006**: A release MUST contain a copy of the license.
 - **RO-007**: A release MUST be published whole or not at all: if any build, check or upload
   fails, no published release may contain a partial set of files. A failed run MAY leave an
-  unpublished draft; its error message MUST say that the draft must be deleted before the release
-  is run again.
+  unpublished draft. A later run for the same tag that finds that draft MUST fail before building,
+  with a message saying the draft must be deleted before the release is run again.
 - **RO-008**: Published release files MUST NOT be replaced or deleted by the release process; a
-  run for a version that is already published MUST fail.
+  run for a version that is already published MUST fail, and so MUST a run that finds a draft for
+  it (RO-007).
 - **RO-009**: A release whose tag has a pre-release suffix MUST be marked as a pre-release.
 - **RO-010**: Each release MUST carry release notes taken from that version's entry in
   `CHANGELOG.md` at the repository root; a pre-release with no entry of its own uses the entry of
@@ -238,7 +250,8 @@ that tag's version, not a development version.
   published. The changelog follows the Keep a Changelog format: one section per version with its
   date, an "Unreleased" section, and the standard change groups (Added, Changed, Deprecated,
   Removed, Fixed, Security) plus a "Breaking" group, which is Aprumo's addition for RO-011. Every
-  pull request that changes something users can see MUST add a line under "Unreleased"; to cut a
+  pull request that changes the public contract (RO-013) or the README MUST add a line under
+  "Unreleased"; this is checked in pull request review, not by automation; to cut a
   release, the maintainer turns "Unreleased" into the version's section (`## [0.1.0] - <date>`)
   before pushing the tag. The changelog is in English only; it is a release record, not one of
   the documents that need a pt-BR reading copy.
@@ -251,33 +264,39 @@ that tag's version, not a development version.
   follows Semantic Versioning 2.0.0, states that before `1.0.0` a breaking change increases the
   minor number and from `1.0.0` on the major number, and defines Aprumo's public contract as: the
   command line (commands, flags, exit codes), the configuration file, the link conventions of each
-    language, how results are matched to tests, the rule set and what each rule reports, and the
+  language, how results are matched to tests, the rule set and what each rule reports, and the
   JSON report schema. The policy MUST also state that:
-  - a patch release only fixes defects; fixing a defect that made Aprumo miss drift it should have
-    reported is a patch even when it adds findings, and its notes MUST say "may add findings" in
-    the Fixed group;
+    - a patch release only fixes defects. A fix that brings behavior back in line with the spec or
+    a published contract is a patch even when it makes an unchanged repository fail: when it can
+    add findings, its notes MUST say "may add findings"; when it makes input that the contract
+    already called invalid stop with exit code 2, its notes MUST say "may stop with exit 2"; both
+    in the Fixed group. A change that rejects input the contract called valid is breaking;
   - a minor release adds things without breaking the contract: opt-in rules, new languages, new
     optional JSON fields;
-  - the JSON report's `schemaVersion` is independent of the program version and changes only with
-    a breaking change to the JSON report;
-  - something that will be removed from the public contract SHOULD be announced as Deprecated in
+    - the JSON report's `schemaVersion`, defined by spec 001's report contract, keeps that meaning:
+    it is independent of the program version and changes only with a breaking change to the JSON
+    report;
+    - something that will be removed from the public contract SHOULD be announced as Deprecated in
     the notes of an earlier release; from `1.0.0` on, this announcement MUST precede the removal
-    by at least one release;
-  - release tags are never moved or reused.
+    by at least one release. The release notes are the only required place for the announcement;
+  - release tags are never moved or reused. This is a process rule for the maintainer; protecting
+    `v*` tags in the repository settings is recommended to enforce it.
 - **RO-014**: The versioning policy MUST define a breaking change as any change to the public
   contract that can make an existing, unchanged repository go from passing the audit to failing
   it, from running to not running (exit code 2), or that removes or renames something a script may
   read (a JSON report field, a command, a flag, an exit code). A new rule therefore ships off by
-  default (opt-in) in a minor or patch release; turning a rule on by default later is breaking.
+  default (opt-in) in a minor release; turning a rule on by default later is breaking.
   Adding a new optional JSON field or support for a new language is not breaking.
 - **RO-015**: The README and its pt-BR copy MUST document installation of a pinned version from
   the releases: on Windows (PowerShell), on Linux and on macOS, including verification against the
-  checksums file and the list of supported systems.
+    checksums file and the list of supported systems. The documented commands MUST stop with an
+  error, leaving no usable binary, when GitHub cannot be reached or a download is incomplete.
 - **RO-016**: The README and its pt-BR copy MUST give a copyable CI step for GitHub Actions that
   installs a pinned version on Ubuntu and on Windows runners, and recommend pinning over "latest"
   with the reason. The step MUST download the pinned binary, verify it against the checksums
-  file and put it on the job's path, without any third-party action or tool beyond what the runner
-  provides.
+    file and put it on the job's path, without any third-party action or tool beyond what the runner
+  provides, and MUST fail when the download fails. The README MUST say which values to change to
+  use the step on arm64 or macOS runners.
 - **RO-017**: The README and its pt-BR copy MUST give two copyable pre-push Git hooks, written as
   POSIX `sh` scripts (the shell Git runs hooks with on Windows, Linux and macOS), that need
   `aprumo` on the `PATH` and stop the push when `aprumo audit` exits non-zero: a quick one that
@@ -294,16 +313,23 @@ that tag's version, not a development version.
   for turning rules on is defined by the first feature that adds an opt-in rule.
 - **RO-020**: When the maintainer judges that a published version has a serious defect (for
   example a wrong verdict, a crash on valid input, or a security problem), it MUST NOT be deleted
-  or have its files replaced. Instead: ` [YANKED]` MUST be appended to its release title, its notes
-  MUST gain a notice naming the defect and the version that fixes it, its `CHANGELOG.md` entry
-  MUST be marked `[YANKED]`, and the fix MUST be published as a new version (normally the next
-  patch). The versioning policy MUST describe this procedure.
-- **RO-021**: In the release process, permission to write to the repository (to create and publish
-  the release) MUST be given only to the publishing step; every other step MUST run with read-only
-  access.
-- **RO-022**: The release process MUST NOT use third-party automation beyond what CI already uses
-  (checking out the code and installing Go); building, packaging and publishing MUST use the
+  or have its files replaced. Instead, in this order: the fix MUST first be published as a new
+  version (normally the next patch); then ` [YANKED]` MUST be appended to the defective release's
+  title, its notes MUST gain a notice naming the defect and the version that fixes it, and its
+  `CHANGELOG.md` entry MUST be marked `[YANKED]`. The same procedure applies to pre-releases. The
+  versioning policy MUST describe this procedure.
+- **RO-021**: In the release process, permission to write to the repository MUST be given only to
+  the publishing job, and only as `contents: write` (no other permission); every other job MUST run
+  with read-only access to contents.
+- **RO-022**: The release process MUST NOT use any third-party automation other than
+  `actions/checkout` and `actions/setup-go`, and in the release workflow both MUST be pinned to a
+  full commit hash (with the version in a comment). Building, packaging and publishing MUST use the
   project's own scripts and the tools GitHub's runners provide.
+- **RO-023**: Release runs MUST run one at a time; a run started while another is in progress
+  waits for it.
+- **RO-024**: "Latest" MUST always be the highest stable version, by SemVer order, that is not
+  yanked. A pre-release, a stable release lower than the current latest, or a yanked release never
+  becomes latest; after a yank, latest is the published fix.
 
 ### Key Entities
 
@@ -320,8 +346,9 @@ that tag's version, not a development version.
 
 ### Measurable Outcomes
 
-- **SC-001**: From pushing a version tag to the release becoming public takes under 15 minutes,
-  queue time on GitHub's runners included, with no manual step after the push.
+- **SC-001**: From the first release job starting to the release becoming public takes under 15
+  minutes (time spent waiting in GitHub's runner queue is not counted), with no manual step after
+  the tag push.
 - **SC-002**: A developer on a clean Windows, Linux or macOS machine with internet access and no
   Go toolchain goes from opening the README's install section to running `aprumo version` on a
   pinned, checksum-verified binary in under 5 minutes.
@@ -334,8 +361,8 @@ that tag's version, not a development version.
 - **SC-006**: Rebuilding a published tag yields the same SHA-256 digests as the published
   checksums file for all 6 executables.
 - **SC-007**: The versioning policy classifies at least 10 example changes, covering each part of
-  the public contract (RO-013), and for 100% of them a reader can tell from the policy alone
-  whether the change is breaking.
+  the public contract (RO-013) and including at least 2 patch-level, 2 minor-level and 2 breaking
+  changes, and for 100% of them a reader can tell from the policy alone which kind the change is.
 
 ## Clarifications
 
@@ -362,12 +389,19 @@ that tag's version, not a development version.
 - Q: What happens to a published version that has a serious defect? → A: It stays downloadable;
   its release title and notes get a notice pointing to the fix, its changelog entry is marked
     `[YANKED]`, and the fix ships as a new patch version (RO-020).
-- Q: What version does a local build report? → A: The version Go records from Git, reduced to its
-  release part, plus `-dev` (`.dev` after a pre-release), for example `0.1.1-dev`; `0.0.0-dev` when
-  Go recorded none; a clean checkout exactly at a release tag reports that release (FR-004,
-  FR-005).
+- Q: What version does a local build report? → A: A development version derived from the version
+  Go records from Git: the next patch plus `-dev` after a stable release (`0.1.1-dev`, also for
+  `v0.1.0` with uncommitted changes), or the pre-release plus `.dev` (`0.1.0-rc.1.dev`);
+  `0.0.0-dev` when Go recorded none; a clean checkout exactly at a release tag reports that
+  release (FR-004, FR-005).
 - Q: Is fixing a defect that made Aprumo miss drift a breaking change, since it can add findings?
   → A: No, it is a patch, marked "may add findings" in the notes (RO-013).
+- Q: Is a fix that makes input the contract already called invalid stop with exit code 2 a
+  breaking change? → A: No, it is a patch marked "may stop with exit 2"; rejecting input the
+  contract called valid is breaking (RO-013).
+- Q: May a new opt-in rule ship in a patch release? → A: No, only in a minor release (RO-014).
+- Q: How are the actions used by the release workflow pinned? → A: By full commit hash, with the
+  version in a comment; CI keeps its version tags (RO-022).
 - Q: Must removals from the public contract be announced first? → A: Announcing them as
   Deprecated in an earlier release is recommended before `1.0.0` and required from `1.0.0` on
   (RO-013).
@@ -378,20 +412,20 @@ that tag's version, not a development version.
   change, but every breaking change is announced in the notes as RO-011 requires.
 - The documented install uses the plain executables, so installing is one download and one
   checksum check; the archives serve users and tools that expect a packaged download.
-
 - Only the maintainer can push tags to the repository. The versioning policy recommends a
   repository rule that protects `v*` tags from being moved or deleted; until the maintainer
-  applies it, a moved tag is an accepted risk (RO-008 still keeps published files unchanged).
+  applies it, the rule that tags are never moved (RO-013) is kept by process alone, and a moved
+  tag is an accepted risk (RO-008 still keeps published files unchanged).
 - Checksums protect against a download that was corrupted or altered on its way (a broken
   transfer, a tampered mirror or cache). They do not protect against a compromised release, since
   the checksums file is published next to the files; signing is out of scope.
 - The release runs on GitHub-hosted Ubuntu and Windows runners, which provide `gh`, `zip`, `tar`,
-  `sha256sum`, `curl` and PowerShell. If one is missing, the run fails before anything is
-  published (RO-007).
+  `sha256sum`, `curl` and PowerShell. If one is missing, the run fails without publishing; when
+  the missing tool is needed only by the publishing job, at most a draft is left (RO-007).
 - Local development versions (FR-005) rely on the Go tool recording a version from Git in every
-  build, which Go does from version 1.24 on; Aprumo requires Go 1.27.
-- The release process runs on GitHub's hosted automation, as CI does; it needs permission to
-  create releases only for that run.
+  build, which Go does from version 1.24 on; Aprumo requires Go 1.27. This concerns building only:
+  the built executable still needs no runtime (Constitution, Technical Constraints).
+
 - The changelog's first released entry is written for `v0.1.0`.
 - Package managers (winget, Homebrew, Scoop), code signing and notarization, container images, a
   dedicated GitHub Action for installing Aprumo and the Spec Kit extension are out of scope (see
