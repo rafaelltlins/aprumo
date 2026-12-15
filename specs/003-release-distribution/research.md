@@ -76,7 +76,11 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   RO-022).
 - **Rationale**: drafts are GitHub's way to stage a release; publishing is the single last step.
   The `gh` CLI avoids third-party actions with write access, and only this job holds the write
-  token. A commit hash cannot be moved to other code, unlike a version tag.
+  token. A commit hash cannot be moved to other code, unlike a version tag. The jobs use only the
+  run's own `GITHUB_TOKEN`; no personal token is stored as a secret (RO-021). Pinned hashes and Go
+  dependencies are kept current by Dependabot (`.github/dependabot.yml`, weekly, for
+  `github-actions` and `gomod`), whose pull requests go through review and CI like any other;
+  Dependabot is a GitHub service, not an action run by the release, so RO-022 holds.
 - **Alternatives**: `softprops/action-gh-release` and similar actions (third-party code with a
   write token); creating the release first and uploading after (users can see a partial release).
 
@@ -138,10 +142,12 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   already uses), which `actions/setup-go` reads through `go-version-file` (if a setup-go version
   ignores the `toolchain` line, the workflows pass the same version explicitly); keep
   `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -X main.version=…"` and the default VCS stamping.
-  The release job builds twice into two folders and fails if any executable differs; the
-  toolchain version goes in the notes footer (RO-012). The validation guide checks that the
-  release run used the pinned version (its `go version` line matches `go.mod`). The archives are
-  not required to be byte-identical (they hold file times), only their executables are.
+  The release job builds twice into two folders and fails if any executable differs; the toolchain
+  version goes in the notes footer (RO-012). The validation guide checks that the release run used
+  the pinned version (its `go version` line matches `go.mod`). The build runs with `-mod=readonly`,
+  so it uses only the versions in `go.mod`/`go.sum`, checked by the Go tool against its checksum
+  database, and fails instead of updating a dependency (RO-012). The archives are not required to be
+  byte-identical (they hold file times), only their executables are.
 - **Rationale**: Go builds are reproducible given the same toolchain, flags and source; `-trimpath`
   removes local paths, and VCS stamping depends only on the commit. The double build catches a
   regression (for example a timestamp slipping into `-ldflags`) at release time; a cross-machine
@@ -205,7 +211,7 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   `tools/releasenotes` and `scripts/package.sh` get tests of their own (a Go test for the notes,
   and `scripts/package_test.go`, a test-only Go package that runs the shell script on dummy
   builds and is skipped where `sh` is not available). Repository obligations
-  RO-001 to RO-024 are verified by the validation guide: a pre-release tag pushed from this
+  RO-001 to RO-025 are verified by the validation guide: a pre-release tag pushed from this
   branch (`v0.1.0-rc.1`), negative runs (non-version tag, stable tag off `main`, missing notes,
   existing release) and install checks on Windows and Linux (quickstart.md).
 - **Rationale**: same split as spec 002: `FR` requirements have linked tests; repository

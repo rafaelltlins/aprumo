@@ -202,8 +202,9 @@ that tag's version, not a development version.
   the build scripts pass by default) and the Go tool recorded a clean release
   version for the build (installing with the Go tool at a version tag, or building a checkout that
   is exactly at a release tag with no local changes), Aprumo MUST report that version.
-- **FR-005**: Any other build MUST report a development version, derived from the most recent
-  release tag the build's commit descends from, as the Go tool recorded it for the build (a
+- **FR-005**: Any other build MUST report a development version, derived from the release tag the
+  Go tool picks for the build's commit (the highest version among the tags the commit descends
+  from), as the Go tool recorded it for the build (a
   version with `+` metadata for uncommitted changes, or a pseudo-version for commits after a tag):
   - after a stable release `X.Y.Z`, with commits after it, uncommitted changes, or both, Aprumo
     MUST report the next patch followed by `-dev`: `X.Y.(Z+1)-dev`, for example `0.1.1-dev` after
@@ -256,16 +257,17 @@ that tag's version, not a development version.
   published. The changelog follows the Keep a Changelog format: one section per version with its
   date, an "Unreleased" section, and the standard change groups (Added, Changed, Deprecated,
   Removed, Fixed, Security) plus a "Breaking" group, which is Aprumo's addition for RO-011. Every
-  pull request that changes the public contract (RO-013), fixes a defect users can notice, or
-  changes the README MUST add a line under "Unreleased"; this is checked in pull request review,
-  not by automation. To cut a release, the maintainer turns "Unreleased" into the version's section
-  (`## [0.1.0] - <date>`) before pushing the tag. The changelog is in English only; it is a release
-  record, not one of the documents that need a pt-BR reading copy.
+  pull request that changes the public contract (RO-013), fixes a defect, or changes the README MUST
+  add a line under "Unreleased"; this is checked in pull request review, not by automation. To cut a
+  release, the maintainer turns "Unreleased" into the version's section (`## [0.1.0] - <date>`)
+  before pushing the tag. The changelog is in English only; it is a release record, not one of the
+  documents that need a pt-BR reading copy.
 - **RO-011**: Release notes for a version with breaking changes (as defined in RO-014) MUST list
   them in a separate section, each with its migration steps.
 - **RO-012**: Building the same tag twice with the same toolchain version MUST produce
   byte-identical executables, and the toolchain version used MUST be recorded in the release
-  notes.
+  notes. The build MUST use only the module versions recorded in `go.mod` and `go.sum`, checked by
+  the Go tool, and MUST NOT update any dependency during the run.
 - **RO-013**: The repository MUST publish a versioning policy (with its pt-BR reading copy) that
   follows Semantic Versioning 2.0.0, states that before `1.0.0` a breaking change increases the
   minor number and from `1.0.0` on the major number, and defines Aprumo's public contract as: the
@@ -304,38 +306,47 @@ that tag's version, not a development version.
     how to add it to the `PATH` if it is not there), with `/usr/local/bin` and `sudo` shown as an
     alternative, and into a folder of the user on Windows, with the command that adds that folder
     to the user's `PATH`;
+    - name `https://github.com/rafaelltlins/aprumo/releases` as the only official download address,
+    and say in two sentences what the checksum check protects against (a corrupted or altered
+    download) and what it does not (a compromised release);
   - stop with an error when GitHub cannot be reached or a download is incomplete, before the
-    binary is made executable or put on the path; a file left on disk is never used. A failed
+    binary is made executable or put on the path; a file left on disk is never used. Downloads go
+    to a temporary folder and replace the installed binary only after the check passes, so a
+    failed upgrade leaves the previous version working. A failed
     checksum check MUST name the file and say to download it again and, if it fails again, to
     open an issue;
   - say how to upgrade (repeat the install with the new version, which replaces the binary) and
-    how to remove Aprumo (delete the binary);
+    how to remove Aprumo (delete the binary and, on Windows, its folder and its `PATH` entry);
   - say to run `aprumo version` after installing, and that a different version means another
     `aprumo` comes first on the `PATH` (for example one installed with the Go tool);
   - say that where GitHub is blocked or a proxy is needed, the two files can be downloaded by
-    other means and then checked with the same verification command; proxy setup is out of scope.
+    other means and then checked with the verification command, which the README also shows on its
+    own; proxy setup is out of scope.
 - **RO-016**: The README and its pt-BR copy MUST give a copyable CI step for GitHub Actions that
   installs a pinned version on Ubuntu and on Windows runners, and recommend pinning over "latest"
   with the reason. The step MUST download the pinned binary, verify it against the checksums
     file and put it on the job's path, without any third-party action or tool beyond what the runner
   provides, and MUST fail when the download fails. The README MUST say which values to change to
   use the step on arm64 or macOS runners, and the documented steps MUST fail with a message
-  naming the runner system when none of them applies, instead of leaving the audit step to fail
+  naming the runner system and processor when none of them applies (another system, or a
+  processor other than x64), instead of leaving the audit step to fail
   with "command not found". The README MUST also say that test results must be produced before
   the audit step, where Aprumo's configuration looks for them; that moving to a new version means
   changing one value; and that CI and developers' machines should use the same version. CI
   systems other than GitHub Actions are out of scope: the README says to use the machine commands
   for Linux or Windows in a script step there.
 - **RO-017**: The README and its pt-BR copy MUST give two copyable pre-push Git hooks, written as
-  POSIX `sh` scripts (the shell Git runs hooks with on Windows, Linux and macOS), that need
-  `aprumo` on the `PATH` and stop the push when `aprumo audit` exits non-zero: a quick one that
-  audits the test results already on disk, and a full one that first runs the project's tests to
-  produce fresh results (showing the .NET and the Go test commands) and stops the push if the
-  tests fail, before the audit runs. The full hook MUST delete the previous test results it produces
-  before running the tests, so the audit never reads results from an older run. The README MUST
-  explain the trade-off (speed against possibly stale results), recommend the quick hook for
-  daily work, and state that CI runs the full check and is the enforcing gate (Constitution,
-  Principle III). It MUST also say:
+  POSIX `sh` scripts (the shell Git runs hooks with on Windows, Linux and macOS), that need `aprumo`
+  on the `PATH` and stop the push when `aprumo audit` exits non-zero: a quick one that audits the
+  test results already on disk, and a full one that first runs the project's tests to produce fresh
+  results (showing the .NET and the Go test commands) and stops the push if the tests fail, before
+  the audit runs. Before running the tests, the full hook MUST delete only the result files
+  (`*.trx`, `*.xml`, `*.json`) in the results folder it writes to, never the folder or other files.
+  The README MUST recommend configuring Aprumo to read results only from that folder
+  (`tests.results`), and say that with the default configuration, which reads every `*.trx` in the
+  repository, older result files elsewhere may still be read. The README MUST explain the trade-off
+  (speed against possibly stale results), recommend the quick hook for daily work, and state that CI
+  runs the full check and is the enforcing gate (Constitution, Principle III). It MUST also say:
   - how to make the hook executable on Linux and macOS, and that the file must use LF line
     endings, with a command to check this on Windows;
   - that when a `pre-push` hook already exists (for example Git LFS's), the Aprumo line is added
@@ -343,7 +354,8 @@ that tag's version, not a development version.
   - that Git runs the hook from the repository root, also when the push starts in a subfolder;
   - how to skip the hook once (`git push --no-verify`), and that CI still runs the check.
 - **RO-017a**: In the pt-BR README, every command and snippet of the install section MUST be
-  identical to the English one; only the prose is translated.
+  identical to the English one, including the messages inside them, which stay in English; only
+  the prose is translated.
 - **RO-018**: The README and its pt-BR copy MAY document installing with the Go tool at a version
   tag, stating that the downloaded binaries are the supported route.
 - **RO-019**: The versioning policy MUST require that every opt-in rule be announced in the
@@ -355,25 +367,34 @@ that tag's version, not a development version.
   or have its files replaced. Instead, in this order: the fix MUST first be published as a new
   version (normally the next patch); then ` [YANKED]` MUST be appended to the defective release's
   title, its notes MUST gain a notice naming the defect and the version that fixes it, and its
-  `CHANGELOG.md` entry MUST be marked `[YANKED]`. The same procedure applies to pre-releases. The
+  `CHANGELOG.md` entry MUST be marked `[YANKED]`. The same procedure applies to pre-releases.
+  Exception: for a security problem that users must stop using at once, the yank MAY come before
+  the fix, with a notice saying to stop using the version and that a fix is coming; the notice is
+  updated to name the fix when it is published. A published file found not to match what its
+  tag builds (SC-006) is a serious defect handled by this procedure. The
   versioning policy MUST describe this procedure.
 - **RO-021**: In the release process, permission to write to the repository MUST be given only to
   the publishing job, and only as `contents: write` (no other permission); every other job MUST run
-  with read-only access to contents.
+  with read-only access to contents. The release MUST use only the token GitHub creates for the
+  run, never a personal token stored as a secret.
 - **RO-022**: The release process MUST NOT use any third-party automation other than
   `actions/checkout` and `actions/setup-go`, and both MUST be pinned to a full commit hash (with
   the version in a comment) in the release workflow and in the CI workflow it runs (RO-002).
   Building, packaging and publishing MUST use the project's own scripts and the tools GitHub's
   runners provide.
-- **RO-023**: Release runs MUST run one at a time: a run started while another is in progress
-  waits for it. GitHub keeps only one waiting run, so when a third tag is pushed while one run is
-  in progress and another is waiting, the waiting run is cancelled; a cancelled run publishes
-  nothing (RO-007) and the maintainer runs it again. The versioning policy says to push release
-  tags one at a time.
+- **RO-023**: Release runs MUST run one at a time: a run started while another is in progress waits
+  for it. GitHub keeps only one waiting run, so when a third tag is pushed while one run is in
+  progress and another is waiting, the waiting run is cancelled; it had not started, so it publishes
+  nothing and leaves no draft, and the maintainer runs it again. The versioning policy says to push
+  release tags one at a time.
 - **RO-024**: "Latest" MUST always be the highest stable version, by SemVer order, that is not
   yanked. A pre-release, a stable release lower than the current latest, or a yanked release never
   becomes latest. When the yanked release was latest, its fix, published first (RO-020), is
-  latest; yanking any other release leaves latest unchanged.
+  latest; when a security yank comes before the fix, latest MUST be moved to the highest stable
+  version that is not yanked. Yanking any other release leaves latest unchanged.
+- **RO-025**: The repository MUST have a `SECURITY.md` that says how to report a security problem
+  privately, using GitHub's private vulnerability reporting, which MUST be turned on. The README
+  MUST link it.
 
 ### Key Entities
 
@@ -390,9 +411,9 @@ that tag's version, not a development version.
 
 ### Measurable Outcomes
 
-- **SC-001**: The release run's jobs take under 15 minutes in total from the first job starting
-  to the release becoming public, not counting any time a job waits in GitHub's runner queue, with
-  no manual step after the tag push.
+- **SC-001**: The durations of the release run's jobs, as GitHub shows them on the run's page,
+  add up to under 15 minutes (time a job waits in GitHub's runner queue is not part of a job's
+  duration), and the release becomes public with no manual step after the tag push.
 - **SC-002**: A developer on a clean Windows, Linux or macOS machine with internet access and no
   Go toolchain goes from opening the README's install section to running `aprumo version` on a
   pinned, checksum-verified binary in under 5 minutes, including putting it on the `PATH` and
@@ -449,6 +470,11 @@ that tag's version, not a development version.
   without administrator rights; `/usr/local/bin` with `sudo` is shown as an alternative (RO-015).
 - Q: Are CI systems other than GitHub Actions covered? → A: No; the README says to use the
   machine commands in a script step there (RO-016).
+- Q: May a pre-release be published from unreviewed code on any branch? → A: Yes, as an accepted
+  risk: only the maintainer pushes tags and pre-releases never become latest.
+- Q: Are GitHub's immutable releases used? → A: Yes, if they still allow editing title and notes
+  for a yank; otherwise RO-008 is kept by process.
+- Q: Is build provenance (attestations) in scope? → A: No; it joins signing on the roadmap.
 - Q: How are the actions used by the release process pinned? → A: By full commit hash, with the
   version in a comment, in both the release workflow and the CI workflow it runs (RO-022).
 - Q: Must removals from the public contract be announced first? → A: Announcing them as
@@ -461,13 +487,25 @@ that tag's version, not a development version.
   change, but every breaking change is announced in the notes as RO-011 requires.
 - The documented install uses the plain executables, so installing is one download and one
   checksum check; the archives serve users and tools that expect a packaged download.
+- The maintainer's GitHub account uses two-factor authentication; whoever holds it can push tags
+  and publish.
+- A pre-release can be published from any branch, including code not yet reviewed in a pull
+  request. This is an accepted risk: only the maintainer pushes tags, and a pre-release never
+  becomes latest and is never recommended for CI.
+- GitHub's setting that makes published releases immutable (files and tag locked) is turned on if
+  it still lets the maintainer edit a release's title and notes, which the yank needs (RO-020);
+  otherwise RO-008 and the rule that tags never move are kept by process.
+- The Go toolchain the release uses is the version pinned in `go.mod`, downloaded by
+  `actions/setup-go` and checked by the Go tool; it is trusted on the same terms as GitHub's
+  runners.
 - Only the maintainer can push tags to the repository. The versioning policy recommends a
   repository rule that protects `v*` tags from being moved or deleted; until the maintainer
   applies it, the rule that tags are never moved (RO-013) is kept by process alone, and a moved
   tag is an accepted risk (RO-008 still keeps published files unchanged).
 - Checksums protect against a download that was corrupted or altered on its way (a broken
   transfer, a tampered mirror or cache). They do not protect against a compromised release, since
-  the checksums file is published next to the files; signing is out of scope.
+  the checksums file is published next to the files; signing and build provenance (attestations)
+  are out of scope (see [docs/roadmap.md](../../docs/roadmap.md)).
 - The release runs on GitHub-hosted Ubuntu and Windows runners, which provide `gh`, `zip`, `tar`,
   `sha256sum`, `curl` and PowerShell. If one is missing, the run fails without publishing; a
   draft can be left only when the failure comes after the publishing job created it (RO-007).

@@ -88,6 +88,8 @@ Delete the throwaway tags afterwards (`git push origin :refs/tags/<tag>`).
   shell: `aprumo version` prints `aprumo 0.1.0-rc.1`; time it (under 5 min).
 - Corrupt check: change one byte of the downloaded file and run the verification again; it fails,
   names the file and says to download again, and nothing is moved or made executable.
+- Failed upgrade: with `0.1.0-rc.1` installed, run the install for a version that does not exist;
+  it fails and `aprumo version` still prints `aprumo 0.1.0-rc.1`, on Windows and on Linux.
 - Linux: the install works without `sudo` into `~/.local/bin`; Windows: after the PATH line and a
   new terminal, `aprumo version` works by name. Repeating the install with another version
   replaces the binary.
@@ -152,4 +154,5 @@ Each repository obligation and where it is checked:
 | RO-018 go install | §9 |
 | RO-021, RO-022 least privilege, no extra actions | §5: `grep -n "permissions:\|contents:\|uses:" .github/workflows/release.yml .github/workflows/ci.yml` shows `contents: write` only on the publishing job and only `actions/checkout` and `actions/setup-go`, each at a 40-character commit hash |
 | RO-023 one run at a time | §6 (two tags together) |
+| RO-025 security reporting | §11: `SECURITY.md` exists, the README links it, and the repository's Security tab offers "Report a vulnerability" |
 | RO-024 "latest" | §5 (pre-release not latest), §6 |

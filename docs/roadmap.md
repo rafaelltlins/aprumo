@@ -66,6 +66,15 @@ and links in source, and making the test identity match the JUnit name.
 | **Java + Kotlin** | `@Tag("001/FR-003")` (JUnit 5) | Surefire or Gradle XML | Medium (JUnit's class + method already fits Aprumo's identity; Kotlin backtick names with spaces) | One spec for both |
 | **TypeScript / JavaScript** | `// Spec:` comment above `it(...)`/`test(...)`, or the ID in the title | `jest-junit`, Vitest `--reporter=junit` | High (tests are calls, not named functions; identity is `describe` path + title, which can be built at run time) | Last, or when the news portal needs it |
 
+## Distribution hardening
+
+Left out of spec 003 on purpose; each is worth a spec when users ask for stronger guarantees than
+checksums and reproducible builds:
+
+- signing the binaries (and notarizing them for macOS);
+- build provenance: GitHub attestations users check with `gh attestation verify` (needs one more
+  action and the `id-token` and `attestations` permissions in the release workflow).
+
 ## Other spec-driven frameworks
 
 `internal/core` reads specs through a port (`SpecSource`); `internal/speckit` is one adapter, as

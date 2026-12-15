@@ -69,6 +69,15 @@ vínculos no código, e fazer a identidade do teste bater com o nome do JUnit.
 | **Java + Kotlin** | `@Tag("001/FR-003")` (JUnit 5) | XML do Surefire ou do Gradle | Médio (classe + método do JUnit já batem com a identidade do Aprumo; nomes Kotlin com crase e espaços) | Uma spec para os dois |
 | **TypeScript / JavaScript** | Comentário `// Spec:` acima do `it(...)`/`test(...)`, ou o ID no título | `jest-junit`, Vitest `--reporter=junit` | Alto (testes são chamadas, não funções nomeadas; a identidade é o caminho de `describe` + título, que pode ser montado em tempo de execução) | Por último, ou quando o portal de notícias precisar |
 
+## Reforço da distribuição
+
+Deixados de fora da spec 003 de propósito; cada um vale uma spec quando os usuários pedirem
+garantias mais fortes que checksums e builds reproduzíveis:
+
+- assinar os binários (e notarizá-los para o macOS);
+- prova de origem do build: atestados do GitHub, conferidos com `gh attestation verify` (exige mais
+  uma action e as permissões `id-token` e `attestations` no workflow de release).
+
 ## Outros frameworks de desenvolvimento guiado por spec
 
 O `internal/core` lê as specs por uma interface (`SpecSource`); o `internal/speckit` é um

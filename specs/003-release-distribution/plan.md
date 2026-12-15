@@ -98,6 +98,7 @@ specs/003-release-distribution/
 ```text
 .github/workflows/
 ├── ci.yml               # + on: workflow_call; actions pinned by commit hash (R1, RO-022)
+├── dependabot.yml       # new (in .github/): weekly updates for actions and Go modules (R4)
 └── release.yml          # new: validate tag → call CI → main check → build ×2 → package →
                          #      notes → publish draft → make public (R2–R5, R7)
 cmd/aprumo/
@@ -118,7 +119,9 @@ docs/
 ├── versioning.md        # new: policy, public contract, breaking changes, yank (R10)
 ├── versioning.pt-BR.md  # new: reading copy
 ├── roadmap.md (+pt-BR)  # distribution item marked done when released
-README.md                # + Install, CI, hooks, versioning links, rule table with defaults
+SECURITY.md              # new: private vulnerability reporting (RO-025)
+README.md                # + Install, CI, hooks, versioning links, rule table with defaults,
+                         #   official download address, link to SECURITY.md
 README.pt-BR.md          # same, in Portuguese
 ```
 

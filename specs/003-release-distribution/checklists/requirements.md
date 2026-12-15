@@ -35,7 +35,7 @@
   platforms are named because the user's request fixes them as constraints (where Aprumo is
   published and how users verify it), not as implementation choices. How the release automation
   is built (workflow steps and tools) is left to the plan.
-- Repository obligations (RO-001 to RO-024) follow spec 002's pattern: they are verified by the
+- Repository obligations (RO-001 to RO-025) follow spec 002's pattern: they are verified by the
   release run and the validation guide, not by linked tests; FR-001 to FR-005 describe program
   behavior and need linked tests.
 - Decided by default, open to `/speckit-clarify`: a rule that is on by default counts as a

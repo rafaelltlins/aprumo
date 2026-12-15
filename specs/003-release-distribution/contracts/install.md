@@ -8,6 +8,10 @@ README's opening description.
 
 ## On a machine
 
+Download Aprumo only from `https://github.com/rafaelltlins/aprumo/releases`. The checksum check
+catches a download that was corrupted or altered on its way; it does not protect against a
+compromised release, since `SHA256SUMS` is published next to the files.
+
 Supported systems: Windows, Linux and macOS on amd64 (x86-64) and arm64. Others build from source
 (`scripts/build.sh` or `scripts/build.ps1`).
 
@@ -38,13 +42,15 @@ $version = '0.1.0'; $arch = 'amd64'            # amd64 | arm64
 $base = "https://github.com/rafaelltlins/aprumo/releases/download/v$version"
 $file = "aprumo-windows-$arch.exe"
 $dir = "$env:LOCALAPPDATA\Programs\aprumo"; New-Item -ItemType Directory -Force $dir | Out-Null
-Invoke-WebRequest "$base/$file" -OutFile "$dir\aprumo.exe" -UseBasicParsing
-Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$dir\SHA256SUMS" -UseBasicParsing
-$expected = (Get-Content "$dir\SHA256SUMS" | Where-Object { $_ -match "  $([regex]::Escape($file))$" }) -replace ' .*$'
-if (-not $expected -or (Get-FileHash "$dir\aprumo.exe" -Algorithm SHA256).Hash -ne $expected) {
-  Remove-Item "$dir\aprumo.exe"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory $tmp | Out-Null
+Invoke-WebRequest "$base/$file" -OutFile "$tmp\$file" -UseBasicParsing
+Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$tmp\SHA256SUMS" -UseBasicParsing
+$expected = (Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match "  $([regex]::Escape($file))$" }) -replace ' .*$'
+if (-not $expected -or (Get-FileHash "$tmp\$file" -Algorithm SHA256).Hash -ne $expected) {
   throw "checksum mismatch for ${file}: download it again; if it fails again, open an issue"
 }
+Move-Item -Force "$tmp\$file" "$dir\aprumo.exe"
 # once: put the folder on your user PATH, then open a new terminal
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (($userPath -split ';') -notcontains $dir) {
@@ -54,8 +60,11 @@ if (($userPath -split ';') -notcontains $dir) {
 ```
 
 - Verification failure (file changed, missing from `SHA256SUMS`, or `SHA256SUMS` missing) stops
-  the install, names the file and says what to do next; no usable binary is left (Linux/macOS:
-  the chain stops before `chmod` and `mv`; Windows: the file is removed).
+  the install, names the file and says what to do next. Both shells download into a temporary
+  folder and replace the installed binary only after the check passes, so a failed install or
+  upgrade leaves the previous version working (Linux/macOS: the chain stops before `chmod` and
+  `mv`; Windows: `throw` stops before `Move-Item`). Messages inside the commands stay in English
+  in both READMEs.
 - The checksums file is saved and read as text (`-OutFile`, `Get-Content`), so the check does not
   depend on how GitHub labels the file.
 - **Check**: run `aprumo version` in a new terminal. A different version means another `aprumo`
@@ -64,7 +73,9 @@ if (($userPath -split ';') -notcontains $dir) {
 - **Remove**: delete `~/.local/bin/aprumo` (or `/usr/local/bin/aprumo`); on Windows delete
   `%LOCALAPPDATA%\Programs\aprumo` and remove it from the user `PATH`.
 - **Blocked network or proxy**: download the binary and `SHA256SUMS` by other means into one
-  folder and run only the verification line there. Configuring a proxy is out of scope.
+  folder and run only the verification there: `sha256sum -c --ignore-missing SHA256SUMS` (macOS:
+  `shasum -a 256 -c --ignore-missing SHA256SUMS`), or on Windows the `$expected`/`Get-FileHash`
+  lines above with `$tmp` set to that folder. Configuring a proxy is out of scope.
 - macOS: files downloaded with `curl` are not quarantined. A file downloaded with a browser may be
   blocked as unsigned; `xattr -d com.apple.quarantine aprumo` allows it.
 - Pin a version. "latest" (`…/releases/latest/download/<file>`) is for trying Aprumo by hand only:
@@ -85,14 +96,14 @@ env:
 
 steps:
   - name: Install Aprumo (unsupported runner)
-    if: runner.os != 'Linux' && runner.os != 'Windows'
+    if: (runner.os != 'Linux' && runner.os != 'Windows') || runner.arch != 'X64'
     shell: bash
     run: |
-      echo "::error::The Aprumo install steps cover Linux and Windows on x64; set the values for $RUNNER_OS (see the README)"
+      echo "::error::The Aprumo install steps cover Linux and Windows on x64; set the values for $RUNNER_OS $RUNNER_ARCH (see the README)"
       exit 1
 
   - name: Install Aprumo (Linux)
-    if: runner.os == 'Linux'
+    if: runner.os == 'Linux' && runner.arch == 'X64'
     shell: bash
     run: |
       base=https://github.com/rafaelltlins/aprumo/releases/download/v$APRUMO_VERSION
@@ -106,7 +117,7 @@ steps:
       echo "$dir" >> "$GITHUB_PATH"
 
   - name: Install Aprumo (Windows)
-    if: runner.os == 'Windows'
+    if: runner.os == 'Windows' && runner.arch == 'X64'
     shell: pwsh
     run: |
       $base = "https://github.com/rafaelltlins/aprumo/releases/download/v$env:APRUMO_VERSION"
@@ -133,8 +144,8 @@ steps:
   file fails the checksum check, so no usable binary is left (RO-015, RO-016).
 - Other runners (RO-016): for arm64 runners use `aprumo-linux-arm64` / `aprumo-windows-arm64.exe`;
   for macOS runners use the Linux step with `aprumo-darwin-<arch>` and `shasum -a 256 -c` instead
-  of `sha256sum -c`, and widen the first step's `if:`. Without those changes the first step fails
-  with a message naming the runner system.
+  of `sha256sum -c`, and change the three `if:` conditions to match. Without those changes the
+  first step fails with a message naming the runner system and processor.
 - Other CI systems (out of scope): use the machine commands for Linux or Windows in a script
   step.
 - `actions/checkout` is the only action the project's own workflow needs before these steps.
@@ -159,7 +170,7 @@ exec aprumo audit
 ```sh
 #!/bin/sh
 set -e
-rm -rf TestResults            # never audit results from an older run
+rm -f TestResults/*.trx TestResults/*.xml TestResults/*.json   # only old result files
 # .NET:
 dotnet test --logger trx --results-directory TestResults
 # Go:
@@ -173,8 +184,12 @@ exec aprumo audit
   .git/hooks/pre-push` fixes it.
 - **A hook already exists** (for example Git LFS's): do not replace it. Add `aprumo audit || exit 1`
   (without `exec`) at its end, before any final `exit 0`.
-- In the full hook, a failing test stops the push before the audit runs (`set -e`), and the
-  previous results are deleted first, so the audit never mixes runs.
+- In the full hook, a failing test stops the push before the audit runs (`set -e`). Only result
+  files in `TestResults/` are deleted first; the folder and anything else stay.
+- To make sure the audit reads only these fresh results, set in `aprumo.yml`:
+  `tests: { results: ["TestResults/*.trx", "TestResults/*.xml", "TestResults/*.json"] }`. With the
+  default configuration, which reads every `*.trx` in the repository, older result files in other
+  folders (for example a test project's own `TestResults`) may still be read.
 - The quick hook can pass with stale results; the full one is as slow as the test suite. CI runs
   the full check and is the gate that cannot be skipped.
 - **Skip once**: `git push --no-verify` skips the hook; CI still runs the check.
