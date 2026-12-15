@@ -1,0 +1,234 @@
+# Publishes a release when a version tag is pushed (spec 003, contracts/release.md).
+#
+#   tag → checks (ci.yml) → build (twice, compared) → publish (rebuild, compare, draft, public)
+#
+# Only the publish job can write to the repository, and only with the run's own token
+# (RO-021). The only actions used are actions/checkout and actions/setup-go, pinned by
+# commit hash (RO-022); everything else is the project's scripts and the runner's tools.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# One release run at a time; a run started meanwhile waits (RO-023).
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Validate tag
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.tag.outputs.release }}
+      version: ${{ steps.tag.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - name: Check the tag is a release version (RO-001)
+        id: tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if ! [[ "$TAG" =~ $re ]]; then
+            echo "::notice::Tag $TAG is not a release version (vMAJOR.MINOR.PATCH[-PRERELEASE]); nothing is published."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version="${TAG#v}"
+          prerelease=false
+          [[ "$version" == *-* ]] && prerelease=true
+          {
+            echo "release=true"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release $version (pre-release: $prerelease)"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.tag.outputs.release == 'true' && steps.tag.outputs.prerelease == 'false'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check a stable tag is on main (RO-003)
+        if: steps.tag.outputs.release == 'true' && steps.tag.outputs.prerelease == 'false'
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} is a stable version but its commit is not on main. Stable releases are published only from main; use a pre-release tag (for example ${GITHUB_REF_NAME}-rc.1) to release from another branch."
+            exit 1
+          fi
+
+      - name: Check the version has no published release (RO-008)
+        if: steps.tag.outputs.release == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # With read access GitHub shows published releases only; drafts are found by the
+          # publish job, which has write access.
+          if gh release view "$TAG" > /dev/null 2> err.txt; then
+            echo "::error::$TAG already has a release. Published releases are never replaced; release a new version instead."
+            exit 1
+          fi
+          if ! grep -q "not found" err.txt; then
+            cat err.txt
+            exit 1
+          fi
+
+  checks:
+    name: CI checks
+    needs: tag
+    if: needs.tag.outputs.release == 'true'
+    uses: ./.github/workflows/ci.yml # same checks as CI, on the tagged commit (RO-002)
+
+  build:
+    name: Build
+    needs: [tag, checks]
+    runs-on: ubuntu-latest
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+      GOFLAGS: -mod=readonly # only the module versions in go.mod and go.sum (RO-012)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build twice and compare (RO-012)
+        shell: bash
+        run: |
+          go version
+          scripts/build.sh "$VERSION"
+          mkdir first
+          cp dist/aprumo-* first/
+          scripts/build.sh "$VERSION"
+          for f in first/*; do
+            cmp "$f" "dist/$(basename "$f")"
+          done
+          echo "The executables are byte-identical when rebuilt."
+      - name: Package (RO-004 to RO-006)
+        run: scripts/package.sh "$VERSION"
+      - name: Release notes (RO-010)
+        run: go run ./tools/releasenotes "$VERSION" CHANGELOG.md
+      - name: Executable checksums for the publish job
+        id: sums
+        shell: bash
+        run: |
+          {
+            echo "sums<<END_OF_SUMS"
+            grep -E '  aprumo-(windows|linux|darwin)-(amd64|arm64)(\.exe)?$' dist/SHA256SUMS
+            echo "END_OF_SUMS"
+          } >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish
+    needs: [tag, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the only job that can write (RO-021)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.tag.outputs.version }}
+      PRERELEASE: ${{ needs.tag.outputs.prerelease }}
+      GOFLAGS: -mod=readonly
+    steps:
+      - name: Check the version has no release or draft (RO-007, RO-008)
+        shell: bash
+        run: |
+          if gh release view "$TAG" --json isDraft --jq .isDraft > draft.txt 2> err.txt; then
+            if [ "$(cat draft.txt)" = "true" ]; then
+              echo "::error::A draft release for $TAG exists, left by an earlier failed run. Delete it (gh release delete $TAG) and run the release again."
+            else
+              echo "::error::$TAG already has a release. Published releases are never replaced; release a new version instead."
+            fi
+            exit 1
+          fi
+          if ! grep -q "not found" err.txt; then
+            cat err.txt
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Rebuild, package and compare with the build job
+        shell: bash
+        env:
+          BUILD_SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          scripts/build.sh "$VERSION"
+          scripts/package.sh "$VERSION"
+          grep -E '  aprumo-(windows|linux|darwin)-(amd64|arm64)(\.exe)?$' dist/SHA256SUMS > mine.txt
+          printf '%s\n' "$BUILD_SUMS" > theirs.txt
+          if ! diff theirs.txt mine.txt; then
+            echo "::error::The executables differ from the ones the build job checked."
+            exit 1
+          fi
+          echo "The executables match the build job's."
+
+      - name: Release notes (RO-010, RO-012)
+        shell: bash
+        run: |
+          go run ./tools/releasenotes "$VERSION" CHANGELOG.md > notes.md
+          printf '\n---\nBuilt with %s. Verify downloads against SHA256SUMS; see the README'"'"'s Install section.\n' \
+            "$(go env GOVERSION)" >> notes.md
+          cat notes.md
+
+      - name: Decide "latest" (RO-009, RO-024)
+        id: latest
+        shell: bash
+        run: |
+          if [ "$PRERELEASE" = "true" ]; then
+            echo "flags=--prerelease --latest=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The highest published stable release that is not yanked.
+          highest="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 \
+              --json tagName,name --jq '.[] | select(.name | contains("[YANKED]") | not) | .tagName' \
+            | sed 's/^v//' | sort -V | tail -n 1)"
+          if [ -z "$highest" ] || { [ "$highest" != "$VERSION" ] && \
+              [ "$(printf '%s\n%s\n' "$highest" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; }; then
+            echo "flags=--latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "$VERSION is not higher than $highest, so \"latest\" stays."
+            echo "flags=--latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create the release as a draft (RO-007)
+        shell: bash
+        env:
+          FLAGS: ${{ steps.latest.outputs.flags }}
+        run: |
+          # shellcheck disable=SC2086 # FLAGS holds separate options
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file notes.md $FLAGS \
+            dist/aprumo-* dist/LICENSE dist/SHA256SUMS
+
+      - name: Publish the release
+        shell: bash
+        env:
+          FLAGS: ${{ steps.latest.outputs.flags }}
+        run: |
+          # --prerelease is already set on the draft; only the "latest" flag is repeated here.
+          latest="${FLAGS##* }"
+          gh release edit "$TAG" --draft=false "$latest"
+          echo "Published https://github.com/${GH_REPO}/releases/tag/${TAG}"
