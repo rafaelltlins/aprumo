@@ -163,7 +163,8 @@ that tag's version, not a development version.
   maintenance series are not supported, since stable releases come only from `main`; if such a
   release is published, "latest" does not change (RO-024).
 - Two version tags are pushed at about the same time: their release runs happen one after the
-  other, and "latest" always points at the highest stable version by SemVer order.
+  other, and "latest" always points at the highest stable version by SemVer order; with three or
+  more tags at once, a waiting run can be cancelled and must be run again (RO-023).
 - Pre-release order follows SemVer precedence: `-rc.10` comes after `-rc.2`, because numeric
   identifiers compare as numbers. This order is the one RO-024 uses for "latest"; pre-release notes
   use RO-010's fallback, which does not depend on order.
@@ -200,15 +201,19 @@ that tag's version, not a development version.
   the build scripts pass by default) and the Go tool recorded a clean release
   version for the build (installing with the Go tool at a version tag, or building a checkout that
   is exactly at a release tag with no local changes), Aprumo MUST report that version.
-- **FR-005**: Any other build MUST report a development version, built from the version the Go
-  tool recorded for the build. Its release part is that version without `+` metadata and without
-  the tail Go adds to commits after a tag (a timestamp and a commit hash, and the `0.` before
-  them). If the release part is a stable version, Aprumo MUST report the next patch version
-  followed by `-dev`; if it has a pre-release suffix, Aprumo MUST report it followed by `.dev`.
-  For example: commits after `v0.1.0`, or `v0.1.0` with uncommitted changes, report `0.1.1-dev`;
-  commits after `v0.1.0-rc.1` report `0.1.0-rc.1.dev`. When the Go tool recorded no version from
-  Git, Aprumo MUST report `0.0.0-dev`. A development version therefore always sorts after the
-  release it started from and before the next one.
+- **FR-005**: Any other build MUST report a development version, derived from the most recent
+  release tag the build's commit descends from, as the Go tool recorded it for the build (a
+  version with `+` metadata for uncommitted changes, or a pseudo-version for commits after a tag):
+  - after a stable release `X.Y.Z`, with commits after it, uncommitted changes, or both, Aprumo
+    MUST report the next patch followed by `-dev`: `X.Y.(Z+1)-dev`, for example `0.1.1-dev` after
+    `v0.1.0`;
+  - after a pre-release, Aprumo MUST report that pre-release followed by `.dev`, for example
+    `0.1.0-rc.1.dev` after `v0.1.0-rc.1`;
+  - when there is no release tag before the commit, or the Go tool recorded no version from Git,
+    Aprumo MUST report `0.0.0-dev`.
+
+  A development version therefore always sorts after the release it started from and before the
+  next one (`0.1.0` < `0.1.1-dev` < `0.1.1`; `0.1.0-rc.1` < `0.1.0-rc.1.dev` < `0.1.0-rc.2`).
 
 ### Repository Obligations
 
@@ -250,11 +255,11 @@ that tag's version, not a development version.
   published. The changelog follows the Keep a Changelog format: one section per version with its
   date, an "Unreleased" section, and the standard change groups (Added, Changed, Deprecated,
   Removed, Fixed, Security) plus a "Breaking" group, which is Aprumo's addition for RO-011. Every
-  pull request that changes the public contract (RO-013) or the README MUST add a line under
-  "Unreleased"; this is checked in pull request review, not by automation; to cut a
-  release, the maintainer turns "Unreleased" into the version's section (`## [0.1.0] - <date>`)
-  before pushing the tag. The changelog is in English only; it is a release record, not one of
-  the documents that need a pt-BR reading copy.
+  pull request that changes the public contract (RO-013), fixes a defect users can notice, or
+  changes the README MUST add a line under "Unreleased"; this is checked in pull request review,
+  not by automation. To cut a release, the maintainer turns "Unreleased" into the version's section
+  (`## [0.1.0] - <date>`) before pushing the tag. The changelog is in English only; it is a release
+  record, not one of the documents that need a pt-BR reading copy.
 - **RO-011**: Release notes for a version with breaking changes (as defined in RO-014) MUST list
   them in a separate section, each with its migration steps.
 - **RO-012**: Building the same tag twice with the same toolchain version MUST produce
@@ -279,18 +284,22 @@ that tag's version, not a development version.
     - something that will be removed from the public contract SHOULD be announced as Deprecated in
     the notes of an earlier release; from `1.0.0` on, this announcement MUST precede the removal
     by at least one release. The release notes are the only required place for the announcement;
-  - release tags are never moved or reused. This is a process rule for the maintainer; protecting
-    `v*` tags in the repository settings is recommended to enforce it.
+    - release tags are never moved or reused, and are pushed one at a time (RO-023). This is a
+    process rule for the maintainer; protecting `v*` tags in the repository settings is
+    recommended to enforce the first part.
 - **RO-014**: The versioning policy MUST define a breaking change as any change to the public
   contract that can make an existing, unchanged repository go from passing the audit to failing
   it, from running to not running (exit code 2), or that removes or renames something a script may
   read (a JSON report field, a command, a flag, an exit code). A new rule therefore ships off by
-  default (opt-in) in a minor release; turning a rule on by default later is breaking.
+  default (opt-in) in a minor release; turning a rule on by default later is breaking. A defect
+  fix that RO-013 classifies as a patch does not change the public contract and is not breaking,
+  even when it makes an unchanged repository fail.
   Adding a new optional JSON field or support for a new language is not breaking.
 - **RO-015**: The README and its pt-BR copy MUST document installation of a pinned version from
   the releases: on Windows (PowerShell), on Linux and on macOS, including verification against the
-    checksums file and the list of supported systems. The documented commands MUST stop with an
-  error, leaving no usable binary, when GitHub cannot be reached or a download is incomplete.
+      checksums file and the list of supported systems. The documented commands MUST stop with an
+  error when GitHub cannot be reached or a download is incomplete, before the binary is made
+  executable or put on the path; a file left on disk is never used.
 - **RO-016**: The README and its pt-BR copy MUST give a copyable CI step for GitHub Actions that
   installs a pinned version on Ubuntu and on Windows runners, and recommend pinning over "latest"
   with the reason. The step MUST download the pinned binary, verify it against the checksums
@@ -322,14 +331,19 @@ that tag's version, not a development version.
   the publishing job, and only as `contents: write` (no other permission); every other job MUST run
   with read-only access to contents.
 - **RO-022**: The release process MUST NOT use any third-party automation other than
-  `actions/checkout` and `actions/setup-go`, and in the release workflow both MUST be pinned to a
-  full commit hash (with the version in a comment). Building, packaging and publishing MUST use the
-  project's own scripts and the tools GitHub's runners provide.
-- **RO-023**: Release runs MUST run one at a time; a run started while another is in progress
-  waits for it.
+  `actions/checkout` and `actions/setup-go`, and both MUST be pinned to a full commit hash (with
+  the version in a comment) in the release workflow and in the CI workflow it runs (RO-002).
+  Building, packaging and publishing MUST use the project's own scripts and the tools GitHub's
+  runners provide.
+- **RO-023**: Release runs MUST run one at a time: a run started while another is in progress
+  waits for it. GitHub keeps only one waiting run, so when a third tag is pushed while one run is
+  in progress and another is waiting, the waiting run is cancelled; a cancelled run publishes
+  nothing (RO-007) and the maintainer runs it again. The versioning policy says to push release
+  tags one at a time.
 - **RO-024**: "Latest" MUST always be the highest stable version, by SemVer order, that is not
   yanked. A pre-release, a stable release lower than the current latest, or a yanked release never
-  becomes latest; after a yank, latest is the published fix.
+  becomes latest. When the yanked release was latest, its fix, published first (RO-020), is
+  latest; yanking any other release leaves latest unchanged.
 
 ### Key Entities
 
@@ -346,9 +360,9 @@ that tag's version, not a development version.
 
 ### Measurable Outcomes
 
-- **SC-001**: From the first release job starting to the release becoming public takes under 15
-  minutes (time spent waiting in GitHub's runner queue is not counted), with no manual step after
-  the tag push.
+- **SC-001**: The release run's jobs take under 15 minutes in total from the first job starting
+  to the release becoming public, not counting any time a job waits in GitHub's runner queue, with
+  no manual step after the tag push.
 - **SC-002**: A developer on a clean Windows, Linux or macOS machine with internet access and no
   Go toolchain goes from opening the README's install section to running `aprumo version` on a
   pinned, checksum-verified binary in under 5 minutes.
@@ -400,8 +414,8 @@ that tag's version, not a development version.
   breaking change? → A: No, it is a patch marked "may stop with exit 2"; rejecting input the
   contract called valid is breaking (RO-013).
 - Q: May a new opt-in rule ship in a patch release? → A: No, only in a minor release (RO-014).
-- Q: How are the actions used by the release workflow pinned? → A: By full commit hash, with the
-  version in a comment; CI keeps its version tags (RO-022).
+- Q: How are the actions used by the release process pinned? → A: By full commit hash, with the
+  version in a comment, in both the release workflow and the CI workflow it runs (RO-022).
 - Q: Must removals from the public contract be announced first? → A: Announcing them as
   Deprecated in an earlier release is recommended before `1.0.0` and required from `1.0.0` on
   (RO-013).
@@ -420,8 +434,8 @@ that tag's version, not a development version.
   transfer, a tampered mirror or cache). They do not protect against a compromised release, since
   the checksums file is published next to the files; signing is out of scope.
 - The release runs on GitHub-hosted Ubuntu and Windows runners, which provide `gh`, `zip`, `tar`,
-  `sha256sum`, `curl` and PowerShell. If one is missing, the run fails without publishing; when
-  the missing tool is needed only by the publishing job, at most a draft is left (RO-007).
+  `sha256sum`, `curl` and PowerShell. If one is missing, the run fails without publishing; a
+  draft can be left only when the failure comes after the publishing job created it (RO-007).
 - Local development versions (FR-005) rely on the Go tool recording a version from Git in every
   build, which Go does from version 1.24 on; Aprumo requires Go 1.27. This concerns building only:
   the built executable still needs no runtime (Constitution, Technical Constraints).

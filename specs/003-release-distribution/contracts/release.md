@@ -60,10 +60,13 @@ Also in every release: `LICENSE` and `SHA256SUMS`.
 - **Whole or nothing**: a failed run leaves no published release; at most an invisible draft. A
   later run that finds the draft fails before building and says to delete it
   (`gh release delete <tag>`).
-- **One at a time**: release runs are serialized (RO-023).
+- **One at a time**: release runs are serialized (RO-023). Push release tags one at a time: with
+  three or more at once, GitHub cancels a waiting run, which publishes nothing and must be run
+  again.
 - **Least privilege**: only the publishing job can write to the repository, with
   `contents: write` and no other permission; the process uses no third-party action other than
-  `actions/checkout` and `actions/setup-go`, pinned by full commit hash (RO-021, RO-022).
+  `actions/checkout` and `actions/setup-go`, pinned by full commit hash in both the release and the
+  CI workflow (RO-021, RO-022).
 - **Immutable**: a published release's files are never replaced or deleted. A run for a tag that
   already has a release (draft or published) fails. Release tags are never moved or reused.
 - **Yank**: the fix is published first; then the defective release (stable or pre-release) stays

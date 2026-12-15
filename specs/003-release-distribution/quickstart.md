@@ -139,6 +139,6 @@ Each repository obligation and where it is checked:
 | RO-015, RO-016 install docs | §7 |
 | RO-017 hooks | §8 |
 | RO-018 go install | §9 |
-| RO-021, RO-022 least privilege, no extra actions | §5: `grep -n "permissions:\|contents:\|uses:" .github/workflows/release.yml` shows `contents: write` only on the publishing job and only `actions/checkout` and `actions/setup-go`, each at a 40-character commit hash |
+| RO-021, RO-022 least privilege, no extra actions | §5: `grep -n "permissions:\|contents:\|uses:" .github/workflows/release.yml .github/workflows/ci.yml` shows `contents: write` only on the publishing job and only `actions/checkout` and `actions/setup-go`, each at a 40-character commit hash |
 | RO-023 one run at a time | §6 (two tags together) |
 | RO-024 "latest" | §5 (pre-release not latest), §6 |

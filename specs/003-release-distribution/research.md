@@ -7,7 +7,8 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
 
 - **Decision**: `ci.yml` becomes callable (`on: workflow_call` in addition to `push` and
   `pull_request`). The release workflow's first job calls it on the tagged commit, on Ubuntu and
-  Windows, and every later job `needs` it.
+  Windows, and every later job `needs` it. Its `actions/checkout` and `actions/setup-go` are
+  pinned by full commit hash, as in `release.yml` (RO-022), since the release runs them too.
 - **Rationale**: RO-002 says the release runs "the same checks as CI". Calling the same workflow
   makes that true by construction; a copy of the steps would drift.
 - **Alternatives**: copying the CI steps into the release workflow (drifts); relying on the CI run
@@ -61,14 +62,18 @@ else was considered. The spec's clarifications (2026-12-14) are inputs here, not
   get `--prerelease --latest=false` (RO-009).
   If step 1 finds a draft, the run fails before building and the error says to delete the draft
   (`gh release delete <tag>`) and run the release again; a published release is never deleted
-  (RO-007, RO-008). Release runs share a `concurrency` group without cancellation, so two tags
-  pushed together are released one after the other (RO-023). Step 2 passes `--latest` only when
-  the tag is a stable version higher, by SemVer order, than every published stable release that
-  is not yanked; otherwise `--latest=false`, so "latest" never moves backwards (RO-024). When a
-  yanked release was latest, its fix is published first and becomes latest by the same rule.
+  (RO-007, RO-008). Release runs share a `concurrency` group without `cancel-in-progress`, so
+  two tags pushed together are released one after the other (RO-023). GitHub keeps one waiting
+  run per group: a third tag pushed meanwhile cancels the waiting run, which publishes nothing and
+  is run again by the maintainer; the versioning policy says to push tags one at a time.
+  Step 2 passes `--latest` only when the tag is a stable version higher, by SemVer order, than every
+  published stable release that is not yanked; otherwise `--latest=false`, so "latest" never moves
+  backwards (RO-024). When a yanked release was latest, its fix is published first and becomes
+  latest by the same rule.
   The publishing job declares `permissions: contents: write` and nothing else; the workflow's
-  default is `contents: read`. In `release.yml`, `actions/checkout` and `actions/setup-go` are
-  pinned by full commit hash with the version in a comment (RO-021, RO-022).
+  default is `contents: read`. In `release.yml` and `ci.yml`, `actions/checkout` and
+  `actions/setup-go` are pinned by full commit hash with the version in a comment (RO-021,
+  RO-022).
 - **Rationale**: drafts are GitHub's way to stage a release; publishing is the single last step.
   The `gh` CLI avoids third-party actions with write access, and only this job holds the write
   token. A commit hash cannot be moved to other code, unlike a version tag.
