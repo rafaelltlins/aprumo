@@ -209,7 +209,7 @@ testdata/golden` shows only new files
 - [X] T056 Add the `Added` and `Breaking` entries of RO-004 under Unreleased in CHANGELOG.md, with the way to turn the language off
 - [X] T057 Delete internal/javascript/pending_test.go once it is empty; run `gofmt -l .`, `go vet ./...`, `go test ./...` and the self-audit; build the six platforms with `CGO_ENABLED=0`
 - [X] T058 Run every scenario of specs/004-javascript-adapter/quickstart.md with the built binary, and those of specs 001 and 002, and fill in its "Validation results" section
-- [ ] T059 With the maintainer, run the trial on the first real project (quickstart.md "Real project"; RO-006): linked test passing and made to fail, no finding about old tests, time to the first passing audit (SC-005). The maintainer makes any change to that project. Record the outcome, without its code, in specs/004-javascript-adapter/quickstart.md
+- [X] T059 With the maintainer, run the trial on the first real project (quickstart.md "Real project"; RO-006): linked test passing and made to fail, no finding about old tests, time to the first passing audit (SC-005). The maintainer makes any change to that project. Record the outcome, without its code, in specs/004-javascript-adapter/quickstart.md
 - [ ] T060 Open the pull request to `main`, stating the one case that can change existing findings (R11), and confirm CI is green. Before the merge, move the Unreleased entries of CHANGELOG.md to a `## [0.2.0]` section with the merge day, in this same pull request. The maintainer merges and decides when to push the tag
 
 ---

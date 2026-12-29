@@ -112,4 +112,13 @@ platforms built with `CGO_ENABLED=0`.
 - **Determinism**: 10 runs on `mixed-three-languages` gave 1 distinct report. Pass.
 - **Speed**: 5,000 tests in about 10 MB of source were audited in about 0.7 s; the slowest of 21
   hostile files of 10 MB took about 2 s (budget 5 s). Pass.
-- **Real project (T059)**: pending; its owner runs it.
+- **Real project (T059)**: run on 2026-12-29, at its owner's request, on a full copy of the project;
+  the project itself was not changed. Node 22.21.1, 26 test files and 154 reported tests, 6 of them
+  failing in that copy and 2 skipped, none related to Aprumo. Pass.
+  - One spec with one real requirement, linked to an existing test with a comment: `no findings`,
+    exit 0, in about 0.2 s. No finding about old tests, failing ones included, and the audit changed
+    no file.
+  - With the linked test made to fail: exit 1, only the done task that cites its requirement.
+  - No wrong verdict, crash or stop on valid code, so nothing blocks the release.
+  - SC-005 was not measured with a person following only the README. Running the project's tests took
+    1 min 50 s of the 15 minutes.
