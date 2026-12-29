@@ -27,11 +27,26 @@ type ResultSource interface {
 	Results() ([]TestResult, error)
 }
 
+// EntrySource gives the raw entries of the reports a ResultSource has read. It
+// is called after ResultSource.Results.
+type EntrySource interface {
+	Entries() []ReportEntry
+}
+
+// ResultMatcher ties raw report entries to an adapter's own tests, for languages
+// whose tests a result name alone does not identify. It is called after
+// TestSource.Tests. Entries of other languages are ignored. The second list says
+// why results of linked tests could not be used.
+type ResultMatcher interface {
+	Match(entries []ReportEntry) ([]TestResult, []UnusedResult)
+}
+
 // Input is everything a rule can look at.
 type Input struct {
 	Features []Feature
 	Tests    []Test
 	Results  []TestResult
+	Unused   []UnusedResult
 }
 
 // Check is one audit rule.

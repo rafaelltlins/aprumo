@@ -53,17 +53,11 @@ func TestPendingFR013(t *testing.T) { pending(t) }
 // Spec: 004/FR-014
 func TestPendingFR014(t *testing.T) { pending(t) }
 
-// Spec: 004/FR-015
-func TestPendingFR015(t *testing.T) { pending(t) }
-
 // Spec: 004/FR-016
 func TestPendingFR016(t *testing.T) { pending(t) }
 
 // Spec: 004/FR-017
 func TestPendingFR017(t *testing.T) { pending(t) }
-
-// Spec: 004/FR-018
-func TestPendingFR018(t *testing.T) { pending(t) }
 
 // Spec: 004/FR-019
 func TestPendingFR019(t *testing.T) { pending(t) }

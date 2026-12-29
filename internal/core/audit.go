@@ -11,6 +11,11 @@ type Auditor struct {
 	Results ResultSource // optional: nil means no result files are read
 	Checks  []Check
 
+	// Matchers tie report entries to the tests of languages whose results cannot
+	// be matched by name alone. Entries gives them those entries; nil means none.
+	Matchers []ResultMatcher
+	Entries  EntrySource
+
 	Version          string // Aprumo version shown in reports
 	SupportedSpecKit string
 }
@@ -33,7 +38,20 @@ func (a Auditor) Run() (Report, error) {
 		}
 	}
 
-	in := Input{Features: specs.Features, Tests: tests, Results: results}
+	var unused []UnusedResult
+	if len(a.Matchers) > 0 {
+		var entries []ReportEntry
+		if a.Entries != nil {
+			entries = a.Entries.Entries()
+		}
+		for _, m := range a.Matchers {
+			r, u := m.Match(entries)
+			results = append(results, r...)
+			unused = append(unused, u...)
+		}
+	}
+
+	in := Input{Features: specs.Features, Tests: tests, Results: results, Unused: unused}
 	var findings []Finding
 	for _, c := range a.Checks {
 		findings = append(findings, c.Check(in)...)

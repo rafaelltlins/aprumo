@@ -126,3 +126,31 @@ func TestExclude(t *testing.T) {
 		t.Errorf("Results = %v, %v; want none", res, err)
 	}
 }
+
+// Spec: 004/FR-018
+func TestEntriesOfTheLastRead(t *testing.T) {
+	s := New(filepath.Join("testdata", "repo"))
+	if got := s.Entries(); got != nil {
+		t.Errorf("Entries before Results = %v", got)
+	}
+	var first int
+	for run := 0; run < 2; run++ { // a second call replaces the entries
+		if _, err := s.Results(); err != nil {
+			t.Fatal(err)
+		}
+		got := s.Entries()
+		if len(got) == 0 {
+			t.Fatal("no entries")
+		}
+		for _, e := range got { // TRX and Go files have none
+			if e.Source.Path != "ci/TestResults/junit.xml" {
+				t.Errorf("entry from %s", e.Source.Path)
+			}
+		}
+		if run == 0 {
+			first = len(got)
+		} else if len(got) != first {
+			t.Errorf("%d entries after a second read, want %d", len(got), first)
+		}
+	}
+}

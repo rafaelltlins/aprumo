@@ -90,6 +90,25 @@ type TestResult struct {
 	Source  Location // the result file, line 0
 }
 
+// ReportEntry is one element of a JUnit XML report as written, before any rule
+// about test identities.
+type ReportEntry struct {
+	Class     string   // the classname attribute
+	Title     string   // the name attribute, not cut
+	File      string   // the file attribute; empty when absent
+	Suites    []string // names of the enclosing <testsuite> elements, outermost first
+	Group     bool     // a <testsuite>, not a <testcase>
+	PlainRoot bool     // the report's root element has no attributes
+	Outcome   Outcome  // OutcomeOther for a group
+	Source    Location // the report file, line 0
+}
+
+// UnusedResult explains why a linked test has no usable result.
+type UnusedResult struct {
+	Test   string // Test.Name
+	Reason string // a complete sentence, ready to print
+}
+
 // RuleID names an audit rule.
 type RuleID string
 

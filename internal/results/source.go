@@ -31,7 +31,8 @@ type Source struct {
 	// Exclude lists paths that are never read, even when Globs selects them.
 	Exclude core.Exclusion
 
-	inputs []string
+	inputs  []string
+	entries []core.ReportEntry
 }
 
 // New returns a Source with the default search.
@@ -39,6 +40,10 @@ func New(root string) *Source { return &Source{Root: root} }
 
 // InputFiles lists the repository-relative result files the last Results call read.
 func (s *Source) InputFiles() []string { return s.inputs }
+
+// Entries implements core.EntrySource: the raw entries of the JUnit XML files
+// the last Results call read, in file and document order.
+func (s *Source) Entries() []core.ReportEntry { return s.entries }
 
 type format int
 
@@ -51,7 +56,7 @@ const (
 // Results reads every selected file, in lexical path order. A file that cannot
 // be parsed is an error. Finding no file at all is not.
 func (s *Source) Results() ([]core.TestResult, error) {
-	s.inputs = nil
+	s.inputs, s.entries = nil, nil
 	var all []core.TestResult
 	err := core.Walk{Root: s.Root, Exclude: s.Exclude}.Files(func(rel string) error {
 		selected, err := s.selected(rel)
@@ -94,7 +99,9 @@ func (s *Source) read(rel string, data []byte) (res []core.TestResult, ok bool, 
 		case formatTRX:
 			res, err = trx.Read(rel, bytes.NewReader(data))
 		case formatJUnit:
-			res, err = junit.Read(rel, bytes.NewReader(data))
+			var entries []core.ReportEntry
+			res, entries, err = junit.Read(rel, bytes.NewReader(data))
+			s.entries = append(s.entries, entries...)
 		default:
 			if skippable && ext == ".xml" {
 				return nil, false, nil // some other XML file in TestResults: not ours
