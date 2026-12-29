@@ -77,7 +77,7 @@ func (s *Source) Tests() ([]core.Test, error) {
 	byName := map[string]*core.Test{}
 	var names []string
 	for _, rel := range testFiles {
-		calls, err := s.read(rel)
+		calls, _, err := s.read(rel)
 		if err != nil {
 			return nil, err
 		}
@@ -138,17 +138,22 @@ func isTestFile(rel string) bool {
 	return false
 }
 
-func (s *Source) read(rel string) ([]*call, error) {
+// read returns the calls of one file. A file that cannot be parsed is an error
+// only when it holds link text; otherwise it has no calls and ok is false.
+func (s *Source) read(rel string) (calls []*call, ok bool, err error) {
 	src, err := core.ReadText(filepath.Join(s.Root, filepath.FromSlash(rel)))
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	s.inputs = append(s.inputs, rel)
-	calls, err := scan(rel, src, path.Ext(rel))
+	calls, err = scan(rel, src, path.Ext(rel))
 	if err != nil {
-		return nil, fmt.Errorf("%s:%v", rel, err) // the error starts with its line
+		if !hasLinkText(src) {
+			return nil, false, nil
+		}
+		return nil, false, fmt.Errorf("%s:%v", rel, err) // the error starts with its line
 	}
-	return calls, nil
+	return calls, true, nil
 }
 
 // lineBreaks turns line breaks into spaces, for names shown on one line.

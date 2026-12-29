@@ -30,6 +30,13 @@ func TestAuditJavaScriptNode(t *testing.T) {
 	}
 }
 
+// 150 older tests without links, in many styles, one of them in a file that is
+// not valid code, and with failing results, add nothing to the audit.
+//
+// Spec: 004/FR-015
+// Spec: 004/FR-018
+func TestAuditJavaScriptAdoption(t *testing.T) { auditGolden(t, "js-adoption", 0) }
+
 // Spec: 004/FR-020
 func TestAuditJavaScriptLinkMismatch(t *testing.T) {
 	r := runArgs("audit", fixture("js-link-mismatch"))

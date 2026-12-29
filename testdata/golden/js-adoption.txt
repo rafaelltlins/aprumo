@@ -1,0 +1,9 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (0)
+
+orphan-test (0)
+
+task-done-without-passing-test (0)
+
+Result: no findings

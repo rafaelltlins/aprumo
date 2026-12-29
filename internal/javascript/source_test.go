@@ -111,3 +111,50 @@ func TestSourceErrorNamesFileAndLine(t *testing.T) {
 		t.Errorf("error = %v", err)
 	}
 }
+
+// Spec: 004/FR-015
+func TestSourceFilesThatCannotBeParsed(t *testing.T) {
+	const good = linkedTest
+	// Without link text the file is skipped, whatever is wrong with it.
+	for name, src := range map[string]string{
+		"unterminated string":   "test('a, f)\n",
+		"unbalanced bracket":    "test('a', f",
+		"merge conflict":        "<<<<<<< ours\ntest('a', f)\n=======\n",
+		"prose after Spec":      "// Spec: see the RFC\ntest('a', f",
+		"brackets with text":    "// [slow] [EN/FR] [1/2]\ntest('a', f",
+		"deeper than 1,000":     strings.Repeat("(", 1001) + strings.Repeat(")", 1001),
+		"not JavaScript at all": "\x00\x01\xff`",
+	} {
+		s := repo(t, map[string]string{"a.test.js": src, "b.test.js": good})
+		if got := names(t, s); !reflect.DeepEqual(got, []string{"b.test.js > [001/FR-001] a"}) {
+			t.Errorf("%s: tests = %v", name, got)
+		}
+	}
+	// With link text of any kind it stops the audit and says what was wrong.
+	for name, src := range map[string]string{
+		"comment":                 "\n// Spec: 001/FR-001\ntest('a', f",
+		"comment close to a link": "\n// Spec: 003\ntest('a', f",
+		"wrong case":              "\n// spec: 001/FR-001\ntest('a', f",
+		"title":                   "\n\ntest('[001/FR-001] a', f",
+		"title close to a link":   "\n\ntest('[FR-1] a', f",
+		"inside a string":         "\nx = \"// Spec: 001/FR-001\"\ntest('a', f",
+	} {
+		s := repo(t, map[string]string{"a.test.js": src, "b.test.js": good})
+		if _, err := s.Tests(); err == nil || err.Error() != "a.test.js:3: '(' is never closed" {
+			t.Errorf("%s: error = %v", name, err)
+		}
+	}
+}
+
+// Spec: 004/FR-015
+func TestSourceUnlinkedTestsNeverFail(t *testing.T) {
+	s := repo(t, map[string]string{
+		"a.test.js": "describe(name, () => { for (const x of y) it(`does ${x}`, f) })\n" +
+			"test.each([1])('adds %i', f)\n// Spec: see the RFC\ntest(title, f)\ntest(f)\ntest('a', t => { t.test(x, f) })",
+		"flow.test.js": "// @flow\nimport type { A } from './a';\ntype B = {| a: ?number, ...A |};\nconst c = (x: any);\ntest('a', () => { (c: B); });",
+		"b.test.tsx":   "const x = <T,>(a: T) => a;\nit('renders', () => { render(<Row<string> a={x('b')}>it's</Row>); });",
+	})
+	if got := names(t, s); got != nil {
+		t.Errorf("tests = %v, want none", got)
+	}
+}

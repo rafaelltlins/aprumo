@@ -64,6 +64,7 @@ Run in the fixture's folder, with the report renamed to the file listed.
 | `js-skipped/TestResults/node.xml` | Node 22.24.0 | F |
 | `js-malformed-link/TestResults/node.xml` | Node 22.24.0 | F |
 | `js-commented-out/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-adoption/TestResults/node.xml` | Node 22.24.0 | F |
 
 `js-link-mismatch` has no report: its audit stops before reading results.
 

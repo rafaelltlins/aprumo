@@ -108,13 +108,13 @@ and exits 1 (quickstart.md scenario 2).
 
 ### Tests for User Story 2
 
-- [ ] T023 [P] [US2] [FR-015] Write failing tests in internal/javascript/source_test.go: a file that cannot be parsed is skipped without link text and an error with it (each kind of link text of J2), unlinked run-time titles, prose `// Spec:` comments, Flow syntax without links
-- [ ] T024 [P] [US2] Create the fixture testdata/fixtures/js-adoption: 150 invented unlinked tests in varied styles, one file that is not valid code, one prose `// Spec:` comment, failing old results, and one new feature with a passing linked test (quickstart.md scenario 6; SC-002)
-- [ ] T025 [US2] [FR-015] [FR-018] Write the failing end-to-end test with its golden report in cmd/aprumo/run_javascript_test.go
+- [X] T023 [P] [US2] [FR-015] Write failing tests in internal/javascript/source_test.go: a file that cannot be parsed is skipped without link text and an error with it (each kind of link text of J2), unlinked run-time titles, prose `// Spec:` comments, Flow syntax without links
+- [X] T024 [P] [US2] Create the fixture testdata/fixtures/js-adoption: 150 invented unlinked tests in varied styles, one file that is not valid code, one prose `// Spec:` comment, failing old results, and one new feature with a passing linked test (quickstart.md scenario 6; SC-002)
+- [X] T025 [US2] [FR-015] [FR-018] Write the failing end-to-end test with its golden report in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] [FR-015] Apply the link-text rule to files that cannot be parsed in internal/javascript/source.go; make T023–T025 pass
+- [X] T026 [US2] [FR-015] Apply the link-text rule to files that cannot be parsed in internal/javascript/source.go; make T023–T025 pass
 
 **Checkpoint**: quickstart.md scenario 6 passes
 

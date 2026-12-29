@@ -67,6 +67,21 @@ func titleLinks(title string, where core.Location) []declared {
 	return out
 }
 
+// markerRe finds a "// Spec:" comment anywhere in raw text.
+var markerRe = regexp.MustCompile(`//(\s*(?i:spec):[^\n]*)`)
+
+// hasLinkText reports whether raw source holds a link, or a value close to one,
+// in a "//" comment or in brackets. It is asked only of files that cannot be
+// read: without link text such a file is skipped (FR-015).
+func hasLinkText(src string) bool {
+	for _, m := range markerRe.FindAllStringSubmatch(src, -1) {
+		if _, ok := commentLink(m[1], core.Location{}); ok {
+			return true
+		}
+	}
+	return len(titleLinks(src, core.Location{})) > 0
+}
+
 // joinForms returns the links of a test. When both forms have links they must
 // have the same values; mismatch then holds the error message.
 func joinForms(comment, title []declared) (links []core.Link, mismatch string) {

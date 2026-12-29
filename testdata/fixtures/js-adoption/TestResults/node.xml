@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="rejects an empty name" time="0.001569" classname="test"/>
+	<testsuite name="area 1" time="0.005032" disabled="0" errors="0" tests="10" failures="1" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000717" classname="test"/>
+		<testcase name="works in case 2" time="0.000128" classname="test"/>
+		<testcase name="works in case 3" time="0.000122" classname="test"/>
+		<testcase name="works in case 4" time="0.000119" classname="test"/>
+		<testcase name="works in case 5" time="0.000115" classname="test"/>
+		<testcase name="works in case 6" time="0.000801" classname="test"/>
+		<testcase name="works in case 7" time="0.000236" classname="test"/>
+		<testcase name="works in case 8" time="0.000191" classname="test"/>
+		<testcase name="works in case 9" time="0.000403" classname="test"/>
+		<testcase name="works in case 10" time="0.001002" classname="test" failure="Expected values to be strictly equal:9 !== 10">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:9 !== 10">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+9 !== 10
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/areas.test.mjs:16:39)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+	</testsuite>
+	<testsuite name="area 2" time="0.001188" disabled="0" errors="0" tests="10" failures="1" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000160" classname="test"/>
+		<testcase name="works in case 2" time="0.000077" classname="test"/>
+		<testcase name="works in case 3" time="0.000071" classname="test"/>
+		<testcase name="works in case 4" time="0.000069" classname="test"/>
+		<testcase name="works in case 5" time="0.000069" classname="test"/>
+		<testcase name="works in case 6" time="0.000070" classname="test"/>
+		<testcase name="works in case 7" time="0.000069" classname="test"/>
+		<testcase name="works in case 8" time="0.000067" classname="test"/>
+		<testcase name="works in case 9" time="0.000066" classname="test"/>
+		<testcase name="works in case 10" time="0.000184" classname="test" failure="Expected values to be strictly equal:9 !== 10">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:9 !== 10">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+9 !== 10
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/areas.test.mjs:29:39)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+	</testsuite>
+	<testsuite name="area 3" time="0.001186" disabled="0" errors="0" tests="10" failures="1" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000159" classname="test"/>
+		<testcase name="works in case 2" time="0.000074" classname="test"/>
+		<testcase name="works in case 3" time="0.000069" classname="test"/>
+		<testcase name="works in case 4" time="0.000067" classname="test"/>
+		<testcase name="works in case 5" time="0.000071" classname="test"/>
+		<testcase name="works in case 6" time="0.000067" classname="test"/>
+		<testcase name="works in case 7" time="0.000068" classname="test"/>
+		<testcase name="works in case 8" time="0.000066" classname="test"/>
+		<testcase name="works in case 9" time="0.000066" classname="test"/>
+		<testcase name="works in case 10" time="0.000166" classname="test" failure="Expected values to be strictly equal:9 !== 10">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:9 !== 10">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+9 !== 10
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/areas.test.mjs:42:39)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+	</testsuite>
+	<testsuite name="area 4" time="0.001608" disabled="0" errors="0" tests="10" failures="0" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000151" classname="test"/>
+		<testcase name="works in case 2" time="0.000078" classname="test"/>
+		<testcase name="works in case 3" time="0.000068" classname="test"/>
+		<testcase name="works in case 4" time="0.000068" classname="test"/>
+		<testcase name="works in case 5" time="0.000068" classname="test"/>
+		<testcase name="works in case 6" time="0.000623" classname="test"/>
+		<testcase name="works in case 7" time="0.000083" classname="test"/>
+		<testcase name="works in case 8" time="0.000073" classname="test"/>
+		<testcase name="works in case 9" time="0.000071" classname="test"/>
+		<testcase name="works in case 10" time="0.000068" classname="test"/>
+	</testsuite>
+	<testsuite name="area 5" time="0.001295" disabled="0" errors="0" tests="10" failures="0" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000408" classname="test"/>
+		<testcase name="works in case 2" time="0.000085" classname="test"/>
+		<testcase name="works in case 3" time="0.000081" classname="test"/>
+		<testcase name="works in case 4" time="0.000072" classname="test"/>
+		<testcase name="works in case 5" time="0.000067" classname="test"/>
+		<testcase name="works in case 6" time="0.000067" classname="test"/>
+		<testcase name="works in case 7" time="0.000067" classname="test"/>
+		<testcase name="works in case 8" time="0.000068" classname="test"/>
+		<testcase name="works in case 9" time="0.000071" classname="test"/>
+		<testcase name="works in case 10" time="0.000066" classname="test"/>
+	</testsuite>
+	<testsuite name="area 6" time="0.001025" disabled="0" errors="0" tests="10" failures="0" skipped="0" hostname="machine">
+		<testcase name="works in case 1" time="0.000155" classname="test"/>
+		<testcase name="works in case 2" time="0.000071" classname="test"/>
+		<testcase name="works in case 3" time="0.000101" classname="test"/>
+		<testcase name="works in case 4" time="0.000070" classname="test"/>
+		<testcase name="works in case 5" time="0.000067" classname="test"/>
+		<testcase name="works in case 6" time="0.000066" classname="test"/>
+		<testcase name="works in case 7" time="0.000065" classname="test"/>
+		<testcase name="works in case 8" time="0.000065" classname="test"/>
+		<testcase name="works in case 9" time="0.000066" classname="test"/>
+		<testcase name="works in case 10" time="0.000069" classname="test"/>
+	</testsuite>
+	<testcase name="tests\old\broken.test.mjs" time="0.065791" classname="test" failure="test failed">
+		<failure type="testCodeFailure" message="test failed">
+[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: 1, signal: null }
+		</failure>
+	</testcase>
+	<testcase name="dynamic title 1" time="0.001945" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 0&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 0&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 0"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 0"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:9:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 0",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 1" time="0.000507" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000190" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 1" time="0.000197" classname="test"/>
+	<testcase name="skipped 1" time="0.000209" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 2" time="0.000260" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 1&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 1&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 1"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 1"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:19:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 1",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 2" time="0.000415" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000139" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 2" time="0.000400" classname="test"/>
+	<testcase name="skipped 2" time="0.000249" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 3" time="0.000332" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 2&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 2&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 2"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 2"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:29:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 2",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 3" time="0.000308" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000112" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 3" time="0.000084" classname="test"/>
+	<testcase name="skipped 3" time="0.000056" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 4" time="0.000165" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 3&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 3&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 3"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 3"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 3",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 4" time="0.000222" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000086" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 4" time="0.000075" classname="test"/>
+	<testcase name="skipped 4" time="0.000052" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 5" time="0.000264" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 4&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 4&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 4"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 4"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:49:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 4",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 5" time="0.000261" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000113" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 5" time="0.000093" classname="test"/>
+	<testcase name="skipped 5" time="0.000061" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 6" time="0.000183" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 5&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 5&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 5"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 5"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:59:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 5",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 6" time="0.000272" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000102" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 6" time="0.000092" classname="test"/>
+	<testcase name="skipped 6" time="0.000061" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 7" time="0.000167" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 6&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 6&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 6"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 6"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:69:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 6",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 7" time="0.000225" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000093" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 7" time="0.000073" classname="test"/>
+	<testcase name="skipped 7" time="0.000114" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 8" time="0.000162" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 7&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 7&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 7"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 7"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:79:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 7",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 8" time="0.000232" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000097" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 8" time="0.000072" classname="test"/>
+	<testcase name="skipped 8" time="0.000050" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 9" time="0.000485" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 8&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 8&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 8"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 8"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:89:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 8",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 9" time="0.000414" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000155" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 9" time="0.000240" classname="test"/>
+	<testcase name="skipped 9" time="0.000090" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="dynamic title 10" time="0.001289" classname="test" failure="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 9&amp;quot;">
+		<failure type="testCodeFailure" message="The input did not match the regular expression /[/'&amp;quot;`(]\/b\] \d$/. Input:&amp;quot;it's [a/b] 9&amp;quot;">
+[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+
+"it's [a/b] 9"
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /[/'"`(]\/b\] \d$/. Input:
+  
+  "it's [a/b] 9"
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/old/styles.test.mjs:99:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "it's [a/b] 9",
+    expected: /[/'"`(]\/b\] \d$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testsuite name="[slow] [EN/FR] quoted 'title' 10" time="0.000409" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="sub dynamic" time="0.000153" classname="test"/>
+	</testsuite>
+	<testcase name="plain joined 10" time="0.000133" classname="test"/>
+	<testcase name="skipped 10" time="0.000092" classname="test">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<!-- tests 112 -->
+	<!-- suites 6 -->
+	<!-- pass 88 -->
+	<!-- fail 14 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 10 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 185.9656 -->
+</testsuites>

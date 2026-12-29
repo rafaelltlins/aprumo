@@ -97,7 +97,7 @@ func lowerDrive(p string) string {
 // parsed is skipped: nothing links to it.
 func (s *Source) readOthers() {
 	for _, rel := range s.others {
-		calls, err := s.read(rel)
+		calls, _, err := s.read(rel)
 		if err != nil {
 			continue
 		}
