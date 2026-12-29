@@ -28,6 +28,11 @@ var (
 	// call: "test(", "it.only(", "await test(".
 	disabledCallRe = regexp.MustCompile(`^\s*(?:await\s+)?(?:test|it|xit|xtest|fit|describe|suite|xdescribe|fdescribe)(?:\.[A-Za-z]|\()`)
 
+	// marks are the modifiers that make a test prove nothing, and the options
+	// that do the same: "test.todo(...)", "test('a', { todo: true }, f)".
+	modifierMarks = map[string]mark{"todo": markTodo, "fails": markFails, "failing": markFails, "expectFailure": markFails}
+	optionMarks   = map[string]mark{"todo": markTodo, "fails": markFails, "expectFailure": markFails}
+
 	// placeholderRe matches what .each and .for replace in a title.
 	placeholderRe = regexp.MustCompile("%[sdifjoOcp#$%]|\\$[\\p{L}_#]")
 )
@@ -39,6 +44,15 @@ const titleSeparator = " > "
 // far below it; without it, long group titles around many tests could exhaust
 // the memory.
 const maxTitles = 64 << 20
+
+// mark says that a test proves nothing, whatever its result.
+type mark uint8
+
+const (
+	markNone  mark = iota
+	markTodo       // to-do
+	markFails      // expected to fail
+)
 
 type callKind uint8
 
@@ -57,6 +71,7 @@ type call struct {
 	titles string
 	fixed  bool // every title of the path is fixed text
 	links  []core.Link
+	mark   mark // its own, or that of a group around it
 
 	at      int   // index of the token with the called name
 	end     int   // index of the ")" that ends its arguments
@@ -223,16 +238,23 @@ func (s *scanner) findCalls() error {
 			parent = open[len(open)-1].c
 		}
 		inTest := parent != nil && parent.kind != kindGroup
-		kind, args, table, ok := s.callAt(i, inTest)
+		found, ok := s.callAt(i, inTest)
 		if !ok {
 			continue
 		}
-		c := &call{kind: kind, line: s.toks[i].line, at: i, end: s.pair[args]}
+		args := found.args
+		c := &call{kind: found.kind, line: s.toks[i].line, at: i, end: s.pair[args], mark: found.mark}
+		if c.mark == markNone {
+			c.mark = s.markInOptions(args)
+		}
+		if c.mark == markNone && parent != nil {
+			c.mark = parent.mark
+		}
 		if inTest {
 			c.kind = kindSubtest
 		}
 		title, fixed := s.titleAt(args+1, s.pair[args])
-		if table && placeholderRe.MatchString(title) {
+		if found.table && placeholderRe.MatchString(title) {
 			fixed = false
 		}
 		c.title = s.linksInTitle(args+1, c.end)
@@ -259,30 +281,37 @@ func (s *scanner) findCalls() error {
 	return nil
 }
 
-// callAt recognizes a call whose name is token i. args is the index of the "("
-// before the title; table is true when .each or .for repeats the call.
-func (s *scanner) callAt(i int, inTest bool) (kind callKind, args int, table, ok bool) {
+// found is what callAt recognizes.
+type found struct {
+	kind  callKind
+	args  int  // index of the "(" before the title
+	table bool // .each or .for repeats the call
+	mark  mark // from a modifier
+}
+
+// callAt recognizes a call whose name is token i.
+func (s *scanner) callAt(i int, inTest bool) (f found, ok bool) {
 	t := s.toks[i]
 	if t.kind != tokIdent {
-		return 0, 0, false, false
+		return f, false
 	}
 	if s.is(i-1, ".") || s.is(i-1, "?.") {
 		// "t.test('name', fn)" makes a subtest; "/re/.test(x)" does not.
 		if !inTest || t.text != "test" || i < 2 || s.toks[i-2].kind != tokIdent || !s.is(i+1, "(") || !s.hasTwoArguments(i+1) {
-			return 0, 0, false, false
+			return f, false
 		}
-		return kindSubtest, i + 1, false, true
+		return found{kind: kindSubtest, args: i + 1}, true
 	}
 	switch {
 	case testNames[t.text]:
-		kind = kindTest
+		f.kind = kindTest
 	case groupNames[t.text]:
-		kind = kindGroup
+		f.kind = kindGroup
 	default:
-		return 0, 0, false, false
+		return f, false
 	}
 	if i > 0 && s.toks[i-1].kind == tokIdent && (s.toks[i-1].text == "function" || s.toks[i-1].text == "new") {
-		return 0, 0, false, false
+		return f, false
 	}
 
 	j := i + 1
@@ -290,13 +319,16 @@ func (s *scanner) callAt(i int, inTest bool) (kind callKind, args int, table, ok
 		name := s.toks[j+1].text
 		withArgs, known := modifiers[name]
 		if !known {
-			return 0, 0, false, false
+			return f, false
 		}
 		j += 2
+		if f.mark == markNone {
+			f.mark = modifierMarks[name]
+		}
 		if !withArgs {
 			continue
 		}
-		table = table || name == "each" || name == "for"
+		f.table = f.table || name == "each" || name == "for"
 		j = s.afterTypeArguments(j)
 		switch {
 		case s.is(j, "("), j < len(s.toks) && s.toks[j].kind == tokTemplateHead:
@@ -304,18 +336,49 @@ func (s *scanner) callAt(i int, inTest bool) (kind callKind, args int, table, ok
 		case j < len(s.toks) && s.toks[j].kind == tokTemplate:
 			j++
 		default:
-			return 0, 0, false, false
+			return f, false
 		}
 	}
 	j = s.afterTypeArguments(j)
 	if !s.is(j, "(") {
-		return 0, 0, false, false
+		return f, false
 	}
 	// "test() {" on one line defines a method or function.
 	if end := s.pair[j]; s.is(end+1, "{") && s.toks[end+1].line == s.toks[end].line {
-		return 0, 0, false, false
+		return f, false
 	}
-	return kind, j, table, true
+	f.args = j
+	return f, true
+}
+
+// markInOptions reads the marks in an options object, an argument after the
+// title. An option written as false does not count; any other value does, also a
+// condition. Options held in a variable cannot be seen.
+func (s *scanner) markInOptions(args int) mark {
+	for i := args + 1; i < s.pair[args]; i++ {
+		if s.is(i, "{") && s.is(i-1, ",") {
+			for k := i + 1; k < s.pair[i]; k++ {
+				if t := s.toks[k]; (t.kind == tokIdent || t.kind == tokString) && (k == i+1 || s.is(k-1, ",")) {
+					off := s.is(k+1, ":") && s.toks[k+2].kind == tokIdent && s.toks[k+2].text == "false" && (s.is(k+3, ",") || s.is(k+3, "}"))
+					if m := optionMarks[t.text]; m != markNone && !off && (s.is(k+1, ":") || s.is(k+1, ",") || s.is(k+1, "}")) {
+						return m
+					}
+				}
+				k = s.skipBrackets(k)
+			}
+		}
+		i = s.skipBrackets(i)
+	}
+	return markNone
+}
+
+// skipBrackets returns the end of the bracket or template that starts at token
+// i, or i itself.
+func (s *scanner) skipBrackets(i int) int {
+	if t := s.toks[i]; t.kind == tokTemplateHead || t.is("(") || t.is("[") || t.is("{") || t.is("${") {
+		return s.pair[i]
+	}
+	return i
 }
 
 func (s *scanner) afterTypeArguments(i int) int {

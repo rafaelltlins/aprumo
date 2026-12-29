@@ -1,0 +1,2 @@
+# The report comes from the excluded package.
+exclude: [packages/people]

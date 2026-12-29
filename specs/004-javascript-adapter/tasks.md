@@ -156,15 +156,15 @@ scenarios 12 and 13).
 
 ### Tests for User Story 4
 
-- [ ] T036 [P] [US4] [FR-009] [FR-010] Write failing matcher tests in internal/javascript/match_test.go for the Vitest and Jest reports in internal/javascript/testdata/reports/: recognition, relative paths with `/` and `\`, top-level tests with an empty class name, default Jest settings (a linked test recognized by its titles joined with spaces), unknown reports
-- [ ] T037 [US4] [FR-012] [FR-014] Write failing tests in internal/javascript/scanner_test.go and internal/javascript/match_test.go for tests marked to-do or expected to fail (every modifier and option of J5, `false`, a condition, a mark on a group, with and without a result) and for tests that passed in one run and were skipped in another
-- [ ] T038 [P] [US4] Create the fixtures js-vitest (TypeScript), js-jest, js-jest-default, js-partly-skipped, js-expected-failure, and js-monorepo and js-monorepo-excluded with Vitest reports, in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 12–16, 19 and 24)
-- [ ] T039 [US4] [FR-009] [FR-011] [FR-012] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
+- [X] T036 [P] [US4] [FR-009] [FR-010] Write failing matcher tests in internal/javascript/match_test.go for the Vitest and Jest reports in internal/javascript/testdata/reports/: recognition, relative paths with `/` and `\`, top-level tests with an empty class name, default Jest settings (a linked test recognized by its titles joined with spaces), unknown reports
+- [X] T037 [US4] [FR-012] [FR-014] Write failing tests in internal/javascript/scanner_test.go and internal/javascript/match_test.go for tests marked to-do or expected to fail (every modifier and option of J5, `false`, a condition, a mark on a group, with and without a result) and for tests that passed in one run and were skipped in another
+- [X] T038 [P] [US4] Create the fixtures js-vitest (TypeScript), js-jest, js-jest-default, js-partly-skipped, js-expected-failure, and js-monorepo and js-monorepo-excluded with Vitest reports, in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 12–16, 19 and 24)
+- [X] T039 [US4] [FR-009] [FR-011] [FR-012] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 4
 
-- [ ] T040 [US4] [FR-009] [FR-010] Add the Vitest and Jest forms (R7) to internal/javascript/match.go; make T036 and the monorepo cases of T039 pass
-- [ ] T041 [US4] [FR-012] [FR-014] Read the marks (data-model.md → Scanned call.no evidence) in internal/javascript/scanner.go and add their reasons, "partly skipped" and the Jest settings reason to internal/javascript/match.go; make T037 and T039 pass
+- [X] T040 [US4] [FR-009] [FR-010] Add the Vitest and Jest forms (R7) to internal/javascript/match.go; make T036 and the monorepo cases of T039 pass
+- [X] T041 [US4] [FR-012] [FR-014] Read the marks (data-model.md → Scanned call.no evidence) in internal/javascript/scanner.go and add their reasons, "partly skipped" and the Jest settings reason to internal/javascript/match.go; make T037 and T039 pass
 
 **Checkpoint**: quickstart.md scenarios 12–16, 19 and 24 pass
 

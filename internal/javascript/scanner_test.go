@@ -146,6 +146,50 @@ test('last', f);
 	}
 }
 
+// Spec: 004/FR-012
+func TestScanMarks(t *testing.T) {
+	for _, c := range []struct {
+		src  string
+		want mark
+	}{
+		{"test('a', f)", markNone},
+		{"test.todo('a')", markTodo},
+		{"it.concurrent.todo('a')", markTodo},
+		{"test.fails('a', f)", markFails},
+		{"test.failing('a', f)", markFails},
+		{"test.failing.each([1])('a', f)", markFails},
+		{"it.expectFailure('a', f)", markFails},
+		{"test.skip('a', f)", markNone},
+		{"test('a', { todo: true }, f)", markTodo},
+		{"test('a', { todo: 'later' }, f)", markTodo},
+		{"test('a', { timeout: 5, 'todo': isCI() }, f)", markTodo},
+		{"test('a', { todo }, f)", markTodo},
+		{"test('a', { fails: x || false }, f)", markFails},
+		{"test('a', { expectFailure: /re/ }, f)", markFails},
+		{"test('a', f, { fails: true })", markFails},
+		{"test('a', { todo: false }, f)", markNone},
+		{"test('a', { todo: false, fails: true }, f)", markFails},
+		{"test('a', { fails: false, }, f)", markNone},
+		{"test('a', { plan: { todo: 1 }, x: todo }, f)", markNone},
+		{"test('a', { x: y.todo, tags: ['b', todo] }, f)", markNone},
+		{"test('a', () => { x({ a, todo: true }); g(1, { todo: true }) })", markNone},
+		{"test('a', options, f)", markNone},
+		{"describe.todo('g', () => { test('a', f) })", markTodo},
+		{"describe('g', { todo: true }, () => { describe('h', () => { test('a', f) }) })", markTodo},
+		{"describe('g', { fails: true }, () => { test.todo('a') })", markTodo},
+		{"describe('g', { todo: true }, f); test('a', f)", markNone},
+	} {
+		calls, err := scan("a.test.js", c.src, ".js")
+		if err != nil || len(calls) == 0 {
+			t.Errorf("%s: %v, %d calls", c.src, err, len(calls))
+			continue
+		}
+		if got := calls[len(calls)-1].mark; got != c.want {
+			t.Errorf("%s: mark %d, want %d", c.src, got, c.want)
+		}
+	}
+}
+
 // Spec: 004/FR-003
 // Spec: 004/FR-004
 func TestScanLinks(t *testing.T) {

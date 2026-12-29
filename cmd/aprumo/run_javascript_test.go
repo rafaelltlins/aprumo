@@ -69,6 +69,35 @@ func TestAuditJavaScriptUnusedResults(t *testing.T) {
 	}
 }
 
+// Spec: 004/FR-009
+// Spec: 004/FR-011
+// Spec: 004/FR-012
+// Spec: 004/FR-014
+func TestAuditVitestAndJest(t *testing.T) {
+	tests := []struct {
+		fixture  string
+		wantExit int
+	}{
+		// The three planted findings, in TypeScript sources.
+		{"js-vitest", 1},
+		// The same three; the unproven task has a to-do test that the report shows as passed.
+		{"js-jest", 1},
+		// The finding tells which jest-junit settings are missing.
+		{"js-jest-default", 1},
+		// Two packages have src/name.test.ts; the titles tell them apart.
+		{"js-monorepo", 0},
+		// The excluded package's result does not prove the other package's test.
+		{"js-monorepo-excluded", 1},
+		// Passed in one Vitest project, skipped in the other.
+		{"js-partly-skipped", 1},
+		// test.fails, reported as passed.
+		{"js-expected-failure", 1},
+	}
+	for _, tc := range tests {
+		t.Run(tc.fixture, func(t *testing.T) { auditGolden(t, tc.fixture, tc.wantExit) })
+	}
+}
+
 // Spec: 004/FR-006
 // Spec: 004/FR-007
 func TestAuditJavaScriptLinkErrors(t *testing.T) {

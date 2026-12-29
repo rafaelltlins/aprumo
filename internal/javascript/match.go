@@ -17,6 +17,9 @@ type reported struct {
 	// groups holds the titles of each enclosing group with those around it. In
 	// Node's reports such a group may be a test with subtests.
 	groups []string
+	// spaced is true for jest-junit's default settings: titles are joined with
+	// spaces and cannot be told apart.
+	spaced bool
 }
 
 // recognize reads an entry of a supported runner (research R7). ok is false for
@@ -36,7 +39,31 @@ func recognize(e core.ReportEntry) (r reported, ok bool) {
 		r.titles = b.String()
 		return r, true
 	}
+	if e.Group {
+		return reported{}, false
+	}
+	switch {
+	case extensions[path.Ext(e.Class)]:
+		// Vitest: the class is the file, and the name has the group titles.
+		return reported{titles: compareForm(e.Title), file: slashed(e.Class)}, true
+	case e.PlainRoot:
+	case extensions[path.Ext(e.File)]:
+		// jest-junit with the documented settings: the class has the group titles.
+		r.titles, r.file = compareForm(e.Title), slashed(e.File)
+		if e.Class != "" {
+			r.titles = compareForm(e.Class) + titleSeparator + r.titles
+		}
+		return r, true
+	case e.File == "" && e.Class != "" && e.Class == e.Title:
+		return reported{titles: spacedForm(compareForm(e.Title)), spaced: true}, true
+	}
 	return reported{}, false
+}
+
+// spacedForm joins titles with spaces, as jest-junit does by default. A test
+// outside any group has a leading space there.
+func spacedForm(titles string) string {
+	return strings.TrimPrefix(strings.ReplaceAll(titles, titleSeparator, " "), " ")
 }
 
 // unescape undoes what some Node versions do to titles: they escape quotes
@@ -50,11 +77,12 @@ func slashed(p string) string { return strings.ReplaceAll(p, `\`, "/") }
 // matcher holds the state of one Match call.
 type matcher struct {
 	*Source
-	root    string
-	results []core.TestResult
-	proven  map[string]bool            // test names with a usable result
-	reasons map[string]map[string]bool // test name -> why results were not used
-	targets map[string]target          // reported file -> what it means
+	root     string
+	results  []core.TestResult
+	spaced   map[string][]*indexed            // linked tests by titles joined with spaces; nil until needed
+	outcomes map[string]map[core.Outcome]bool // test name -> its usable outcomes
+	reasons  map[string]map[string]bool       // test name -> why results were not used
+	targets  map[string]target                // reported file -> what it means
 }
 
 // target is what a reported path means (research R8).
@@ -71,7 +99,7 @@ func (s *Source) Match(entries []core.ReportEntry) ([]core.TestResult, []core.Un
 	if len(s.linked) == 0 {
 		return nil, nil // nothing to prove, so no other file needs reading
 	}
-	m := &matcher{Source: s, root: slashed(s.Root), proven: map[string]bool{},
+	m := &matcher{Source: s, root: slashed(s.Root), outcomes: map[string]map[core.Outcome]bool{},
 		reasons: map[string]map[string]bool{}, targets: map[string]target{}}
 	if abs, err := filepath.Abs(s.Root); err == nil {
 		m.root = slashed(abs)
@@ -89,6 +117,12 @@ func (s *Source) Match(entries []core.ReportEntry) ([]core.TestResult, []core.Un
 
 // add uses one test case, or records why it cannot be used.
 func (m *matcher) add(r reported, e core.ReportEntry) {
+	if r.spaced {
+		for _, t := range m.linkedSpaced()[r.titles] {
+			m.unusable(t, `the report was written with jest-junit's default settings; set classNameTemplate "{classname}", titleTemplate "{title}", ancestorSeparator " > " and addFileAttribute "true"`)
+		}
+		return
+	}
 	for _, group := range r.groups {
 		for _, t := range m.index.linked[group] {
 			if r.file == "" || m.target(r.file).file == t.where.Path {
@@ -105,10 +139,25 @@ func (m *matcher) add(r reported, e core.ReportEntry) {
 	if !ok {
 		return
 	}
-	if t := m.index.byFile[file][r.titles]; t != nil && t.linked() {
+	if t := m.index.byFile[file][r.titles]; t != nil && t.linked() && t.mark == markNone {
 		m.results = append(m.results, core.TestResult{Name: t.name, Outcome: e.Outcome, Source: e.Source})
-		m.proven[t.name] = true
+		if m.outcomes[t.name] == nil {
+			m.outcomes[t.name] = map[core.Outcome]bool{}
+		}
+		m.outcomes[t.name][e.Outcome] = true
 	}
+}
+
+// linkedSpaced indexes the linked tests by their titles joined with spaces.
+func (m *matcher) linkedSpaced() map[string][]*indexed {
+	if m.spaced == nil {
+		m.spaced = map[string][]*indexed{}
+		for titles, tests := range m.index.linked {
+			key := spacedForm(titles)
+			m.spaced[key] = append(m.spaced[key], tests...)
+		}
+	}
+	return m.spaced
 }
 
 // fileOf finds the one repository file a test case is about. When there is none
@@ -241,41 +290,58 @@ func lowerDrive(p string) string {
 
 // unusable records why a result of a linked test was not used.
 func (m *matcher) unusable(t *indexed, why string) {
-	m.explain(t.name, fmt.Sprintf("Result of %q (%s) not used: %s.", t.name, t.linkedAt, why))
-}
-
-func (m *matcher) explain(name, sentence string) {
-	if m.reasons[name] == nil {
-		m.reasons[name] = map[string]bool{}
+	if m.reasons[t.name] == nil {
+		m.reasons[t.name] = map[string]bool{}
 	}
-	m.reasons[name][sentence] = true
+	m.reasons[t.name][fmt.Sprintf("Result of %q (%s) not used: %s.", t.name, t.linkedAt, why)] = true
 }
 
-// unused lists the reasons of the linked tests without a usable result, sorted
-// by test and sentence. Every such test has at least one.
+// unused lists why linked tests have no passing evidence, sorted by test and
+// sentence. Tests whose results simply failed or were skipped have no reason.
 func (m *matcher) unused(known bool) []core.UnusedResult {
-	var out []core.UnusedResult
-	for _, t := range m.linked { // sorted by name
-		if m.proven[t.Name] {
-			continue
-		}
-		if len(m.reasons[t.Name]) == 0 {
-			if known {
-				m.explain(t.Name, fmt.Sprintf("No result of %q (%s) was found in any report; run the tests again, with the report settings that Aprumo documents for the test runner.", t.Name, t.Where))
-			} else {
-				m.explain(t.Name, "No report has results of JavaScript or TypeScript tests; run them with the JUnit report settings that Aprumo documents for the test runner.")
+	marks := map[string]mark{}
+	for _, tests := range m.index.linked {
+		for _, t := range tests {
+			if t.mark != markNone {
+				marks[t.name] = t.mark
 			}
 		}
-		var sentences []string
-		for sentence := range m.reasons[t.Name] {
-			sentences = append(sentences, sentence)
-		}
-		sort.Strings(sentences)
-		for _, sentence := range sentences {
+	}
+	var out []core.UnusedResult
+	for _, t := range m.linked { // sorted by name
+		for _, sentence := range m.why(t, marks[t.Name], known) {
 			out = append(out, core.UnusedResult{Test: t.Name, Reason: sentence})
 		}
 	}
 	return out
+}
+
+func (m *matcher) why(t core.Test, marked mark, known bool) []string {
+	// The mark is in the source: it is the reason whatever the reports say.
+	switch marked {
+	case markTodo:
+		return []string{fmt.Sprintf("Test %q (%s) is marked as to-do, so it proves nothing; remove the mark when it is written.", t.Name, t.Where)}
+	case markFails:
+		return []string{fmt.Sprintf("Test %q (%s) is marked as expected to fail, so it proves nothing; remove the mark when it passes.", t.Name, t.Where)}
+	}
+	if got := m.outcomes[t.Name]; len(got) > 0 {
+		if len(got) == 2 && got[core.OutcomePassed] && got[core.OutcomeSkipped] {
+			return []string{fmt.Sprintf("Test %q (%s) passed in one run and was skipped in another; it must pass in every run that reports it.", t.Name, t.Where)}
+		}
+		return nil
+	}
+	if len(m.reasons[t.Name]) == 0 {
+		if !known {
+			return []string{"No report has results of JavaScript or TypeScript tests; run them with the JUnit report settings that Aprumo documents for the test runner."}
+		}
+		return []string{fmt.Sprintf("No result of %q (%s) was found in any report; run the tests again, with the report settings that Aprumo documents for the test runner.", t.Name, t.Where)}
+	}
+	var sentences []string
+	for sentence := range m.reasons[t.Name] {
+		sentences = append(sentences, sentence)
+	}
+	sort.Strings(sentences)
+	return sentences
 }
 
 // firstOther returns the first file in path order that is not own.

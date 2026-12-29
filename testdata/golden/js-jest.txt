@@ -1,0 +1,12 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (1)
+  specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.
+
+orphan-test (1)
+  src/__tests__/name.js:22  src/__tests__/name.js > [001/FR-099] links to a requirement that does not exist  Test links to 001/FR-099, which does not exist.
+
+task-done-without-passing-test (1)
+  specs/001-sample/tasks.md:4  001/T002  Task 001/T002 "Accept valid names" is done, but 001/FR-002 has no passing test. Test "src/__tests__/name.js > clean (names) > accepts a valid name" (src/__tests__/name.js:14) is marked as to-do, so it proves nothing; remove the mark when it is written.
+
+Result: 3 findings (requirement-without-test: 1, orphan-test: 1, task-done-without-passing-test: 1)

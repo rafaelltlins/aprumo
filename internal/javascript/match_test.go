@@ -89,14 +89,12 @@ func TestMatchNodeReports(t *testing.T) {
 		const o = "tests/orders.test.mjs > "
 		want := []string{
 			o + `orders > accepts "quoted" & 'single' <names>: passed`,
-			o + "orders > expected to fail: " + map[bool]string{true: "passed", false: "failed"}[version >= "24.2" && version != "24.11.1"],
 			o + "orders > fails on purpose: failed",
 			o + "orders > line one line two: passed",
 			o + "orders > skipped by option: skipped",
-			o + "orders > to do by option: skipped",
-			o + "orders > to do that fails: failed",
 			o + "orders > totals (net/gross) > a > b keeps order: passed",
 			o + "orders > totals (net/gross) > adds, then rounds: passed",
+			// Tests marked as to-do or expected to fail give no result.
 			// "parent with subtests" failed, but the report only shows its subtest.
 			o + "preço válido: passed",
 		}
@@ -322,4 +320,99 @@ func TestMatchReasons(t *testing.T) {
 	entries = append(entries, entries...)
 	expect(t, "two reasons", reasons(t, s, entries), of+"the report names x.js"+notOne, of+hidden)
 	expect(t, "and a usable result", reasons(t, s, append(entries, entriesOf(t, nodeCase("a"), s.Root)...)))
+}
+
+// Spec: 004/FR-009
+// Spec: 004/FR-010
+// Spec: 004/FR-012
+func TestMatchVitestAndJestReports(t *testing.T) {
+	for _, c := range []struct{ report, folder, ext string }{
+		{"vitest-3.2.7", "vitest", "ts"}, {"vitest-4.1.12", "vitest", "ts"}, {"vitest-5.1.2", "vitest", "ts"},
+		{"jest-29.7.0", "jest", "js"}, {"jest-30.5.2", "jest", "js"},
+	} {
+		// The package is in a folder of the repository; reports are relative to it.
+		o, p := "p/src/orders.test."+c.ext, "p/src/other.test."+c.ext
+		s := repo(t, map[string]string{
+			o: linkEveryTest(readFile(t, "source/"+c.folder+"/src/orders.test."+c.ext)),
+			p: linkEveryTest(readFile(t, "source/"+c.folder+"/src/other.test."+c.ext)),
+		})
+		entries := entriesOf(t, readFile(t, c.report+".xml"), s.Root)
+		expect(t, c.report, match(t, s, entries),
+			o+` > orders > accepts "quoted" & 'single' <names>: passed`,
+			o+" > orders > fails on purpose: failed",
+			o+" > orders > line one line two: passed",
+			o+" > orders > skipped: skipped",
+			o+" > orders > totals (net/gross) > a > b keeps order: passed",
+			o+" > orders > totals (net/gross) > adds, then rounds: passed",
+			o+" > preço válido: passed",
+			o+" > same title: passed",
+			p+" > same title: passed",
+		)
+		got := reasons(t, s, entries)
+		if len(got) != 2 || !strings.Contains(got[0], "is marked as expected to fail") || !strings.Contains(got[1], "is marked as to-do") {
+			t.Errorf("%s: reasons %v", c.report, got)
+		}
+	}
+}
+
+// Spec: 004/FR-014
+func TestMatchDefaultJestSettings(t *testing.T) {
+	for _, version := range []string{"29.7.0", "30.5.2"} {
+		s := repo(t, map[string]string{"src/orders.test.js": linkEveryTest(readFile(t, "source/jest/src/orders.test.js"))})
+		entries := entriesOf(t, readFile(t, "jest-"+version+"-default.xml"), s.Root)
+		expect(t, version, match(t, s, entries))
+		got := reasons(t, s, entries)
+		if len(got) != 10 {
+			t.Errorf("%s: %d reasons, want one per test: %v", version, len(got), got)
+		}
+		for _, r := range got {
+			if !strings.Contains(r, "jest-junit's default settings; set classNameTemplate") && !strings.Contains(r, "is marked as") {
+				t.Errorf("%s: %s", version, r)
+			}
+		}
+	}
+}
+
+// Spec: 004/FR-012
+// Spec: 004/FR-014
+func TestMatchMarkedAndPartlySkippedTests(t *testing.T) {
+	const (
+		file    = "a.test.js"
+		todo    = `a.test.js > a: Test "a.test.js > a" (a.test.js:2) is marked as to-do, so it proves nothing; remove the mark when it is written.`
+		fails   = `a.test.js > a: Test "a.test.js > a" (a.test.js:2) is marked as expected to fail, so it proves nothing; remove the mark when it passes.`
+		partly  = `a.test.js > a: Test "a.test.js > a" (a.test.js:2) passed in one run and was skipped in another; it must pass in every run that reports it.`
+		link    = "// Spec: 001/FR-001\n"
+		skipped = `<testsuites><testcase name="a" classname="test"><skipped/></testcase></testsuites>`
+		failed  = `<testsuites><testcase name="a" classname="test"><failure/></testcase></testsuites>`
+	)
+	pass := nodeCase("a")
+	for _, c := range []struct {
+		name, src string
+		reports   []string
+		want      string
+	}{
+		{"to-do that passes", link + "test.todo('a')", []string{pass}, todo},
+		{"to-do without reports", link + "test.todo('a')", nil, todo},
+		{"to-do in another report", link + "test.todo('a')", []string{nodeCase("b")}, todo},
+		{"expected to fail", link + "test.fails('a', f)", []string{pass}, fails},
+		{"expected to fail, reported as failed", link + "test('a', { expectFailure: true }, f)", []string{failed}, fails},
+		{"one of two calls is marked", link + "test('a', f)\ntest.todo('a')", []string{pass}, todo},
+		{"passed and skipped", link + "test('a', f)", []string{pass, skipped}, partly},
+		{"skipped and passed", link + "test('a', f)", []string{skipped, pass, pass}, partly},
+		{"passed, skipped and failed", link + "test('a', f)", []string{pass, skipped, failed}, ""},
+		{"skipped", link + "test('a', f)", []string{skipped}, ""},
+	} {
+		s := repo(t, map[string]string{file: c.src})
+		var entries []core.ReportEntry
+		for _, xml := range c.reports {
+			entries = append(entries, entriesOf(t, xml, s.Root)...)
+		}
+		if got := strings.Join(reasons(t, s, entries), "\n"); got != c.want {
+			t.Errorf("%s:\n got %s\nwant %s", c.name, got, c.want)
+		}
+		results, _ := s.Match(entries)
+		if core.AggregateOutcomes(results)["a.test.js > a"] {
+			t.Errorf("%s: counts as passed", c.name)
+		}
+	}
 }

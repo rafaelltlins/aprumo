@@ -49,6 +49,7 @@ type indexed struct {
 	name     string        // core.Test.Name; empty when no call with this identity has links
 	where    core.Location // the first call
 	linkedAt core.Location // the first call with links
+	mark     mark          // of the first marked call
 }
 
 func (t *indexed) linked() bool { return t.name != "" }
@@ -72,6 +73,9 @@ func (x *index) add(rel string, c *call) *indexed {
 		t = &indexed{where: core.Location{Path: rel, Line: c.line}}
 		tests[key] = t
 		x.files[key] = append(x.files[key], rel)
+	}
+	if t.mark == markNone {
+		t.mark = c.mark
 	}
 	return t
 }

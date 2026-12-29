@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="3" failures="0" errors="0" time="6.656">
+  <testsuite name="clean (names)" errors="0" failures="0" skipped="0" timestamp="2026-12-29T05:17:01" time="3.376" tests="3">
+    <testcase classname="clean (names)" name="rejects an empty name" time="0.006" file="src\__tests__\name.js">
+    </testcase>
+    <testcase classname="clean (names)" name="accepts a valid name" time="0" file="src\__tests__\name.js">
+    </testcase>
+    <testcase classname="" name="keeps &quot;accents&quot;, always" time="0" file="src\__tests__\name.js">
+    </testcase>
+    <testcase classname="" name="[001/FR-099] links to a requirement that does not exist" time="0" file="src\__tests__\name.js">
+    </testcase>
+  </testsuite>
+</testsuites>

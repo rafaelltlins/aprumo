@@ -72,6 +72,13 @@ Run in the fixture's folder, with the report renamed to the file listed.
 | `js-no-result/TestResults/node.xml` | Node 22.24.0 | F, when the second test was called `accepts a name` |
 | `js-compiled/TestResults/compiled.xml` | Node 24.24.0 | F with `"dist/**/*.test.js"`, after `tsc -p .` (TypeScript 5.9.3) |
 | `js-compiled/TestResults/source-maps.xml` | Node 24.24.0 | the same, with `--enable-source-maps` |
+| `js-vitest/TestResults/vitest.xml` | Vitest 5.1.2 | V |
+| `js-partly-skipped/TestResults/vitest.xml` | Vitest 5.1.2 | V |
+| `js-expected-failure/TestResults/vitest.xml` | Vitest 5.1.2 | V |
+| `js-monorepo/packages/*/TestResults/vitest.xml` | Vitest 5.1.2 | V in each package's folder |
+| `js-monorepo-excluded/TestResults/people.xml` | Vitest 5.1.2 | V in `packages/people`, with the report moved to the root |
+| `js-jest/TestResults/jest.xml` | Jest 30.5.2, jest-junit 17.0.0 | J |
+| `js-jest-default/TestResults/jest.xml` | Jest 30.5.2, jest-junit 17.0.0 | J |
 
 `js-link-mismatch`, `js-runtime-title` and `js-link-on-group` have no report: their audits stop
 before reading results.
