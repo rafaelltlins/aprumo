@@ -7,8 +7,9 @@ Aprumo is a deterministic auditor for repositories that use
 tests and the test results stay aligned, and it **fails** when they drift apart. It uses no AI:
 the same repository always gives the same report.
 
-Audited languages: .NET (C#, with xUnit, NUnit or MSTest) and Go. A repository can have both;
-Aprumo detects every language in one run and writes one report.
+Audited languages: .NET (C#, with xUnit, NUnit or MSTest), Go, and
+[JavaScript and TypeScript](#javascript-and-typescript) (with Node's own runner, Vitest or Jest). A
+repository can mix them; Aprumo detects every language in one run and writes one report.
 
 ## Install
 
@@ -18,7 +19,7 @@ a download against it catches a file that was corrupted or altered on its way to
 protect against a compromised release, since `SHA256SUMS` is published next to the files.
 
 Releases cover Windows, Linux and macOS on amd64 (x86-64) and arm64. On any other system,
-[build from source](#build-from-source). Pin a version (`0.1.0` below) and use the same one on
+[build from source](#build-from-source). Pin a version (`0.2.0` below) and use the same one on
 every machine and in CI; the [versioning policy](docs/versioning.md) says what a new version may
 change.
 
@@ -27,7 +28,7 @@ change.
 **Linux / macOS** (`sh`; set `os` and `arch`; no administrator rights needed):
 
 ```sh
-version=0.1.0; os=linux; arch=amd64            # os: linux | darwin; arch: amd64 | arm64
+version=0.2.0; os=linux; arch=amd64            # os: linux | darwin; arch: amd64 | arm64
 sum="sha256sum"                                # macOS: sum="shasum -a 256"
 base=https://github.com/rafaelltlins/aprumo/releases/download/v$version
 dir="$HOME/.local/bin"; mkdir -p "$dir"; cd "$(mktemp -d)"
@@ -47,7 +48,7 @@ check fails, even when the lines are pasted one by one. To install for all users
 **Windows** (PowerShell 5.1 or 7; installs for the current user):
 
 ```powershell
-$version = '0.1.0'; $arch = 'amd64'            # amd64 | arm64
+$version = '0.2.0'; $arch = 'amd64'            # amd64 | arm64
 $base = "https://github.com/rafaelltlins/aprumo/releases/download/v$version"
 $file = "aprumo-windows-$arch.exe"
 $dir = "$env:LOCALAPPDATA\Programs\aprumo"; New-Item -ItemType Directory -Force $dir | Out-Null
@@ -92,7 +93,7 @@ the message names the file: download it again, and open an issue if it fails aga
   new version may add findings, so pin one for real use.
 - **Tools**: `sha256sum` from GNU coreutils 8.25 or later, `shasum` from macOS 12 or later,
   PowerShell 5.1 or 7.
-- **With Go** (optional): `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.1.0`. The
+- **With Go** (optional): `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.2.0`. The
   downloaded binaries are the supported route.
 
 ### In CI (GitHub Actions)
@@ -103,7 +104,7 @@ it the same as on developers' machines.
 
 ```yaml
 env:
-  APRUMO_VERSION: 0.1.0
+  APRUMO_VERSION: 0.2.0
 
 steps:
   - name: Install Aprumo (unsupported runner)
@@ -144,6 +145,7 @@ steps:
 
   # produce test results where Aprumo looks for them (see the configuration docs):
   #   dotnet test --logger trx            or   go test -json ./... > TestResults/go-test.json
+  #   npx vitest run --reporter=junit --outputFile=TestResults/vitest.xml   (Node and Jest: see the README)
   - name: Aprumo audit
     run: aprumo audit
 ```
@@ -187,6 +189,8 @@ rm -f TestResults/*.trx TestResults/*.xml TestResults/*.json   # only old result
 dotnet test --logger trx --results-directory TestResults
 # Go:
 # mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
+# JavaScript with Node (Vitest and Jest: see "JavaScript and TypeScript"):
+# mkdir -p TestResults && node --test --test-reporter=junit --test-reporter-destination=TestResults/node.xml "tests/**/*.test.mjs"
 exec aprumo audit
 ```
 
@@ -239,7 +243,7 @@ go build -o bin/aprumo ./cmd/aprumo         # Linux and macOS
 Binaries for every platform, as the release process builds them:
 
 ```powershell
-pwsh scripts/build.ps1 -Version 0.1.0       # or: scripts/build.sh 0.1.0
+pwsh scripts/build.ps1 -Version 0.2.0       # or: scripts/build.sh 0.2.0
 ```
 
 ## Use
@@ -251,7 +255,7 @@ aprumo help
 ```
 
 ```text
-Aprumo 0.1.0 — Spec Kit 1.5.0 (detected: 1.5.0)
+Aprumo 0.2.0 — Spec Kit 1.5.0 (detected: 1.5.0)
 
 requirement-without-test (1)
   specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.
@@ -327,6 +331,8 @@ formats.
    stops the audit with exit 2. Go conventions are in
    [conventions.md](specs/002-go-adapter-self-audit/contracts/conventions.md).
 
+   JavaScript and TypeScript have [their own section](#javascript-and-typescript).
+
 Test results come from files your test run already produced: TRX (`dotnet test --logger trx`),
 JUnit XML, or the JSON stream of `go test -json`:
 
@@ -336,6 +342,98 @@ mkdir -p TestResults && go test -json ./... > TestResults/go-test.json
 
 By default Aprumo reads every `*.trx` file, and every JUnit `*.xml` file and every Go JSON stream
 (`*.json`) under a `TestResults` directory. Other XML and JSON files there are ignored.
+
+## JavaScript and TypeScript
+
+From Aprumo 0.2.0. Tests written with Node's own runner (`node:test`, Node 20, 22, 24 and 26),
+Vitest 3 to 5, or Jest 29 and 30, in `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts` and `.cts`
+files. The exact formats are in
+[conventions.md](specs/004-javascript-adapter/contracts/conventions.md).
+
+### Link a test
+
+Use a comment directly above the test, or the requirement in the title. Either one is enough:
+
+```js
+// Spec: 001/FR-003
+test('rejects an empty name', () => {});
+
+test('[001/FR-003] rejects an empty name', () => {});
+```
+
+- One requirement per `// Spec:` line or pair of brackets; use several for several requirements.
+- A test that uses both forms must name the same requirements in both, or the audit stops with
+  exit 2.
+- A linked test, and the groups around it, need a fixed title: text without `${}` or placeholders
+  such as `%s`. A title built at run time stops the audit with exit 2.
+- Links go on tests, never on a group (`describe`), a hook or a subtest (`t.test`): exit 2.
+- After `Spec:`, prose such as `// Spec: see the RFC` is ignored here, while in .NET and Go it is
+  reported. A lone number or requirement (`// Spec: 003`, `[FR-003]`) looks like an unfinished link
+  and is reported.
+- A test marked `.todo`, `.fails`, `.failing` or `.expectFailure` never proves a requirement.
+
+**Test files** are, by default, those named `*.test.<ext>` or `*.spec.<ext>` and those in a
+`__tests__` folder. Links in any other file are ignored, without a warning. To choose other files,
+set [`tests.javascript.files`](#configuration-optional). `node_modules`, `bin`, `obj` and folders
+starting with `.` are never searched.
+
+### Produce the results
+
+**Node** (put your own test files at the end):
+
+```sh
+mkdir -p TestResults
+node --test --test-reporter=junit --test-reporter-destination=TestResults/node.xml "tests/**/*.test.mjs"
+```
+
+- Node 20 does not expand a quoted glob: list the files, or let the shell expand it without the
+  quotes.
+- **Before Node 24.11.1** the report does not say which file a test is in. A linked test then needs
+  titles that no other file repeats; otherwise its result is not used, and the finding names the
+  other file.
+- When a test has subtests (`t.test`), Node reports only the subtests. Use a `describe` whose tests
+  carry the links.
+
+**Vitest**:
+
+```sh
+npx vitest run --reporter=junit --outputFile=TestResults/vitest.xml
+```
+
+**Jest**, with `jest-junit` 16 or 17. The four settings below `outputName` are required:
+
+```js
+// jest.config.js
+module.exports = {
+  reporters: ['default', ['jest-junit', {
+    outputDirectory: 'TestResults', outputName: 'jest.xml',
+    classNameTemplate: '{classname}', titleTemplate: '{title}',
+    ancestorSeparator: ' > ', addFileAttribute: 'true',
+  }]],
+};
+```
+
+**TypeScript compiled before testing**: compile with source maps, add `--enable-source-maps` to the
+Node command (Node 24.11.1 or later), and list the output folder (for example `dist`) under
+`exclude`.
+
+When a result is not used, the finding says why. A test that passed in one run and was skipped in
+another is not proven, so run the audit where tests that skip themselves (for a missing browser or
+system, for example) really run.
+
+### Start in an existing project
+
+1. Write the first spec with Spec Kit. Without a `specs` folder the audit stops with exit 2.
+2. Leave the old tests alone: a test without a link is never reported, not even when it fails.
+3. Link the tests of the new spec, run them with a command above, and run `aprumo audit`. The first
+   run lists the requirements that still have no test and the done tasks that nothing proves.
+
+### Not supported
+
+- Other runners (Mocha, Jasmine, Playwright Test, Bun, Deno), and tests in `.vue` or other files.
+- Tests called by another name, such as `const check = test; check('…')`: a `// Spec:` link above
+  one stops the audit with exit 2.
+- Links in block comments (`/* */`) or in shared helpers that create tests.
 
 ## Configuration (optional)
 
@@ -353,16 +451,20 @@ tests:
   go:
     projects:                    # go.mod globs; every go.mod by default
       - "go.mod"
+  javascript:
+    files:                       # JavaScript and TypeScript test files; replaces the default names
+      - "web/tests/**/*.mjs"
   results:                       # TRX, JUnit XML or Go JSON result files
     - "**/TestResults/*.trx"
 ```
 
-- Each language is detected unless you set its `projects`. An empty list (`projects: []`) turns
-  that language off; a setting for one language never changes another.
+- Each language is detected unless you set its `projects` (`files` for JavaScript and TypeScript,
+  which share the `javascript` key). An empty list (`projects: []`, `files: []`) turns it off; a setting for one language never changes another.
 - `exclude` wins over every other setting. It never applies to the specs directory or to this file.
 
 Use `--config <file>` to point to another file. See
-[contracts/config.md](specs/002-go-adapter-self-audit/contracts/config.md).
+[contracts/config.md](specs/002-go-adapter-self-audit/contracts/config.md) and, for the `javascript`
+key, [its addition](specs/004-javascript-adapter/contracts/config.md).
 
 ### Migrating from version 1
 
@@ -374,9 +476,8 @@ A version 1 file stops with exit 2 and a message that names the new key.
 
 ## Project status
 
-Early development: Aprumo covers .NET, Go and Spec Kit 1.5.0, and audits its own repository in
-its CI. When Aprumo detects another
-Spec Kit version, it prints a notice and still runs.
+Early development: Aprumo covers .NET, Go, JavaScript, TypeScript and Spec Kit 1.5.0, and audits its
+own repository in its CI. When Aprumo detects another Spec Kit version, it prints a notice and still runs.
 
 ## Versions and changes
 

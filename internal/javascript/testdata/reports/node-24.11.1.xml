@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="orders" time="0.005098" disabled="0" errors="0" tests="8" failures="3" skipped="3" hostname="machine">
+		<testsuite name="totals (net/gross)" time="0.001522" disabled="0" errors="0" tests="2" failures="0" skipped="0" hostname="machine">
+			<testcase name="adds, then rounds" time="0.000648" classname="test" file="/repo/tests/orders.test.mjs"/>
+			<testcase name="a > b keeps order" time="0.000170" classname="test" file="/repo/tests/orders.test.mjs"/>
+		</testsuite>
+		<testcase name="accepts &amp;quot;quoted&amp;quot; &amp; 'single' &lt;names>" time="0.000113" classname="test" file="/repo/tests/orders.test.mjs"/>
+		<testcase name="line oneline two" time="0.000129" classname="test" file="/repo/tests/orders.test.mjs"/>
+		<testcase name="fails on purpose" time="0.000844" classname="test" file="/repo/tests/orders.test.mjs" failure="Expected values to be strictly equal:1 !== 2">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:1 !== 2">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+1 !== 2
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/orders.test.mjs:11:39)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+		<testcase name="skipped by option" time="0.000114" classname="test" file="/repo/tests/orders.test.mjs">
+			<skipped type="skipped" message="true"/>
+		</testcase>
+		<testcase name="to do by option" time="0.000120" classname="test" file="/repo/tests/orders.test.mjs">
+			<skipped type="todo" message="true"/>
+		</testcase>
+		<testcase name="to do that fails" time="0.000229" classname="test" file="/repo/tests/orders.test.mjs" failure="Expected values to be strictly equal:1 !== 2">
+			<skipped type="todo" message="later"/>
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:1 !== 2">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+1 !== 2
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/orders.test.mjs:14:58)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+		<testcase name="expected to fail" time="0.000221" classname="test" file="/repo/tests/orders.test.mjs" failure="Expected values to be strictly equal:1 !== 2">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:1 !== 2">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+1 !== 2
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.&lt;anonymous> (file:///repo/tests/orders.test.mjs:15:64)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+	</testsuite>
+	<testcase name="preço válido" time="0.000155" classname="test" file="/repo/tests/orders.test.mjs"/>
+	<testcase name="skips itself" time="0.000121" classname="test" file="/repo/tests/orders.test.mjs">
+		<skipped type="skipped" message="no browser here"/>
+	</testcase>
+	<testsuite name="parent with subtests" time="0.000412" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+		<testcase name="inner step" time="0.000107" classname="test" file="/repo/tests/orders.test.mjs"/>
+	</testsuite>
+	<testcase name="same title" time="0.000071" classname="test" file="/repo/tests/orders.test.mjs"/>
+	<testcase name="same title" time="0.000651" classname="test" file="/repo/tests/other.test.mjs"/>
+	<!-- tests 15 -->
+	<!-- suites 2 -->
+	<!-- pass 8 -->
+	<!-- fail 3 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 2 -->
+	<!-- todo 2 -->
+	<!-- duration_ms 103.1581 -->
+</testsuites>

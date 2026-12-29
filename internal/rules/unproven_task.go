@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/rafaelltlins/aprumo/internal/core"
@@ -25,8 +26,21 @@ func (UnprovenTask) Check(in core.Input) []core.Finding {
 	defined := core.RequirementIndex(in.Features)
 	passed := core.AggregateOutcomes(in.Results)
 
-	proven := map[string]bool{} // requirement key -> has a passing linked test
+	reasons := map[string][]string{} // test name -> why its results were not used
+	for _, u := range in.Unused {
+		reasons[u.Test] = append(reasons[u.Test], u.Reason)
+	}
+
+	proven := map[string]bool{}        // requirement key -> has a passing linked test
+	explained := map[string][]string{} // requirement key -> its tests with reasons, in test order
 	for _, t := range in.Tests {
+		if len(reasons[t.Name]) > 0 {
+			for _, l := range t.Links {
+				if l.Key != "" {
+					explained[l.Key] = append(explained[l.Key], t.Name)
+				}
+			}
+		}
 		if !passed[t.Name] {
 			continue
 		}
@@ -60,14 +74,36 @@ func (UnprovenTask) Check(in core.Input) []core.Finding {
 				Related:     unproven,
 				Description: strings.TrimSpace(leadingMarkersRe.ReplaceAllString(t.Description, "")),
 			}
-			f.Message = message(f)
+			f.Message = message(f) + why(unproven, explained, reasons)
 			findings = append(findings, f)
 		}
 	}
 	return findings
 }
 
-// message builds the sentence from the finding's own fields only.
+// why returns the reasons of the tests linked to the requirements, in test
+// order, each different sentence once and with a space before it. Adapters write
+// the sentences; the rule knows no language (constitution, Principle V).
+func why(keys []string, explained, reasons map[string][]string) string {
+	var tests []string
+	for _, key := range keys {
+		tests = append(tests, explained[key]...)
+	}
+	sort.Strings(tests)
+	var b strings.Builder
+	seen := map[string]bool{}
+	for _, test := range tests {
+		for _, reason := range reasons[test] {
+			if !seen[reason] {
+				seen[reason] = true
+				b.WriteString(" " + reason)
+			}
+		}
+	}
+	return b.String()
+}
+
+// message builds the first sentence from the finding's own fields only.
 func message(f core.Finding) string {
 	verb := "has"
 	if len(f.Related) > 1 {

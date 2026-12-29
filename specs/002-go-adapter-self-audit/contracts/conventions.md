@@ -1,5 +1,7 @@
 # Contract: Conventions Aprumo Reads — Go and Result Identity
 
+> Spec 004 adds JavaScript and TypeScript: [conventions.md](../../004-javascript-adapter/contracts/conventions.md).
+
 Adds to [spec 001's conventions](../../001-minimal-audit-cli/contracts/conventions.md), which stay
 in force (requirements, feature keys, task lines, .NET links and projects). Section numbers here
 start with **G**. Changing them is a breaking change.

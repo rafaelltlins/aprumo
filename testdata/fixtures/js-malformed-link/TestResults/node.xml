@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="[001/FR-001] rejects an empty name" time="0.000890" classname="test"/>
+	<testcase name="[FR-003] trims spaces" time="0.000114" classname="test"/>
+	<testcase name="trims tabs" time="0.000102" classname="test"/>
+	<testcase name="trims line breaks" time="0.000197" classname="test"/>
+	<testcase name="[EN/FR] accepts both languages" time="0.000190" classname="test"/>
+	<!-- tests 5 -->
+	<!-- suites 0 -->
+	<!-- pass 5 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 97.9997 -->
+</testsuites>

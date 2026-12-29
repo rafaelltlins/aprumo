@@ -17,7 +17,8 @@ func read(t *testing.T, name string) ([]core.TestResult, error) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	return Read("TestResults/"+name, f)
+	res, _, err := Read("TestResults/"+name, f)
+	return res, err
 }
 
 type row struct {
@@ -97,5 +98,58 @@ func TestReadGoSubtests(t *testing.T) {
 	}
 	if got := rows(t, "gotestsum.xml"); !reflect.DeepEqual(got, want) {
 		t.Errorf("rows = %v, want %v", got, want)
+	}
+}
+
+// Spec: 004/FR-018
+func TestReadEntriesAsWritten(t *testing.T) {
+	const node = `<testsuites>
+  <testcase name="first" classname="test"/>
+  <testsuite name="a (b/c)">
+    <testsuite name="deep"><testcase name="x > y (z), &quot;q&quot;" classname="a (b/c).deep" file="/repo/a.test.js"/></testsuite>
+    <testcase name="two&#10;lines" classname="a (b/c)"><skipped type="todo"/><failure/></testcase>
+    <testcase name="later"><skipped/></testcase>
+  </testsuite>
+  <testsuite name="b"><properties><testcase name="not a test"/></properties></testsuite>
+</testsuites>`
+	src := core.Location{Path: "r.xml"}
+	want := []core.ReportEntry{
+		{Class: "test", Title: "first", Outcome: core.OutcomePassed},
+		{Title: "a (b/c)", Group: true, Outcome: core.OutcomeOther},
+		{Title: "deep", Suites: []string{"a (b/c)"}, Group: true, Outcome: core.OutcomeOther},
+		{Class: "a (b/c).deep", Title: `x > y (z), "q"`, File: "/repo/a.test.js", Suites: []string{"a (b/c)", "deep"}, Outcome: core.OutcomePassed},
+		{Class: "a (b/c)", Title: "two\nlines", Suites: []string{"a (b/c)"}, Outcome: core.OutcomeFailed},
+		{Title: "later", Suites: []string{"a (b/c)"}, Outcome: core.OutcomeSkipped},
+		{Title: "b", Group: true, Outcome: core.OutcomeOther},
+	}
+	for i := range want {
+		want[i].PlainRoot, want[i].Source = true, src
+	}
+	_, got, err := Read("r.xml", strings.NewReader(node))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != len(want) {
+		t.Fatalf("%d entries, want %d: %+v", len(got), len(want), got)
+	}
+	for i := range want {
+		if !reflect.DeepEqual(got[i], want[i]) {
+			t.Errorf("entry %d =\n%+v\nwant\n%+v", i, got[i], want[i])
+		}
+	}
+}
+
+// Spec: 004/FR-018
+func TestReadEntriesRoot(t *testing.T) {
+	for xml, want := range map[string]core.ReportEntry{
+		`<testsuites tests="1"><testcase name="x"/></testsuites>`: {Title: "x", Outcome: core.OutcomePassed},
+		`<testsuites name="n"><testcase name="x"/></testsuites>`:  {Title: "x", Outcome: core.OutcomePassed},
+		`<testsuite><testcase name="x"/></testsuite>`:             {Title: "x", Suites: []string{""}, PlainRoot: true, Outcome: core.OutcomePassed},
+	} {
+		_, got, err := Read("r.xml", strings.NewReader(xml))
+		want.Source = core.Location{Path: "r.xml"}
+		if err != nil || len(got) == 0 || !reflect.DeepEqual(got[len(got)-1], want) {
+			t.Errorf("%s: entries = %+v, %v; want last %+v", xml, got, err, want)
+		}
 	}
 }

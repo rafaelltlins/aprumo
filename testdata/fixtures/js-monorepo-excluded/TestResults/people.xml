@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="1" failures="0" errors="0" time="0.0031442">
+    <testsuite name="src/name.test.ts" timestamp="2026-12-29T05:16:54.728Z" hostname="machine" tests="1" failures="0" errors="0" skipped="0" time="0.0031442">
+        <testcase classname="src/name.test.ts" name="rejects an empty name" time="0.0016668">
+        </testcase>
+    </testsuite>
+</testsuites>

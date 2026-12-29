@@ -78,3 +78,111 @@ func TestAuditorStopsOnSourceError(t *testing.T) {
 		t.Errorf("err = %v, want %v", err, boom)
 	}
 }
+
+type callLog struct{ calls []string }
+
+type loggedTests struct {
+	log   *callLog
+	tests []Test
+}
+
+func (l loggedTests) Tests() ([]Test, error) {
+	l.log.calls = append(l.log.calls, "tests")
+	return l.tests, nil
+}
+
+// loggedResults is both the result source and the entry source, like results.Source.
+type loggedResults struct {
+	log     *callLog
+	results []TestResult
+	entries []ReportEntry
+}
+
+func (l loggedResults) Results() ([]TestResult, error) {
+	l.log.calls = append(l.log.calls, "results")
+	return l.results, nil
+}
+
+func (l loggedResults) Entries() []ReportEntry {
+	l.log.calls = append(l.log.calls, "entries")
+	return l.entries
+}
+
+type fakeMatcher struct {
+	log     *callLog
+	got     *[]ReportEntry
+	results []TestResult
+	unused  []UnusedResult
+}
+
+func (m fakeMatcher) Match(entries []ReportEntry) ([]TestResult, []UnusedResult) {
+	m.log.calls = append(m.log.calls, "match")
+	*m.got = entries
+	return m.results, m.unused
+}
+
+type captureCheck struct{ in *Input }
+
+func (c captureCheck) ID() RuleID { return RuleOrphanTest }
+func (c captureCheck) Check(in Input) []Finding {
+	*c.in = in
+	return nil
+}
+
+// Spec: 004/FR-018
+func TestAuditorMatchersAddToTheResults(t *testing.T) {
+	log := &callLog{}
+	var in Input
+	var got []ReportEntry
+	own := TestResult{Name: "N.A", Outcome: OutcomePassed}
+	matched := TestResult{Name: "a.test.js > x", Outcome: OutcomeFailed}
+	unused := UnusedResult{Test: "a.test.js > y", Reason: "Because."}
+	entries := []ReportEntry{{Title: "x"}}
+	res := loggedResults{log: log, results: []TestResult{own}, entries: entries}
+	a := Auditor{
+		Specs:    fakeSpecs{},
+		Tests:    loggedTests{log: log},
+		Results:  res,
+		Entries:  res,
+		Matchers: []ResultMatcher{fakeMatcher{log, &got, []TestResult{matched}, []UnusedResult{unused}}},
+		Checks:   []Check{captureCheck{&in}},
+	}
+	if _, err := a.Run(); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"tests", "results", "entries", "match"}; !reflect.DeepEqual(log.calls, want) {
+		t.Errorf("calls = %v, want %v", log.calls, want)
+	}
+	if !reflect.DeepEqual(got, entries) {
+		t.Errorf("entries = %v, want %v", got, entries)
+	}
+	if want := []TestResult{own, matched}; !reflect.DeepEqual(in.Results, want) {
+		t.Errorf("results = %v, want %v", in.Results, want)
+	}
+	if want := []UnusedResult{unused}; !reflect.DeepEqual(in.Unused, want) {
+		t.Errorf("unused = %v, want %v", in.Unused, want)
+	}
+}
+
+// Spec: 004/FR-018
+func TestAuditorWithoutMatchersOrEntries(t *testing.T) {
+	log := &callLog{}
+	var in Input
+	own := []TestResult{{Name: "N.A", Outcome: OutcomePassed}}
+	res := loggedResults{log: log, results: own, entries: []ReportEntry{{Title: "x"}}}
+	a := Auditor{Specs: fakeSpecs{}, Tests: fakeTests{}, Results: res, Entries: res, Checks: []Check{captureCheck{&in}}}
+	if _, err := a.Run(); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(in.Results, own) || in.Unused != nil {
+		t.Errorf("input = %+v, want only the source's results", in)
+	}
+
+	// Without an entry source a matcher is still asked: it explains missing results.
+	got := []ReportEntry{{}}
+	a.Entries = nil
+	a.Matchers = []ResultMatcher{fakeMatcher{log: log, got: &got}}
+	if _, err := a.Run(); err != nil || got != nil {
+		t.Errorf("entries = %v, %v; want none", got, err)
+	}
+}

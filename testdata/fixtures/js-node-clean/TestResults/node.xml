@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="clean" time="0.003625" disabled="0" errors="0" tests="4" failures="0" skipped="0" hostname="machine">
+		<testsuite name="errors (empty)" time="0.002436" disabled="0" errors="0" tests="1" failures="0" skipped="0" hostname="machine">
+			<testcase name="rejects an empty name" time="0.001744" classname="test"/>
+		</testsuite>
+		<testcase name="[001/FR-002] accepts a valid name" time="0.000273" classname="test"/>
+		<testcase name="[001/FR-003] trims spaces, tabs and/or line breaks (both ends)" time="0.000137" classname="test"/>
+		<testcase name="an older test without a link" time="0.000119" classname="test"/>
+	</testsuite>
+	<testcase name="keeps &amp;quot;João&amp;quot;, D'Ávila &amp; others > unchanged" time="0.000189" classname="test"/>
+	<testcase name="keeps &amp;quot;João&amp;quot;, D'Ávila &amp; others > unchanged" time="0.000091" classname="test"/>
+	<!-- tests 6 -->
+	<!-- suites 2 -->
+	<!-- pass 6 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 105.4768 -->
+</testsuites>

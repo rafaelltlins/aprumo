@@ -33,6 +33,10 @@ type Config struct {
 	// GoProjects lists go.mod globs (tests.go.projects). nil means "every
 	// go.mod"; an empty, non-nil list turns Go off.
 	GoProjects []string
+	// JavaScriptFiles lists globs of JavaScript and TypeScript test files
+	// (tests.javascript.files). nil means the default file names; an empty,
+	// non-nil list turns both languages off.
+	JavaScriptFiles []string
 	// TestResults lists result-file globs. nil means the default search.
 	TestResults []string
 }
@@ -45,15 +49,21 @@ type file struct {
 	Specs   *string    `yaml:"specs"`
 	Exclude *[]located `yaml:"exclude"`
 	Tests   *struct {
-		Dotnet  *language `yaml:"dotnet"`
-		Go      *language `yaml:"go"`
-		Results *[]string `yaml:"results"`
+		Dotnet     *language `yaml:"dotnet"`
+		Go         *language `yaml:"go"`
+		JavaScript *scripts  `yaml:"javascript"`
+		Results    *[]string `yaml:"results"`
 	} `yaml:"tests"`
 }
 
 // language is the section of one audited language under "tests".
 type language struct {
 	Projects *[]string `yaml:"projects"`
+}
+
+// scripts is the section of a language whose test files are selected directly.
+type scripts struct {
+	Files *[]string `yaml:"files"`
 }
 
 // Load reads the configuration at path. When required is false a missing file
@@ -121,6 +131,11 @@ func Parse(name string, data []byte) (Config, error) {
 				return Config{}, err
 			}
 		}
+		if f.Tests.JavaScript != nil {
+			if c.JavaScriptFiles, err = globs(name, "tests.javascript.files", f.Tests.JavaScript.Files); err != nil {
+				return Config{}, err
+			}
+		}
 		if c.TestResults, err = globs(name, "tests.results", f.Tests.Results); err != nil {
 			return Config{}, err
 		}
@@ -165,7 +180,7 @@ func yamlKind(s string) string {
 	switch {
 	case s == "seq" || strings.HasPrefix(s, "[]") || strings.HasPrefix(s, "*[]"):
 		return "a list"
-	case s == "map" || strings.HasPrefix(s, "struct") || strings.HasPrefix(s, "*struct") || s == "config.language":
+	case s == "map" || strings.HasPrefix(s, "struct") || strings.HasPrefix(s, "*struct") || s == "config.language" || s == "config.scripts":
 		return "a mapping"
 	case s == "str" || s == "string":
 		return "a string"

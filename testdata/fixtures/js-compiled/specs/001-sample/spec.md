@@ -1,0 +1,8 @@
+# Feature Specification: Sample
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001**: System MUST reject an empty name.
+- **FR-002**: System MUST accept a valid name.

@@ -1,5 +1,7 @@
 # Contract: Configuration File (`aprumo.yml`), version 2
 
+> Spec 004 adds the `tests.javascript` key: [config.md](../../004-javascript-adapter/contracts/config.md).
+
 Replaces [spec 001's contract](../../001-minimal-audit-cli/contracts/config.md). Optional: without
 the file, every default below applies and both languages are detected (spec 001 FR-017; this
 feature's FR-009).

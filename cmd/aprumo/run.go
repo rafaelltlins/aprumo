@@ -14,6 +14,7 @@ import (
 	"github.com/rafaelltlins/aprumo/internal/core"
 	"github.com/rafaelltlins/aprumo/internal/dotnet"
 	"github.com/rafaelltlins/aprumo/internal/golang"
+	"github.com/rafaelltlins/aprumo/internal/javascript"
 	"github.com/rafaelltlins/aprumo/internal/report"
 	"github.com/rafaelltlins/aprumo/internal/results"
 	"github.com/rafaelltlins/aprumo/internal/rules"
@@ -118,12 +119,15 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, err)
 		}
 	}
+	jsTests := &javascript.Source{Root: root, Files: cfg.JavaScriptFiles, Exclude: exclude}
 	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults, Exclude: exclude}
 
 	auditor := core.Auditor{
 		Specs:            specs,
-		Tests:            core.TestSources{dotnetTests, goTests},
+		Tests:            core.TestSources{dotnetTests, goTests, jsTests},
 		Results:          resultFiles,
+		Matchers:         []core.ResultMatcher{jsTests},
+		Entries:          resultFiles,
 		Checks:           checks(),
 		Version:          currentVersion(),
 		SupportedSpecKit: speckit.SupportedVersion,
@@ -141,7 +145,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 	}
 	if *jsonPath != "" {
 		inputs := []string{cfgFile}
-		for _, rel := range concat(specs.InputFiles(), dotnetTests.InputFiles(), goTests.InputFiles(), resultFiles.InputFiles()) {
+		for _, rel := range concat(specs.InputFiles(), dotnetTests.InputFiles(), goTests.InputFiles(), jsTests.InputFiles(), resultFiles.InputFiles()) {
 			inputs = append(inputs, filepath.Join(root, filepath.FromSlash(rel)))
 		}
 		if isInput(*jsonPath, inputs) {

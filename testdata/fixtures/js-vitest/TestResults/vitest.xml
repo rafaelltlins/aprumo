@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="5" failures="1" errors="0" time="0.0114279">
+    <testsuite name="src/name.test.ts" timestamp="2026-12-29T05:16:48.617Z" hostname="machine" tests="5" failures="1" errors="0" skipped="0" time="0.0114279">
+        <testcase classname="src/name.test.ts" name="clean (names) &gt; rejects an empty name" time="0.0030594">
+        </testcase>
+        <testcase classname="src/name.test.ts" name="clean (names) &gt; accepts a valid name" time="0.0058781">
+            <failure message="expected &apos;ANA&apos; to be &apos;Ana&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;ANA&apos; to be &apos;Ana&apos; // Object.is equality
+
+Expected: &quot;Ana&quot;
+Received: &quot;ANA&quot;
+
+ ❯ src/name.test.ts:12:34
+            </failure>
+        </testcase>
+        <testcase classname="src/name.test.ts" name="[001/FR-004] keeps &quot;accents&quot;, always" time="0.0001852">
+        </testcase>
+        <testcase classname="src/name.test.ts" name="[001/FR-004] keeps &quot;accents&quot;, always" time="0.0001542">
+        </testcase>
+        <testcase classname="src/name.test.ts" name="[001/FR-099] links to a requirement that does not exist" time="0.0001087">
+        </testcase>
+    </testsuite>
+</testsuites>

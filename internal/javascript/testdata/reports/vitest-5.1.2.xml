@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="11" failures="1" errors="0" time="0.0161674">
+    <testsuite name="src/orders.test.ts" timestamp="2026-12-29T04:30:04.034Z" hostname="machine" tests="10" failures="1" errors="0" skipped="2" time="0.0123984">
+        <testcase classname="src/orders.test.ts" name="orders &gt; totals (net/gross) &gt; adds, then rounds" time="0.002129">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; totals (net/gross) &gt; a &gt; b keeps order" time="0.0001841">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; accepts &quot;quoted&quot; &amp; &apos;single&apos; &lt;names&gt;" time="0.0001187">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; line one
+line two" time="0.0002675">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; fails on purpose" time="0.0064174">
+            <failure message="expected 1 to be 2 // Object.is equality" type="AssertionError">
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/orders.test.ts:10:44
+            </failure>
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; skipped" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; to do" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="orders &gt; expected to fail" time="0.0007638">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="preço válido" time="0.0001738">
+        </testcase>
+        <testcase classname="src/orders.test.ts" name="same title" time="0.0001169">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/other.test.ts" timestamp="2026-12-29T04:30:04.041Z" hostname="machine" tests="1" failures="0" errors="0" skipped="0" time="0.003769">
+        <testcase classname="src/other.test.ts" name="same title" time="0.0018313">
+        </testcase>
+    </testsuite>
+</testsuites>

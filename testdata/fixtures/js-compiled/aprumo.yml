@@ -1,0 +1,4 @@
+# The tests run from dist, which is a copy: only the TypeScript files are audited.
+exclude: [dist]
+tests:
+  results: [TestResults/compiled.xml]

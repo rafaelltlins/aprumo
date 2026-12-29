@@ -1,0 +1,10 @@
+Aprumo test — Spec Kit 1.5.0 (detected: 1.5.0)
+
+requirement-without-test (0)
+
+orphan-test (0)
+
+task-done-without-passing-test (1)
+  specs/001-sample/tasks.md:3  001/T001  Task 001/T001 "Reject empty names" is done, but 001/FR-001 has no passing test. Result of "src/name.test.js > clean > rejects an empty name" (src/name.test.js:3) not used: the report was written with jest-junit's default settings; set classNameTemplate "{classname}", titleTemplate "{title}", ancestorSeparator " > " and addFileAttribute "true".
+
+Result: 1 findings (requirement-without-test: 0, orphan-test: 0, task-done-without-passing-test: 1)

@@ -1,0 +1,4 @@
+# The same tests, run with --enable-source-maps.
+exclude: [dist]
+tests:
+  results: [TestResults/source-maps.xml]

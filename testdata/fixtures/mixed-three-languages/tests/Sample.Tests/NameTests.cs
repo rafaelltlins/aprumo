@@ -1,0 +1,10 @@
+using Xunit;
+
+namespace Sample.Tests;
+
+public class NameTests
+{
+    [Fact]
+    [Trait("Spec", "001/FR-001")]
+    public void Rejects_empty_name() { }
+}
