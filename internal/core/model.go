@@ -135,7 +135,7 @@ type Finding struct {
 	// Description is the subject's own text when the artifact has one (a task's
 	// description without its [P]/[USn]/[FR-NNN] markers); empty otherwise.
 	Description string
-	Message     string // one English sentence built only from the fields above
+	Message     string // one English sentence built from the fields above; a task finding may add reasons (UnusedResult)
 }
 
 // SpecKitInfo records the supported and the detected Spec Kit versions.

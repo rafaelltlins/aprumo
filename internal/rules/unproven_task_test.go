@@ -114,3 +114,50 @@ func TestUnprovenTaskDescriptionAndMessage(t *testing.T) {
 		t.Errorf("messages = %q, want %q", []string{got[0].Message, got[1].Message}, want)
 	}
 }
+
+// Spec: 004/FR-014
+// Spec: 004/FR-018
+func TestUnprovenTaskReasons(t *testing.T) {
+	reqs := []core.Requirement{req("001", "FR-001", 7), req("001", "FR-002", 8)}
+	tests := []core.Test{ // sorted by name, as TestSources returns them
+		linked("a", "001/FR-001"),
+		linked("b", "001/FR-002", "001/FR-001"),
+		linked("c", "001/FR-002"),
+		linked("d", "001/FR-099"),
+	}
+	unused := []core.UnusedResult{
+		{Test: "a", Reason: "Same."},
+		{Test: "b", Reason: "First of b."},
+		{Test: "b", Reason: "Second of b."},
+		{Test: "c", Reason: "Same."},
+		{Test: "d", Reason: "Other requirement."},
+	}
+	for _, c := range []struct {
+		name   string
+		cites  []string
+		unused []core.UnusedResult
+		result []core.TestResult
+		want   string
+	}{
+		{"no reasons", []string{"FR-001"}, nil, nil, `Task 001/T001 "Do" is done, but 001/FR-001 has no passing test.`},
+		{"in test order, equal ones once", []string{"FR-001", "FR-002"}, unused, nil,
+			`Task 001/T001 "Do" is done, but 001/FR-001, 001/FR-002 have no passing test. Same. First of b. Second of b.`},
+		{"tests of other requirements do not count", []string{"FR-002"}, unused, nil,
+			`Task 001/T001 "Do" is done, but 001/FR-002 has no passing test. First of b. Second of b. Same.`},
+		{"a test without a reason next to one with it", []string{"FR-001"}, unused[:1], []core.TestResult{result("b", core.OutcomeFailed)},
+			`Task 001/T001 "Do" is done, but 001/FR-001 has no passing test. Same.`},
+		{"proven by another test", []string{"FR-001"}, unused[:1], []core.TestResult{result("b", core.OutcomePassed)}, ""},
+	} {
+		in := core.Input{
+			Features: []core.Feature{{Key: "001", Requirements: reqs, Tasks: []core.Task{task("T001", true, "Do", c.cites...)}}},
+			Tests:    tests, Results: c.result, Unused: c.unused,
+		}
+		got := ""
+		for _, f := range (UnprovenTask{}).Check(in) {
+			got += f.Message
+		}
+		if got != c.want {
+			t.Errorf("%s:\n got %s\nwant %s", c.name, got, c.want)
+		}
+	}
+}

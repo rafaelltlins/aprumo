@@ -130,18 +130,18 @@ js-repeated-title-other-file, js-hidden-parent and js-no-result report the done 
 
 ### Tests for User Story 3
 
-- [ ] T027 [P] [US3] [FR-006] [FR-007] [FR-019] Write failing tests in internal/javascript/scanner_test.go and internal/javascript/source_test.go: run-time titles of tests and groups, placeholders with `.each` and `.for`, links on groups, hooks, helpers, `import` lines and subtests in both forms, comments inside a test's body that are ignored, close values that are ignored there, and the first error in path and line order
-- [ ] T028 [P] [US3] [FR-011] [FR-013] [FR-014] Write failing matcher tests in internal/javascript/match_test.go: relative and foreign absolute paths that mean one or several files, excluded and unselected files as candidates, titles deciding between readable candidates, an exact path that is not preferred, a drive letter in another case, and each reason of J6 except the Jest and marked-test ones, including the shared sentence when no report has JavaScript results
-- [ ] T029 [P] [US3] [FR-014] [FR-018] Write failing rule tests in internal/rules/unproven_task_test.go: reasons in test order, equal reasons printed once, requirements that also have tests without reasons, no language name in the rule's own text, and a byte-identical message without unused results
-- [ ] T030 [P] [US3] Create the fixtures js-runtime-title, js-repeated-title, js-repeated-title-files, js-link-on-group, js-hidden-parent, js-compiled (with and without source maps), js-repeated-title-other-file and js-no-result in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 7–11, 17, 22 and 23). Add an exception for the `dist/` folder of js-compiled to .gitignore, as for the existing `bin/` fixtures, and confirm with `git status` that its files are listed
-- [ ] T031 [US3] [FR-006] [FR-007] [FR-011] [FR-013] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
+- [X] T027 [P] [US3] [FR-006] [FR-007] [FR-019] Write failing tests in internal/javascript/scanner_test.go and internal/javascript/source_test.go: run-time titles of tests and groups, placeholders with `.each` and `.for`, links on groups, hooks, helpers, `import` lines and subtests in both forms, comments inside a test's body that are ignored, close values that are ignored there, and the first error in path and line order
+- [X] T028 [P] [US3] [FR-011] [FR-013] [FR-014] Write failing matcher tests in internal/javascript/match_test.go: relative and foreign absolute paths that mean one or several files, excluded and unselected files as candidates, titles deciding between readable candidates, an exact path that is not preferred, a drive letter in another case, and each reason of J6 except the Jest and marked-test ones, including the shared sentence when no report has JavaScript results
+- [X] T029 [P] [US3] [FR-014] [FR-018] Write failing rule tests in internal/rules/unproven_task_test.go: reasons in test order, equal reasons printed once, requirements that also have tests without reasons, no language name in the rule's own text, and a byte-identical message without unused results
+- [X] T030 [P] [US3] Create the fixtures js-runtime-title, js-repeated-title, js-repeated-title-files, js-link-on-group, js-hidden-parent, js-compiled (with and without source maps), js-repeated-title-other-file and js-no-result in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 7–11, 17, 22 and 23). Add an exception for the `dist/` folder of js-compiled to .gitignore, as for the existing `bin/` fixtures, and confirm with `git status` that its files are listed
+- [X] T031 [US3] [FR-006] [FR-007] [FR-011] [FR-013] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 3
 
-- [ ] T032 [US3] [FR-006] [FR-007] Implement the errors of J2 in internal/javascript/scanner.go, naming what the link is on and the way out
-- [ ] T033 [US3] [FR-019] Report the first error in path and line order in internal/javascript/source.go; make T027 pass
-- [ ] T034 [US3] [FR-011] [FR-013] [FR-014] Implement file candidates (R8, rule 2) and the unused results with their reasons (data-model.md → UnusedResult.Test, UnusedResult.Reason) in internal/javascript/match.go; make T028 pass
-- [ ] T035 [US3] [FR-014] Append the reasons to the message in internal/rules/unproven_task.go, printing equal ones once and knowing no language (constitution, Principle V); make T029 and T031 pass
+- [X] T032 [US3] [FR-006] [FR-007] Implement the errors of J2 in internal/javascript/scanner.go, naming what the link is on and the way out
+- [X] T033 [US3] [FR-019] Report the first error in path and line order in internal/javascript/source.go; make T027 pass
+- [X] T034 [US3] [FR-011] [FR-013] [FR-014] Implement file candidates (R8, rule 2) and the unused results with their reasons (data-model.md → UnusedResult.Test, UnusedResult.Reason) in internal/javascript/match.go; make T028 pass
+- [X] T035 [US3] [FR-014] Append the reasons to the message in internal/rules/unproven_task.go, printing equal ones once and knowing no language (constitution, Principle V); make T029 and T031 pass
 
 **Checkpoint**: quickstart.md scenarios 7–11, 17, 22 and 23 pass
 

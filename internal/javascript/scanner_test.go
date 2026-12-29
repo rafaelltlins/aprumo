@@ -172,10 +172,6 @@ func TestScanLinks(t *testing.T) {
 		{"commented-out variant", "// Spec: 001/FR-001\n//   await it.only('old', () => {\n// })\n// Spec: 001/FR-002\ntest('a', f)", `5 test "a" 001/FR-002`},
 		{"prose that starts with a test name", "// Spec: 001/FR-001\n// test. All of it\n// it works\ntest('a', f)", `4 test "a" 001/FR-001`},
 		{"prose with a bracket", "// Spec: 001/FR-001\n// it (the parser) works\ntest('a', f)", `3 test "a" 001/FR-001`},
-		{"another statement first", "// Spec: 001/FR-001\nconst x = 1\ntest('a', f)", `3 test "a"`},
-		{"a function first", "// Spec: 001/FR-001\nfunction x() {}\ntest('a', f)", `3 test "a"`},
-		{"an object first", "// Spec: 001/FR-001\nx = { a: 1 }\ntest('a', f)", `3 test "a"`},
-		{"a call first", "// Spec: 001/FR-001\nx(() => {}); test('a', f)", `2 test "a"`},
 		{"text in a string", "x = `\n// Spec: 001/FR-001\n`\ntest('a', f)", `4 test "a"`},
 	} {
 		checkScan(t, c.name, ".js", c.src, c.want)
@@ -206,5 +202,93 @@ func TestScanTitlesTooLong(t *testing.T) {
 	src := "describe('" + strings.Repeat("a", 1<<20) + "', () => {" + strings.Repeat("it('b', f);", 100) + "})"
 	if _, err := scan("a.test.js", src, ".js"); err == nil || !strings.Contains(err.Error(), "too long") {
 		t.Errorf("error = %v", err)
+	}
+}
+
+func checkScanError(t *testing.T, name, src, want string) {
+	t.Helper()
+	calls, err := scan("a.test.ts", src, ".ts")
+	if err == nil {
+		t.Errorf("%s: no error, calls:\n%s", name, show(calls))
+	} else if err.Error() != want {
+		t.Errorf("%s:\n got %s\nwant %s", name, err, want)
+	}
+}
+
+// Spec: 004/FR-006
+func TestScanLinkedTestsNeedFixedTitles(t *testing.T) {
+	const own = ": a linked test needs a fixed title; this title is built at run time"
+	for _, c := range []struct{ name, src, want string }{
+		{"comment", "// Spec: 001/FR-001\ntest(`a ${x}`, f)", "2" + own},
+		{"title", "\ntest(`[001/FR-001] a ${x}`, f)", "2" + own},
+		{"title, after the variable part", "test(`${x} [001/FR-001]`, f)", "1" + own},
+		{"title joined with a name", "test('[001/FR-001] ' + x, f)", "1" + own},
+		{"title changed by a call", "test('[001/FR-001] a'.trim(), f)", "1" + own},
+		{"constant", "// Spec: 001/FR-001\ntest(NAME, f)", "2" + own},
+		{"malformed link", "test(`[FR-001] ${x}`, f)", "1" + own},
+		{"table", "// Spec: 001/FR-001\ntest.each([1])('adds %i', f)", "2" + own},
+		{"table with for", "// Spec: 001/FR-001\ntest.for([1])('adds $a', f)", "2" + own},
+		{"group", "\ndescribe(x, () => {\n  describe('b', () => {\n    test('[001/FR-001] a', f)\n  })\n})",
+			"2: a linked test needs a fixed title; the title of this group, around the linked test on line 4, is built at run time"},
+		{"group over a table", "describe.each([1])('%s', () => {\n  // Spec: 001/FR-001\n  test('a', f)\n})",
+			"1: a linked test needs a fixed title; the title of this group, around the linked test on line 3, is built at run time"},
+	} {
+		checkScanError(t, c.name, c.src, c.want)
+	}
+	checkScan(t, "a table with a fixed title", ".js", "test.each([1])('[001/FR-001] a', f)", `1 test "[001/FR-001] a" 001/FR-001`)
+	checkScan(t, "link text outside the title", ".js", "test(`a ${b('[001/FR-001]')}`, () => '[001/FR-001]')", `1 test "?"`)
+}
+
+// Spec: 004/FR-007
+func TestScanMisplacedLinks(t *testing.T) {
+	const (
+		places  = ", which is not a test; links go right above a test or in its title"
+		subtest = "a subtest; link the test that contains it, or use a group of tests"
+		link    = "// Spec: 001/FR-001\n"
+	)
+	for _, c := range []struct{ name, src, want string }{
+		{"group", "\n" + link + "describe('a', f)", `2: "// Spec:" is on describe` + places},
+		{"group with a modifier", link + "describe.only('a', f)", `1: "// Spec:" is on describe.only` + places},
+		{"group title", "suite('[001/FR-001] a', f)", `1: "[001/FR-001]" is in the title of suite` + places},
+		{"run-time group title", "describe(`[001/FR-001] ${x}`, f)", `1: "[001/FR-001]" is in the title of describe` + places},
+		{"hook", link + "beforeEach(() => {})", `1: "// Spec:" is on beforeEach` + places},
+		{"hook of test", link + "test.before(() => {})", `1: "// Spec:" is on test.before` + places},
+		{"hook in a group", "describe('g', () => {\n" + link + "  beforeEach(f)\n})", `2: "// Spec:" is on beforeEach` + places},
+		{"helper", link + "function check() { test('a', f) }", `1: "// Spec:" is on function` + places},
+		{"import", link + "import x from 'x'", `1: "// Spec:" is on import` + places},
+		{"after a test", "test('a', f)\n" + link + "const x = 1", `2: "// Spec:" is on const` + places},
+		{"other statement", link + "[1].forEach(f)", `1: "// Spec:" is on a statement` + places},
+		{"object before a test", link + "x = { a: 1 }\ntest('a', f)", `1: "// Spec:" is on x` + places},
+		{"call before a test", link + "x.y(() => {}); test('a', f)", `1: "// Spec:" is on x.y` + places},
+		{"subtest comment", "test('a', async (t) => {\n" + link + "await t.test('b', f)\n})", `2: "// Spec:" is on ` + subtest},
+		{"subtest title", "test('a', (t) => {\n  t.test('[001/FR-001] b', f)\n})", `2: "[001/FR-001]" is in the title of ` + subtest},
+		{"test inside a test", "test('a', () => {\n" + link + "it('b', f)\n})", `2: "// Spec:" is on ` + subtest},
+		{"first by line", "describe('[001/FR-002] b', () => {\n" + link + "x()\n})\n// Spec: 001/FR-001\ntest(x, f)", `1: "[001/FR-002]" is in the title of describe` + places},
+		{"mismatch before a misplaced link", link + "test('[001/FR-002] a', f)\n" + link + "x()",
+			"2: the comment links to 001/FR-001 but the title links to 001/FR-002; make both equal or keep only one"},
+	} {
+		checkScanError(t, c.name, c.src, c.want)
+	}
+
+	for name, src := range map[string]string{
+		"close value on a group":        "// Spec: FR-001\ndescribe('[FR-001] a', f)",
+		"close value on a statement":    "// Spec: 001\nx()",
+		"close value on a subtest":      "test('a', (t) => {\n// Spec: FR-001\nt.test('[FR-1] b', f)\n})",
+		"statement in a test's body":    "test('a', () => {\n" + link + "check()\n})",
+		"end of a group":                "describe('a', () => {\n" + link + "})",
+		"end of the file":               link,
+		"blank line below":              link + "\ndescribe('a', f)",
+		"commented-out test on a group": link + "// test('a', f)\ndescribe('a', f)",
+		"text in a test's body":         "test('a', () => { x('[001/FR-001]') })",
+	} {
+		calls, err := scan("a.test.ts", src, ".ts")
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		for _, c := range calls {
+			if len(c.links) != 0 {
+				t.Errorf("%s: links %v", name, c.links)
+			}
+		}
 	}
 }

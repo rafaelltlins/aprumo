@@ -65,8 +65,16 @@ Run in the fixture's folder, with the report renamed to the file listed.
 | `js-malformed-link/TestResults/node.xml` | Node 22.24.0 | F |
 | `js-commented-out/TestResults/node.xml` | Node 22.24.0 | F |
 | `js-adoption/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-repeated-title/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-repeated-title-files/TestResults/node.xml` | Node 24.24.0 | F |
+| `js-hidden-parent/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-repeated-title-other-file/TestResults/node.xml` | Node 22.24.0 | F with `tests/checks.mjs` as the only file |
+| `js-no-result/TestResults/node.xml` | Node 22.24.0 | F, when the second test was called `accepts a name` |
+| `js-compiled/TestResults/compiled.xml` | Node 24.24.0 | F with `"dist/**/*.test.js"`, after `tsc -p .` (TypeScript 5.9.3) |
+| `js-compiled/TestResults/source-maps.xml` | Node 24.24.0 | the same, with `--enable-source-maps` |
 
-`js-link-mismatch` has no report: its audit stops before reading results.
+`js-link-mismatch`, `js-runtime-title` and `js-link-on-group` have no report: their audits stop
+before reading results.
 
 ```sh
 # F

@@ -19,6 +19,7 @@ const (
 	tokString                        // text is the raw content, without quotes
 	tokTemplate                      // a template without substitutions; text is the raw content
 	tokTemplateHead                  // start of a template with substitutions
+	tokTemplateText                  // raw text of such a template, between substitutions; left out when empty
 	tokTemplateTail                  // end of a template with substitutions
 	tokNumber
 	tokRegex
@@ -299,6 +300,7 @@ func (l *lexer) templateText() {
 		case l.src[i] == '`':
 			f := l.top()
 			if f.flag {
+				l.templatePart(i)
 				l.advance(i + 1)
 				l.add(tokTemplateTail, "", l.line, true)
 			} else {
@@ -312,12 +314,20 @@ func (l *lexer) templateText() {
 			return
 		case l.src[i] == '$' && i+1 < len(l.src) && l.src[i+1] == '{':
 			l.stack[len(l.stack)-1].flag = true
+			l.templatePart(i)
 			l.advance(i + 1)
 			l.openSubst()
 			return
 		}
 	}
 	l.advance(len(l.src))
+}
+
+// templatePart records the template text between l.i and end.
+func (l *lexer) templatePart(end int) {
+	if end > l.i {
+		l.add(tokTemplateText, l.src[l.i:end], l.line, false)
+	}
 }
 
 // openSubst starts code inside a template or JSX; l.i is at the "{".

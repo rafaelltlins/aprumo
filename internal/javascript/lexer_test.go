@@ -16,6 +16,8 @@ func dump(toks []token) string {
 			out[i] = "`" + t.text + "`"
 		case tokTemplateHead:
 			out[i] = "`{"
+		case tokTemplateText:
+			out[i] = "~" + t.text
 		case tokTemplateTail:
 			out[i] = "}`"
 		case tokRegex:
@@ -36,7 +38,7 @@ func TestLexerHardCases(t *testing.T) {
 		{"string over two lines", ".js", "f('a\\\nb', 1)", "f ( 'a\\\nb' , 1 )"},
 		{"string over two CRLF lines", ".js", "f('a\\\r\nb', 1)", "f ( 'a\\\r\nb' , 1 )"},
 		{"plain template", ".js", "f(`a 'b' $c {d}`)", "f ( `a 'b' $c {d}` )"},
-		{"nested templates", ".js", "`a${b(`c${d}`)}e` / 2", "`{ ${ b ( `{ ${ d $} }` ) $} }` / 2"},
+		{"nested templates", ".js", "`a${b(`c${d}`)}e` / 2", "`{ ~a ${ b ( `{ ~c ${ d $} }` ) $} ~e }` / 2"},
 		{"object in a substitution", ".js", "`${{a: 1}.a / 2}`", "`{ ${ { a : 1 } . a / 2 $} }`"},
 		{"escaped substitution", ".js", "`a\\${b}\\``", "`a\\${b}\\``"},
 

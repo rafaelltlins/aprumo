@@ -37,6 +37,47 @@ func TestAuditJavaScriptNode(t *testing.T) {
 // Spec: 004/FR-018
 func TestAuditJavaScriptAdoption(t *testing.T) { auditGolden(t, "js-adoption", 0) }
 
+// Spec: 004/FR-011
+// Spec: 004/FR-013
+// Spec: 004/FR-014
+func TestAuditJavaScriptUnusedResults(t *testing.T) {
+	tests := []struct {
+		fixture  string
+		wantExit int
+	}{
+		// Node 22 names no files: the finding names the other test.
+		{"js-repeated-title", 1},
+		// The same tests with Node 24: each file has its own result.
+		{"js-repeated-title-files", 0},
+		// A file that is not a test file has the same titles and passed.
+		{"js-repeated-title-other-file", 1},
+		// The report shows only the subtests of the linked test.
+		{"js-hidden-parent", 1},
+		// The test was renamed after the report was written.
+		{"js-no-result", 1},
+		// The report names dist/tests/name.test.js.
+		{"js-compiled", 1},
+	}
+	for _, tc := range tests {
+		t.Run(tc.fixture, func(t *testing.T) { auditGolden(t, tc.fixture, tc.wantExit) })
+	}
+
+	// With source maps the report names the TypeScript file.
+	r := runArgs("audit", "--config", filepath.Join(fixture("js-compiled"), "source-maps.yml"), fixture("js-compiled"))
+	if r.code != 0 {
+		t.Errorf("with source maps: %+v, want exit 0", r)
+	}
+}
+
+// Spec: 004/FR-006
+// Spec: 004/FR-007
+func TestAuditJavaScriptLinkErrors(t *testing.T) {
+	wantFailure(t, runArgs("audit", fixture("js-runtime-title")),
+		"tests/name.test.mjs:8: a linked test needs a fixed title; this title is built at run time")
+	wantFailure(t, runArgs("audit", fixture("js-link-on-group")),
+		`tests/name.test.mjs:3: "// Spec:" is on describe, which is not a test`)
+}
+
 // Spec: 004/FR-020
 func TestAuditJavaScriptLinkMismatch(t *testing.T) {
 	r := runArgs("audit", fixture("js-link-mismatch"))

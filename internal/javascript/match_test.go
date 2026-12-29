@@ -217,3 +217,109 @@ func TestMatchIgnoresOtherReports(t *testing.T) {
 		expect(t, name, match(t, s, entriesOf(t, xml, s.Root)))
 	}
 }
+
+// reasons returns the unused results as "<test>: <sentence>" lines.
+func reasons(t *testing.T, s *Source, entries []core.ReportEntry) []string {
+	t.Helper()
+	if _, err := s.Tests(); err != nil {
+		t.Fatal(err)
+	}
+	_, unused := s.Match(entries)
+	var out []string
+	for _, u := range unused {
+		out = append(out, u.Test+": "+u.Reason)
+	}
+	return out
+}
+
+func fileCase(title, file string) string {
+	return fmt.Sprintf(`<testsuites><testcase name="%s" classname="test" file="%s"/></testsuites>`, title, file)
+}
+
+const linkedA = "// Spec: 001/FR-001\ntest('a', f)"
+
+// Spec: 004/FR-011
+// Spec: 004/FR-013
+func TestMatchPathsThatCanMeanSeveralFiles(t *testing.T) {
+	const pass = ": passed"
+	for name, c := range map[string]struct {
+		files map[string]string
+		path  string
+		want  []string
+	}{
+		"relative, one file":             {map[string]string{"p/src/a.test.js": linkedA}, "src/a.test.js", []string{"p/src/a.test.js > a" + pass}},
+		"relative with backslashes":      {map[string]string{"p/src/a.test.js": linkedA}, `src\a.test.js`, []string{"p/src/a.test.js > a" + pass}},
+		"relative to a neighbor folder":  {map[string]string{"p/src/a.test.js": linkedA}, "../src/a.test.js", []string{"p/src/a.test.js > a" + pass}},
+		"part of a folder name":          {map[string]string{"p/mysrc/a.test.js": linkedA}, "src/a.test.js", nil},
+		"another machine":                {map[string]string{"src/a.test.js": linkedA}, "/ci/work/src/a.test.js", []string{"src/a.test.js > a" + pass}},
+		"another Windows machine":        {map[string]string{"src/a.test.js": linkedA}, `E:\ci\src\a.test.js`, []string{"src/a.test.js > a" + pass}},
+		"another machine, two files":     {map[string]string{"src/a.test.js": linkedA, "p/src/a.test.js": linkedA}, "/ci/p/src/a.test.js", nil},
+		"titles decide":                  {map[string]string{"p/a.test.js": linkedA, "q/a.test.js": "test('b', f)"}, "a.test.js", []string{"p/a.test.js > a" + pass}},
+		"both have the titles":           {map[string]string{"p/a.test.js": linkedA, "q/a.test.js": "test('a', f)"}, "a.test.js", nil},
+		"an exact path is not preferred": {map[string]string{"a.test.js": linkedA, "q/a.test.js": "test('a', f)"}, "a.test.js", nil},
+		"exact, and titles decide":       {map[string]string{"a.test.js": "test('b', f)", "q/a.test.js": linkedA}, "a.test.js", []string{"q/a.test.js > a" + pass}},
+		"excluded candidate":             {map[string]string{"p/a.test.js": linkedA, "skip/a.test.js": "test('b', f)"}, "a.test.js", nil},
+		"candidate that cannot be read":  {map[string]string{"p/a.test.js": linkedA, "q/a.test.js": "test('b', f"}, "a.test.js", nil},
+		"never searched folder":          {map[string]string{"p/a.test.js": linkedA, "node_modules/a.test.js": "test('a', f)"}, "a.test.js", []string{"p/a.test.js > a" + pass}},
+		"file under another name":        {map[string]string{"__tests__/a.js": linkedA, "lib/a.js": "test('b', f)"}, "a.js", []string{"__tests__/a.js > a" + pass}},
+		"same, with the titles in both":  {map[string]string{"__tests__/a.js": linkedA, "lib/a.js": "test('a', f)"}, "a.js", nil},
+	} {
+		s := repo(t, c.files)
+		s.Exclude, _ = core.NewExclusion([]string{"skip"})
+		entries := entriesOf(t, fileCase("a", c.path), s.Root)
+		expect(t, name, match(t, s, entries), c.want...)
+		if got := reasons(t, s, entries); (len(got) == 0) != (len(c.want) > 0) {
+			t.Errorf("%s: reasons %v", name, got)
+		}
+	}
+}
+
+// Spec: 004/FR-013
+// Spec: 004/FR-014
+func TestMatchReasons(t *testing.T) {
+	const (
+		of     = `a.test.js > a: Result of "a.test.js > a" (a.test.js:2) not used: `
+		noFile = "has a test with the same titles and the report does not name files; rename one of them or use Node 24.11.1 or later."
+		notOne = ", which is not read as a test file; if it was compiled from this test, compile with source maps and run Node with --enable-source-maps."
+		hidden = "the report shows only its subtests, not its own outcome; use a group of tests, each with its own link."
+		none   = "No report has results of JavaScript or TypeScript tests; run them with the JUnit report settings that Aprumo documents for the test runner."
+	)
+	parent := `<testsuites><testsuite name="a"><testcase name="s" classname="test"%s/></testsuite></testsuites>`
+	for _, c := range []struct {
+		name  string
+		files map[string]string
+		xml   string
+		want  []string
+	}{
+		{"passed", nil, nodeCase("a"), nil},
+		{"failed", nil, `<testsuites><testcase name="a" classname="test"><failure/></testcase></testsuites>`, nil},
+		{"repeated titles", map[string]string{"c.test.js": "test('a', f)", "b.mjs": "\ntest('a', f)"}, nodeCase("a"), []string{of + "b.mjs:2 " + noFile}},
+		{"ambiguous file", map[string]string{"q/a.test.js": "test('a', f)", "r/a.test.js": ""}, fileCase("a", "a.test.js"),
+			[]string{of + `the path "a.test.js" in the report can mean a.test.js or q/a.test.js; use a report with absolute paths or give the tests different titles.`}},
+		{"compiled file", nil, fileCase("a", "/repo/dist/a.test.js"), []string{of + "the report names dist/a.test.js" + notOne}},
+		{"file outside the repository", nil, fileCase("a", "/x/b.js"), []string{of + "the report names /x/b.js" + notOne}},
+		{"file with another name", map[string]string{"b.mjs": "test('a', f)"}, fileCase("a", "/repo/b.mjs"), []string{of + "the report names b.mjs" + notOne}},
+		{"another test file has it too", map[string]string{"b.test.js": "test('a', f)"}, fileCase("a", "/repo/b.test.js"),
+			[]string{`a.test.js > a: No result of "a.test.js > a" (a.test.js:2) was found in any report; run the tests again, with the report settings that Aprumo documents for the test runner.`}},
+		{"hidden by subtests", nil, fmt.Sprintf(parent, ""), []string{of + hidden}},
+		{"hidden by subtests, with a file", nil, fmt.Sprintf(parent, ` file="/repo/a.test.js"`), []string{of + hidden}},
+		{"no result", nil, nodeCase("b"), []string{`a.test.js > a: No result of "a.test.js > a" (a.test.js:2) was found in any report; run the tests again, with the report settings that Aprumo documents for the test runner.`}},
+		{"another file's group", nil, fmt.Sprintf(parent, ` file="/repo/b.test.js"`), []string{`a.test.js > a: No result of "a.test.js > a" (a.test.js:2) was found in any report; run the tests again, with the report settings that Aprumo documents for the test runner.`}},
+		{"no JavaScript results", map[string]string{"b.test.js": "test('[001/FR-001] b', f)"}, `<testsuites><testsuite name="a"><testcase name="s" classname="App.Tests"/></testsuite></testsuites>`,
+			[]string{"a.test.js > a: " + none, "b.test.js > [001/FR-001] b: " + none}},
+	} {
+		files := map[string]string{"a.test.js": linkedA}
+		for k, v := range c.files {
+			files[k] = v
+		}
+		s := repo(t, files)
+		expect(t, c.name, reasons(t, s, entriesOf(t, c.xml, s.Root)), c.want...)
+	}
+
+	// Several reasons for one test, sorted; a usable result makes them pointless.
+	s := repo(t, map[string]string{"a.test.js": linkedA})
+	entries := append(entriesOf(t, fileCase("a", "/repo/x.js"), s.Root), entriesOf(t, fmt.Sprintf(parent, ""), s.Root)...)
+	entries = append(entries, entries...)
+	expect(t, "two reasons", reasons(t, s, entries), of+"the report names x.js"+notOne, of+hidden)
+	expect(t, "and a usable result", reasons(t, s, append(entries, entriesOf(t, nodeCase("a"), s.Root)...)))
+}

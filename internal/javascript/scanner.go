@@ -1,6 +1,7 @@
 package javascript
 
 import (
+	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
@@ -57,7 +58,9 @@ type call struct {
 	fixed  bool // every title of the path is fixed text
 	links  []core.Link
 
-	at      int // index of the token with the called name
+	at      int   // index of the token with the called name
+	end     int   // index of the ")" that ends its arguments
+	unfixed *call // the call of the path whose title is built at run time; nil when fixed
 	comment []declared
 	title   []declared
 }
@@ -70,7 +73,8 @@ type scanner struct {
 	// end; and for a "<", of the ">" that may close it as type arguments.
 	pair   []int
 	calls  []*call
-	titles int // bytes of joined titles so far
+	titles int        // bytes of joined titles so far
+	err    *lineError // the problem on the earliest line so far
 }
 
 // scan returns the test, group and subtest calls of a file, in source order.
@@ -86,15 +90,82 @@ func scan(rel, src, ext string) ([]*call, error) {
 	}
 	s.attachComments(lx.comments)
 	for _, c := range s.calls {
-		if c.kind != kindTest {
-			continue
-		}
-		var mismatch string
-		if c.links, mismatch = joinForms(c.comment, c.title); mismatch != "" {
-			return nil, &lineError{c.line, mismatch}
-		}
+		s.checkLinks(c)
+	}
+	if s.err != nil {
+		return nil, s.err
 	}
 	return s.calls, nil
+}
+
+// fail records a problem; the one on the earliest line is reported.
+func (s *scanner) fail(line int, msg string) {
+	if s.err == nil || line < s.err.line {
+		s.err = &lineError{line, msg}
+	}
+}
+
+// checkLinks joins the two link forms of a test, and refuses links on calls
+// that cannot carry them (contracts/conventions.md, J2). Malformed links are
+// only refused on tests, where they are reported as orphan tests.
+func (s *scanner) checkLinks(c *call) {
+	if c.kind != kindTest {
+		if d := firstValid(c.title); d != nil {
+			s.fail(d.link.Where.Line, s.misplaced(`"[`+d.link.Raw+`]" is in the title of `, c))
+		}
+		if d := firstValid(c.comment); d != nil {
+			s.fail(d.link.Where.Line, s.misplaced(`"// Spec:" is on `, c))
+		}
+		return
+	}
+	if len(c.comment)+len(c.title) == 0 {
+		return
+	}
+	switch u := c.unfixed; {
+	case u == c:
+		s.fail(c.line, "a linked test needs a fixed title; this title is built at run time")
+		return
+	case u != nil:
+		s.fail(u.line, fmt.Sprintf("a linked test needs a fixed title; the title of this group, around the linked test on line %d, is built at run time", c.line))
+		return
+	}
+	links, mismatch := joinForms(c.comment, c.title)
+	if mismatch != "" {
+		s.fail(c.line, mismatch)
+	}
+	c.links = links
+}
+
+// linkPlaces ends the messages about a link in the wrong place.
+const linkPlaces = "; links go right above a test or in its title"
+
+func (s *scanner) misplaced(start string, c *call) string {
+	if c.kind == kindSubtest {
+		return start + "a subtest; link the test that contains it, or use a group of tests"
+	}
+	return start + s.nameAt(c.at) + ", which is not a test" + linkPlaces
+}
+
+// nameAt returns the name at token i with its members: "describe.only".
+func (s *scanner) nameAt(i int) string {
+	if s.toks[i].kind != tokIdent {
+		return "a statement"
+	}
+	name := s.toks[i].text
+	for n := 0; n < 3 && s.is(i+1, ".") && i+2 < len(s.toks) && s.toks[i+2].kind == tokIdent; n++ {
+		i += 2
+		name += "." + s.toks[i].text
+	}
+	return name
+}
+
+func firstValid(ds []declared) *declared {
+	for i := range ds {
+		if ds[i].link.Key != "" {
+			return &ds[i]
+		}
+	}
+	return nil
 }
 
 // pairs matches brackets, templates and type arguments. The lexer has already
@@ -156,7 +227,7 @@ func (s *scanner) findCalls() error {
 		if !ok {
 			continue
 		}
-		c := &call{kind: kind, line: s.toks[i].line, at: i}
+		c := &call{kind: kind, line: s.toks[i].line, at: i, end: s.pair[args]}
 		if inTest {
 			c.kind = kindSubtest
 		}
@@ -164,10 +235,14 @@ func (s *scanner) findCalls() error {
 		if table && placeholderRe.MatchString(title) {
 			fixed = false
 		}
-		if fixed {
-			c.title = titleLinks(title, core.Location{Path: s.rel, Line: s.toks[args+1].line})
+		c.title = s.linksInTitle(args+1, c.end)
+		switch {
+		case parent != nil && !parent.fixed:
+			c.unfixed = parent.unfixed
+		case !fixed:
+			c.unfixed = c
 		}
-		c.fixed = fixed && (parent == nil || parent.fixed)
+		c.fixed = c.unfixed == nil
 		if c.fixed {
 			c.titles = title
 			if parent != nil {
@@ -285,6 +360,28 @@ func (s *scanner) titleAt(i, end int) (title string, ok bool) {
 	return b.String(), false
 }
 
+// linksInTitle reads the links in the text of the first argument, between
+// tokens i and end, also when the title is built at run time. A fixed title is
+// read as a whole, or as the pieces that "+" joins.
+func (s *scanner) linksInTitle(i, end int) []declared {
+	where := core.Location{Path: s.rel, Line: s.toks[i].line}
+	if title, fixed := s.titleAt(i, end); fixed {
+		return titleLinks(title, where)
+	}
+	var out []declared
+	for ; i < end && !s.is(i, ","); i++ {
+		switch t := s.toks[i]; {
+		case t.kind == tokString, t.kind == tokTemplate, t.kind == tokTemplateText:
+			var b strings.Builder
+			decode(&b, t.text, t.kind != tokString)
+			out = append(out, titleLinks(b.String(), where)...)
+		case t.is("("), t.is("["), t.is("{"), t.is("${"):
+			i = s.pair[i]
+		}
+	}
+	return out
+}
+
 // decode writes the value of a string's or template's source text to b.
 func decode(b *strings.Builder, raw string, template bool) {
 	if template {
@@ -398,7 +495,7 @@ func (s *scanner) attachComments(comments []comment) {
 	for _, c := range s.calls {
 		callAt[c.at] = c
 	}
-	next := 0
+	next, test := 0, 0 // positions in s.toks and s.calls
 	for _, b := range blocks {
 		for next < len(s.toks) && s.toks[next].line <= b.last {
 			next++
@@ -408,6 +505,18 @@ func (s *scanner) attachComments(comments []comment) {
 		}
 		if c := s.callInStatement(next, callAt, starts); c != nil {
 			c.comment = b.links
+			continue
+		}
+		// Inside a test's body only a subtest can be mistaken for a test.
+		for test < len(s.calls) && (s.calls[test].kind != kindTest || s.calls[test].end < next) {
+			test++
+		}
+		inTest := test < len(s.calls) && s.calls[test].at < next
+		if t := s.toks[next]; inTest || t.is(")") || t.is("]") || t.is("}") || t.is("$}") {
+			continue
+		}
+		if d := firstValid(b.links); d != nil {
+			s.fail(d.link.Where.Line, `"// Spec:" is on `+s.nameAt(next)+", which is not a test"+linkPlaces)
 		}
 	}
 }

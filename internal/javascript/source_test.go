@@ -158,3 +158,24 @@ func TestSourceUnlinkedTestsNeverFail(t *testing.T) {
 		t.Errorf("tests = %v, want none", got)
 	}
 }
+
+// Spec: 004/FR-019
+func TestSourceReportsTheFirstError(t *testing.T) {
+	files := map[string]string{
+		"a/b.test.js":   "\n\n// Spec: 001/FR-001\ntest(x, f)\n// Spec: 001/FR-001\ndescribe('a', f)",
+		"a.test.js":     "test('a', f)",
+		"a/c.test.js":   "// Spec: 001/FR-001\ntest('a', f",
+		"z/a.test.js":   "// Spec: 001/FR-001\nx()",
+		"a-b/z.test.js": linkedTest,
+	}
+	for i := 0; i < 5; i++ {
+		_, err := repo(t, files).Tests()
+		if err == nil || !strings.HasPrefix(err.Error(), "a/b.test.js:4: a linked test needs a fixed title") {
+			t.Fatalf("error = %v", err)
+		}
+	}
+	files["a-b/z.test.js"] = "\n// Spec: 001/FR-001\nx()"
+	if _, err := repo(t, files).Tests(); err == nil || !strings.HasPrefix(err.Error(), "a-b/z.test.js:2: ") {
+		t.Errorf("error = %v", err)
+	}
+}

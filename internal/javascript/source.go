@@ -26,7 +26,16 @@ type Source struct {
 	inputs []string // files read by the last Tests and Match calls
 	linked []core.Test
 	index  index
-	others []string // JavaScript files that are not test files, not read yet
+	// audited holds the files read as test files.
+	audited map[string]bool
+	// others holds the other JavaScript files that may be read; true once read.
+	others map[string]bool
+	// unparsed holds the files that were read but could not be parsed.
+	unparsed map[string]bool
+	// all lists every JavaScript file by name, excluded ones included. It is
+	// only filled when a report needs it.
+	all      []string
+	unlisted bool // the list is incomplete
 }
 
 // New returns a Source with the default test file names.
@@ -37,15 +46,18 @@ func (s *Source) InputFiles() []string { return s.inputs }
 
 // indexed is one test identity of one file.
 type indexed struct {
-	name   string // core.Test.Name; empty when no call with this identity has links
-	where  core.Location
-	linked bool
+	name     string        // core.Test.Name; empty when no call with this identity has links
+	where    core.Location // the first call
+	linkedAt core.Location // the first call with links
 }
+
+func (t *indexed) linked() bool { return t.name != "" }
 
 // index finds tests by file and titles. Titles are in the form compareForm gives.
 type index struct {
 	byFile map[string]map[string]*indexed
-	files  map[string][]string // titles -> the files that have them, sorted
+	files  map[string][]string   // titles -> the files that have them
+	linked map[string][]*indexed // titles -> the linked tests that have them
 }
 
 func (x *index) add(rel string, c *call) *indexed {
@@ -67,8 +79,9 @@ func (x *index) add(rel string, c *call) *indexed {
 // Tests returns the tests that carry at least one link, sorted by name. Calls
 // with the same file and titles are one test, with the links of all of them.
 func (s *Source) Tests() ([]core.Test, error) {
-	s.inputs, s.linked, s.others = nil, nil, nil
-	s.index = index{byFile: map[string]map[string]*indexed{}, files: map[string][]string{}}
+	s.inputs, s.linked, s.all, s.unlisted = nil, nil, nil, false
+	s.audited, s.others, s.unparsed = map[string]bool{}, map[string]bool{}, map[string]bool{}
+	s.index = index{byFile: map[string]map[string]*indexed{}, files: map[string][]string{}, linked: map[string][]*indexed{}}
 
 	testFiles, err := s.find()
 	if err != nil {
@@ -77,7 +90,8 @@ func (s *Source) Tests() ([]core.Test, error) {
 	byName := map[string]*core.Test{}
 	var names []string
 	for _, rel := range testFiles {
-		calls, _, err := s.read(rel)
+		s.audited[rel] = true
+		calls, err := s.read(rel)
 		if err != nil {
 			return nil, err
 		}
@@ -89,7 +103,11 @@ func (s *Source) Tests() ([]core.Test, error) {
 			if len(c.links) == 0 {
 				continue
 			}
-			t.linked, t.name = true, displayName(rel, c.titles)
+			if !t.linked() {
+				t.name, t.linkedAt = displayName(rel, c.titles), core.Location{Path: rel, Line: c.line}
+				key := compareForm(c.titles)
+				s.index.linked[key] = append(s.index.linked[key], t)
+			}
 			if prev, ok := byName[t.name]; ok {
 				prev.Links = core.DedupeLinks(append(prev.Links, c.links...))
 				continue
@@ -109,19 +127,22 @@ func (s *Source) Tests() ([]core.Test, error) {
 // JavaScript and TypeScript files for Match.
 func (s *Source) find() ([]string, error) {
 	var tests []string
-	hidden := func(rel, name string) bool { return strings.HasPrefix(name, ".") }
-	err := core.Walk{Root: s.Root, Exclude: s.Exclude, SkipDir: hidden}.Files(func(rel string) error {
+	err := core.Walk{Root: s.Root, Exclude: s.Exclude, SkipDir: isHidden}.Files(func(rel string) error {
 		switch {
 		case !extensions[path.Ext(rel)]:
 		case isTestFile(rel):
 			tests = append(tests, rel)
 		default:
-			s.others = append(s.others, rel)
+			s.others[rel] = false
 		}
 		return nil
 	})
+	sort.Strings(tests) // the first error is the first in path order
 	return tests, err
 }
+
+// isHidden prunes folders whose name starts with ".".
+func isHidden(_, name string) bool { return strings.HasPrefix(name, ".") }
 
 // isTestFile applies the default names: "*.test.<ext>", "*.spec.<ext>" and
 // every file under a __tests__ folder.
@@ -139,21 +160,22 @@ func isTestFile(rel string) bool {
 }
 
 // read returns the calls of one file. A file that cannot be parsed is an error
-// only when it holds link text; otherwise it has no calls and ok is false.
-func (s *Source) read(rel string) (calls []*call, ok bool, err error) {
+// only when it holds link text; otherwise it has no calls.
+func (s *Source) read(rel string) ([]*call, error) {
 	src, err := core.ReadText(filepath.Join(s.Root, filepath.FromSlash(rel)))
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	s.inputs = append(s.inputs, rel)
-	calls, err = scan(rel, src, path.Ext(rel))
+	calls, err := scan(rel, src, path.Ext(rel))
 	if err != nil {
+		s.unparsed[rel] = true
 		if !hasLinkText(src) {
-			return nil, false, nil
+			return nil, nil
 		}
-		return nil, false, fmt.Errorf("%s:%v", rel, err) // the error starts with its line
+		return nil, fmt.Errorf("%s:%v", rel, err) // the error starts with its line
 	}
-	return calls, true, nil
+	return calls, nil
 }
 
 // lineBreaks turns line breaks into spaces, for names shown on one line.
