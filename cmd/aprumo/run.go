@@ -119,7 +119,7 @@ func runAudit(args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, err)
 		}
 	}
-	jsTests := &javascript.Source{Root: root, Exclude: exclude}
+	jsTests := &javascript.Source{Root: root, Files: cfg.JavaScriptFiles, Exclude: exclude}
 	resultFiles := &results.Source{Root: root, Globs: cfg.TestResults, Exclude: exclude}
 
 	auditor := core.Auditor{

@@ -20,6 +20,9 @@ var extensions = map[string]bool{
 // after Tests, a core.ResultMatcher (data-model.md → Source).
 type Source struct {
 	Root string
+	// Files lists globs of test files (tests.javascript.files). nil means the
+	// default names; an empty, non-nil list turns the adapter off.
+	Files []string
 	// Exclude lists paths that are never read.
 	Exclude core.Exclusion
 
@@ -87,6 +90,9 @@ func (s *Source) Tests() ([]core.Test, error) {
 	s.audited, s.others, s.unparsed = map[string]bool{}, map[string]bool{}, map[string]bool{}
 	s.index = index{byFile: map[string]map[string]*indexed{}, files: map[string][]string{}, linked: map[string][]*indexed{}}
 
+	if s.Files != nil && len(s.Files) == 0 {
+		return nil, nil
+	}
 	testFiles, err := s.find()
 	if err != nil {
 		return nil, err
@@ -132,17 +138,35 @@ func (s *Source) Tests() ([]core.Test, error) {
 func (s *Source) find() ([]string, error) {
 	var tests []string
 	err := core.Walk{Root: s.Root, Exclude: s.Exclude, SkipDir: isHidden}.Files(func(rel string) error {
-		switch {
-		case !extensions[path.Ext(rel)]:
-		case isTestFile(rel):
+		if !extensions[path.Ext(rel)] {
+			return nil
+		}
+		selected, err := s.selects(rel)
+		if err != nil {
+			return err
+		}
+		if selected {
 			tests = append(tests, rel)
-		default:
+		} else {
 			s.others[rel] = false
 		}
 		return nil
 	})
 	sort.Strings(tests) // the first error is the first in path order
 	return tests, err
+}
+
+// selects reports whether a file with a supported extension is a test file.
+func (s *Source) selects(rel string) (bool, error) {
+	if s.Files == nil {
+		return isTestFile(rel), nil
+	}
+	for _, g := range s.Files {
+		if ok, err := core.MatchGlob(g, rel); ok || err != nil {
+			return ok, err
+		}
+	}
+	return false, nil
 }
 
 // isHidden prunes folders whose name starts with ".".

@@ -1,0 +1,4 @@
+# JavaScript is not audited; .NET and Go are still detected.
+tests:
+  javascript:
+    files: []

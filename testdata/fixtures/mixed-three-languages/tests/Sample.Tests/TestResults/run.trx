@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000000" name="fixture" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="00000000-0000-0000-0000-000000000001" testName="Rejects_empty_name" outcome="Passed" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Rejects_empty_name" id="00000000-0000-0000-0000-000000000001">
+      <TestMethod className="Sample.Tests.NameTests" name="Rejects_empty_name" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>

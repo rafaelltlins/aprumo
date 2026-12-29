@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -129,5 +130,45 @@ func TestAuditJavaScriptJSON(t *testing.T) {
 	for _, in := range []string{"tests/name.test.mjs", "name.mjs"} {
 		r := runArgs("audit", "--json", filepath.Join(fixture("js-node-clean"), filepath.FromSlash(in)), fixture("js-node-clean"))
 		wantFailure(t, r, "is an audit input")
+	}
+}
+
+// Spec: 004/FR-016
+// Spec: 004/FR-017
+func TestAuditThreeLanguages(t *testing.T) {
+	// FR-001 is covered only in .NET, FR-002 only in Go, FR-003 only in JavaScript.
+	auditGolden(t, "mixed-three-languages", 0)
+
+	r := runArgs("audit", "--config", filepath.Join(fixture("mixed-three-languages"), "js-off.yml"), fixture("mixed-three-languages"))
+	if r.code != 1 {
+		t.Fatalf("with js-off.yml: %+v, want exit 1", r)
+	}
+	golden(t, "mixed-three-languages-js-off.txt", []byte(r.stdout))
+
+	auditGolden(t, "js-custom-files", 0)
+}
+
+// A .NET or Go repository with a JavaScript front end that knows nothing about
+// Aprumo gets the same report as without it.
+//
+// Spec: 004/FR-018
+func TestAuditUnlinkedFrontEndChangesNothing(t *testing.T) {
+	for _, name := range []string{"clean", "task-failing-test", "go-drift", "mixed-dotnet-go"} {
+		root := t.TempDir()
+		if err := os.CopyFS(root, os.DirFS(fixture(name))); err != nil {
+			t.Fatal(err)
+		}
+		want := runArgs("audit", root)
+		front := filepath.Join(root, "front")
+		if err := os.CopyFS(front, os.DirFS(filepath.Join(fixture("js-adoption"), "tests", "old"))); err != nil {
+			t.Fatal(err)
+		}
+		report := filepath.Join(front, "TestResults")
+		if err := os.CopyFS(report, os.DirFS(filepath.Join(fixture("js-adoption"), "TestResults"))); err != nil {
+			t.Fatal(err)
+		}
+		if got := runArgs("audit", root); got != want || strings.Contains(want.stderr, "error") {
+			t.Errorf("%s:\n got %+v\nwant %+v", name, got, want)
+		}
 	}
 }

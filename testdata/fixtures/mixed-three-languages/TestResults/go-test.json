@@ -1,0 +1,4 @@
+{"Action":"start","Package":"example.com/mixed/name"}
+{"Action":"run","Package":"example.com/mixed/name","Test":"TestAccepts"}
+{"Action":"pass","Package":"example.com/mixed/name","Test":"TestAccepts","Elapsed":0}
+{"Action":"pass","Package":"example.com/mixed/name","Elapsed":0.1}

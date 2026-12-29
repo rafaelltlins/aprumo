@@ -170,3 +170,38 @@ func TestParseLanguageErrors(t *testing.T) {
 		})
 	}
 }
+
+// Spec: 004/FR-017
+func TestParseJavaScriptFiles(t *testing.T) {
+	for _, c := range []struct {
+		src  string
+		want []string
+	}{
+		{"tests:\n  go:\n    projects: []\n", nil},
+		{"tests:\n  javascript: {}\n", nil},
+		{"tests:\n  javascript:\n    files: []\n", []string{}},
+		{"tests:\n  javascript:\n    files:\n      - \"web/**/*.mjs\"\n      - a.ts\n", []string{"web/**/*.mjs", "a.ts"}},
+	} {
+		got, err := Parse("aprumo.yml", []byte(c.src))
+		if err != nil {
+			t.Errorf("%q: %v", c.src, err)
+		} else if !reflect.DeepEqual(got.JavaScriptFiles, c.want) { // nil and empty differ
+			t.Errorf("%q: files = %#v, want %#v", c.src, got.JavaScriptFiles, c.want)
+		} else if got.DotnetProjects != nil {
+			t.Errorf("%q changes .NET: %+v", c.src, got)
+		}
+	}
+	for src, want := range map[string]string{
+		"tests:\n  javascript:\n    projects: []\n":   `aprumo.yml:3: unknown key "projects"`,
+		"tests:\n  typescript:\n    files: []\n":      `aprumo.yml:2: unknown key "typescript"`,
+		"tests:\n  javascript:\n    files: a.js\n":    "aprumo.yml:3: wrong type: expected a list, got a string",
+		"tests:\n  javascript: []\n":                  "aprumo.yml:2: wrong type: expected a mapping, got a list",
+		"tests:\n  javascript:\n    files: [/a.js]\n": "aprumo.yml: tests.javascript.files: ",
+		"tests:\n  javascript:\n    files: ['[']\n":   "aprumo.yml: tests.javascript.files: ",
+	} {
+		_, err := Parse("aprumo.yml", []byte(src))
+		if err == nil || !strings.HasPrefix(err.Error(), want) || strings.HasSuffix(want, `"`) && err.Error() != want {
+			t.Errorf("%q: error = %v, want %s", src, err, want)
+		}
+	}
+}

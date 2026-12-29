@@ -1,0 +1,3 @@
+tests:
+  javascript:
+    files: ["checks/*.mjs"]

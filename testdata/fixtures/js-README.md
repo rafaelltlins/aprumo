@@ -79,6 +79,8 @@ Run in the fixture's folder, with the report renamed to the file listed.
 | `js-monorepo-excluded/TestResults/people.xml` | Vitest 5.1.2 | V in `packages/people`, with the report moved to the root |
 | `js-jest/TestResults/jest.xml` | Jest 30.5.2, jest-junit 17.0.0 | J |
 | `js-jest-default/TestResults/jest.xml` | Jest 30.5.2, jest-junit 17.0.0 | J |
+| `js-custom-files/TestResults/node.xml` | Node 22.24.0 | F with `"checks/*.mjs"` |
+| `mixed-three-languages/TestResults/node.xml` | Node 22.24.0 | F with `"web/*.test.mjs"` |
 
 `js-link-mismatch`, `js-runtime-title` and `js-link-on-group` have no report: their audits stop
 before reading results.

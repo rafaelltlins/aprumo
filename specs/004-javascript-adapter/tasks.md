@@ -179,16 +179,16 @@ exits 0 (quickstart.md scenario 20), and every earlier golden report is unchange
 
 ### Tests for User Story 5
 
-- [ ] T042 [P] [US5] [FR-017] Write failing configuration tests in internal/config/config_test.go: `tests.javascript.files` absent, a list and empty, invalid globs, and `tests.javascript.projects` as an unknown key (contracts/config.md)
-- [ ] T043 [P] [US5] [FR-017] Write failing tests in internal/javascript/source_test.go: globs replace the default names, other extensions ignored, no match is not an error, exclusion wins, empty list reads nothing
-- [ ] T044 [P] [US5] Create the fixtures mixed-three-languages (with js-off.yml) and js-custom-files in testdata/fixtures/ with real result files (quickstart.md scenarios 20, 21 and 25)
-- [ ] T045 [US5] [FR-016] [FR-017] [FR-018] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go, including a .NET and a Go fixture copied to `t.TempDir()` with an unlinked JavaScript front end and its report, whose findings must not change
+- [X] T042 [P] [US5] [FR-017] Write failing configuration tests in internal/config/config_test.go: `tests.javascript.files` absent, a list and empty, invalid globs, and `tests.javascript.projects` as an unknown key (contracts/config.md)
+- [X] T043 [P] [US5] [FR-017] Write failing tests in internal/javascript/source_test.go: globs replace the default names, other extensions ignored, no match is not an error, exclusion wins, empty list reads nothing
+- [X] T044 [P] [US5] Create the fixtures mixed-three-languages (with js-off.yml) and js-custom-files in testdata/fixtures/ with real result files (quickstart.md scenarios 20, 21 and 25)
+- [X] T045 [US5] [FR-016] [FR-017] [FR-018] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go, including a .NET and a Go fixture copied to `t.TempDir()` with an unlinked JavaScript front end and its report, whose findings must not change
 
 ### Implementation for User Story 5
 
-- [ ] T046 [US5] [FR-017] Parse and validate the key (data-model.md → Configuration.JavaScriptFiles; nil ≠ empty) in internal/config/config.go; make T042 pass
-- [ ] T047 [US5] [FR-017] Apply the globs (data-model.md → Source.Files) in internal/javascript/source.go; make T043 pass
-- [ ] T048 [US5] [FR-016] [FR-017] Pass the configured files to the adapter in cmd/aprumo/run.go; make T045 pass
+- [X] T046 [US5] [FR-017] Parse and validate the key (data-model.md → Configuration.JavaScriptFiles; nil ≠ empty) in internal/config/config.go; make T042 pass
+- [X] T047 [US5] [FR-017] Apply the globs (data-model.md → Source.Files) in internal/javascript/source.go; make T043 pass
+- [X] T048 [US5] [FR-016] [FR-017] Pass the configured files to the adapter in cmd/aprumo/run.go; make T045 pass
 
 **Checkpoint**: quickstart.md scenarios 20, 21 and 25 pass; `git diff --stat origin/main --
 testdata/golden` shows only new files

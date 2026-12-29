@@ -179,3 +179,28 @@ func TestSourceReportsTheFirstError(t *testing.T) {
 		t.Errorf("error = %v", err)
 	}
 }
+
+// Spec: 004/FR-017
+func TestSourceConfiguredFiles(t *testing.T) {
+	s := repo(t, map[string]string{
+		"web/a.mjs": linkedTest, "web/deep/b.ts": linkedTest, "web/c.vue": linkedTest, "web/skip/d.mjs": linkedTest,
+		"web/node_modules/e.mjs": linkedTest, "web/.old/f.mjs": linkedTest, "a.test.js": linkedTest, "__tests__/g.js": linkedTest,
+	})
+	s.Exclude, _ = core.NewExclusion([]string{"web/skip"})
+	s.Files = []string{"web/**", "nothing/*.js"}
+	want := []string{"web/a.mjs > [001/FR-001] a", "web/deep/b.ts > [001/FR-001] a"}
+	if got := names(t, s); !reflect.DeepEqual(got, want) {
+		t.Errorf("tests = %v, want %v", got, want)
+	}
+	// Repeated titles are also looked for in files that are not selected.
+	s.Files = []string{"web/a.mjs"}
+	expect(t, "repeated titles", match(t, s, entriesOf(t, nodeCase("[001/FR-001] a"), s.Root)))
+	s.Files = []string{"nothing/*.js"}
+	if got := names(t, s); got != nil {
+		t.Errorf("tests = %v, want none", got)
+	}
+	s.Files = []string{}
+	if got := names(t, s); got != nil || s.InputFiles() != nil {
+		t.Errorf("an empty list gives tests %v and reads %v", got, s.InputFiles())
+	}
+}
