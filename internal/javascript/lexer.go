@@ -51,13 +51,13 @@ type lexed struct {
 	comments []comment
 }
 
-// syntaxError is source the lexer cannot read.
-type syntaxError struct {
+// lineError is a problem on one line of a file.
+type lineError struct {
 	line int
 	msg  string
 }
 
-func (e *syntaxError) Error() string { return fmt.Sprintf("%d: %s", e.line, e.msg) }
+func (e *lineError) Error() string { return fmt.Sprintf("%d: %s", e.line, e.msg) }
 
 // frame is one open construct. The top of the stack decides how the next
 // characters are read.
@@ -143,7 +143,7 @@ func (l *lexer) pop() { l.stack = l.stack[:len(l.stack)-1] }
 
 func (l *lexer) fail(line int, msg string) {
 	if l.err == nil {
-		l.err = &syntaxError{line, msg}
+		l.err = &lineError{line, msg}
 	}
 }
 

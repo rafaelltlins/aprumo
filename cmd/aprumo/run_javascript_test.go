@@ -1,0 +1,56 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Spec: 004/FR-001
+// Spec: 004/FR-005
+// Spec: 004/FR-009
+func TestAuditJavaScriptNode(t *testing.T) {
+	tests := []struct {
+		fixture  string
+		wantExit int
+	}{
+		// Both link forms, nested groups, a loop, and titles with ( / , > quotes and accents.
+		{"js-node-clean", 0},
+		// FR-003 without test, a test linking 001/FR-099, a done task whose test failed.
+		{"js-node-drift", 1},
+		// A done task whose only test skipped itself.
+		{"js-skipped", 1},
+		// Three malformed links; prose and [EN/FR] are ignored.
+		{"js-malformed-link", 1},
+		// The link of a commented-out test does not move to the next one.
+		{"js-commented-out", 1},
+	}
+	for _, tc := range tests {
+		t.Run(tc.fixture, func(t *testing.T) { auditGolden(t, tc.fixture, tc.wantExit) })
+	}
+}
+
+// Spec: 004/FR-020
+func TestAuditJavaScriptLinkMismatch(t *testing.T) {
+	r := runArgs("audit", fixture("js-link-mismatch"))
+	wantFailure(t, r, "tests/name.test.mjs:6: the comment links to 001/FR-003 but the title links to 001/FR-004; make both equal or keep only one")
+}
+
+// Spec: 004/FR-009
+func TestAuditJavaScriptJSON(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "report.json")
+	if r := runArgs("audit", "--json", out, fixture("js-node-drift")); r.code != 1 {
+		t.Fatalf("%+v, want exit 1", r)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden(t, "js-node-drift.json", got)
+
+	// Test files, and other JavaScript files read to look for repeated titles, are audit inputs.
+	for _, in := range []string{"tests/name.test.mjs", "name.mjs"} {
+		r := runArgs("audit", "--json", filepath.Join(fixture("js-node-clean"), filepath.FromSlash(in)), fixture("js-node-clean"))
+		wantFailure(t, r, "is an audit input")
+	}
+}

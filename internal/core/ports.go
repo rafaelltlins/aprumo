@@ -16,7 +16,8 @@ type SpecSource interface {
 }
 
 // TestSource finds tests and their requirement links in an audited language.
-// The adapters are internal/dotnet and internal/golang; TestSources combines them.
+// The adapters are internal/dotnet, internal/golang and internal/javascript;
+// TestSources combines them.
 type TestSource interface {
 	Tests() ([]Test, error)
 }

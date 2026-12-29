@@ -1,0 +1,450 @@
+package javascript
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+	"unicode/utf16"
+	"unicode/utf8"
+
+	"github.com/rafaelltlins/aprumo/internal/core"
+)
+
+// The names of contracts/conventions.md, J3.
+var (
+	testNames  = map[string]bool{"test": true, "it": true, "xit": true, "xtest": true, "fit": true}
+	groupNames = map[string]bool{"describe": true, "suite": true, "xdescribe": true, "fdescribe": true}
+
+	// modifiers may follow a test or group name, as in "test.skip"; true means
+	// that the modifier takes its own arguments, as in "test.each(...)".
+	modifiers = map[string]bool{
+		"skip": false, "only": false, "todo": false, "concurrent": false, "sequential": false, "shuffle": false,
+		"fails": false, "failing": false, "expectFailure": false,
+		"each": true, "for": true, "skipIf": true, "runIf": true,
+	}
+
+	// disabledCallRe matches the text of a "//" comment that is a commented-out
+	// call: "test(", "it.only(", "await test(".
+	disabledCallRe = regexp.MustCompile(`^\s*(?:await\s+)?(?:test|it|xit|xtest|fit|describe|suite|xdescribe|fdescribe)(?:\.[A-Za-z]|\()`)
+
+	// placeholderRe matches what .each and .for replace in a title.
+	placeholderRe = regexp.MustCompile("%[sdifjoOcp#$%]|\\$[\\p{L}_#]")
+)
+
+// titleSeparator joins group titles and a title.
+const titleSeparator = " > "
+
+// maxTitles limits the size of all joined titles of one file. Real files stay
+// far below it; without it, long group titles around many tests could exhaust
+// the memory.
+const maxTitles = 64 << 20
+
+type callKind uint8
+
+const (
+	kindTest callKind = iota
+	kindGroup
+	kindSubtest // created inside a test's body
+)
+
+// call is one test, group or subtest call of a file.
+type call struct {
+	kind callKind
+	line int // line of the called name
+	// titles is the group titles and the call's own title, joined with " > ".
+	// It is only meaningful when fixed is true.
+	titles string
+	fixed  bool // every title of the path is fixed text
+	links  []core.Link
+
+	at      int // index of the token with the called name
+	comment []declared
+	title   []declared
+}
+
+// scanner finds the calls of one file in its tokens.
+type scanner struct {
+	rel  string
+	toks []token
+	// pair gives, for each opening bracket or template head, the index of its
+	// end; and for a "<", of the ">" that may close it as type arguments.
+	pair   []int
+	calls  []*call
+	titles int // bytes of joined titles so far
+}
+
+// scan returns the test, group and subtest calls of a file, in source order.
+// rel is the file's repository-relative path and ext its extension.
+func scan(rel, src, ext string) ([]*call, error) {
+	lx, err := lex(src, ext)
+	if err != nil {
+		return nil, err
+	}
+	s := &scanner{rel: rel, toks: lx.toks, pair: pairs(lx.toks)}
+	if err := s.findCalls(); err != nil {
+		return nil, err
+	}
+	s.attachComments(lx.comments)
+	for _, c := range s.calls {
+		if c.kind != kindTest {
+			continue
+		}
+		var mismatch string
+		if c.links, mismatch = joinForms(c.comment, c.title); mismatch != "" {
+			return nil, &lineError{c.line, mismatch}
+		}
+	}
+	return s.calls, nil
+}
+
+// pairs matches brackets, templates and type arguments. The lexer has already
+// checked that brackets are balanced.
+func pairs(toks []token) []int {
+	pair := make([]int, len(toks))
+	type open struct {
+		at     int
+		angles int // how many "<" were waiting when it was opened
+	}
+	var stack []open
+	var angles []int
+	for i, t := range toks {
+		pair[i] = -1
+		switch {
+		case t.kind == tokTemplateHead, t.is("("), t.is("["), t.is("{"), t.is("${"):
+			stack = append(stack, open{i, len(angles)})
+		case t.kind == tokTemplateTail, t.is(")"), t.is("]"), t.is("}"), t.is("$}"):
+			top := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			pair[top.at] = i
+			angles = angles[:top.angles] // a "<" inside brackets ends with them
+		case t.is("<"):
+			angles = append(angles, i)
+		case t.is(">"):
+			base := 0
+			if len(stack) > 0 {
+				base = stack[len(stack)-1].angles
+			}
+			if len(angles) > base {
+				pair[angles[len(angles)-1]] = i
+				angles = angles[:len(angles)-1]
+			}
+		}
+	}
+	return pair
+}
+
+// is reports whether token i exists and is the given operator or bracket.
+func (s *scanner) is(i int, p string) bool { return i >= 0 && i < len(s.toks) && s.toks[i].is(p) }
+
+// findCalls records every call, with its titles joined to those around it.
+func (s *scanner) findCalls() error {
+	type around struct {
+		end int
+		c   *call
+	}
+	var open []around // the calls whose arguments hold token i
+	for i := 0; i < len(s.toks); i++ {
+		for len(open) > 0 && open[len(open)-1].end <= i {
+			open = open[:len(open)-1]
+		}
+		var parent *call
+		if len(open) > 0 {
+			parent = open[len(open)-1].c
+		}
+		inTest := parent != nil && parent.kind != kindGroup
+		kind, args, table, ok := s.callAt(i, inTest)
+		if !ok {
+			continue
+		}
+		c := &call{kind: kind, line: s.toks[i].line, at: i}
+		if inTest {
+			c.kind = kindSubtest
+		}
+		title, fixed := s.titleAt(args+1, s.pair[args])
+		if table && placeholderRe.MatchString(title) {
+			fixed = false
+		}
+		if fixed {
+			c.title = titleLinks(title, core.Location{Path: s.rel, Line: s.toks[args+1].line})
+		}
+		c.fixed = fixed && (parent == nil || parent.fixed)
+		if c.fixed {
+			c.titles = title
+			if parent != nil {
+				c.titles = parent.titles + titleSeparator + title
+			}
+			if s.titles += len(c.titles); s.titles > maxTitles {
+				return &lineError{c.line, "the titles of this file are too long"}
+			}
+		}
+		s.calls = append(s.calls, c)
+		open = append(open, around{s.pair[args], c})
+		i = args // go on inside the arguments
+	}
+	return nil
+}
+
+// callAt recognizes a call whose name is token i. args is the index of the "("
+// before the title; table is true when .each or .for repeats the call.
+func (s *scanner) callAt(i int, inTest bool) (kind callKind, args int, table, ok bool) {
+	t := s.toks[i]
+	if t.kind != tokIdent {
+		return 0, 0, false, false
+	}
+	if s.is(i-1, ".") || s.is(i-1, "?.") {
+		// "t.test('name', fn)" makes a subtest; "/re/.test(x)" does not.
+		if !inTest || t.text != "test" || i < 2 || s.toks[i-2].kind != tokIdent || !s.is(i+1, "(") || !s.hasTwoArguments(i+1) {
+			return 0, 0, false, false
+		}
+		return kindSubtest, i + 1, false, true
+	}
+	switch {
+	case testNames[t.text]:
+		kind = kindTest
+	case groupNames[t.text]:
+		kind = kindGroup
+	default:
+		return 0, 0, false, false
+	}
+	if i > 0 && s.toks[i-1].kind == tokIdent && (s.toks[i-1].text == "function" || s.toks[i-1].text == "new") {
+		return 0, 0, false, false
+	}
+
+	j := i + 1
+	for s.is(j, ".") && j+1 < len(s.toks) && s.toks[j+1].kind == tokIdent {
+		name := s.toks[j+1].text
+		withArgs, known := modifiers[name]
+		if !known {
+			return 0, 0, false, false
+		}
+		j += 2
+		if !withArgs {
+			continue
+		}
+		table = table || name == "each" || name == "for"
+		j = s.afterTypeArguments(j)
+		switch {
+		case s.is(j, "("), j < len(s.toks) && s.toks[j].kind == tokTemplateHead:
+			j = s.pair[j] + 1
+		case j < len(s.toks) && s.toks[j].kind == tokTemplate:
+			j++
+		default:
+			return 0, 0, false, false
+		}
+	}
+	j = s.afterTypeArguments(j)
+	if !s.is(j, "(") {
+		return 0, 0, false, false
+	}
+	// "test() {" on one line defines a method or function.
+	if end := s.pair[j]; s.is(end+1, "{") && s.toks[end+1].line == s.toks[end].line {
+		return 0, 0, false, false
+	}
+	return kind, j, table, true
+}
+
+func (s *scanner) afterTypeArguments(i int) int {
+	if s.is(i, "<") && s.pair[i] >= 0 {
+		return s.pair[i] + 1
+	}
+	return i
+}
+
+// hasTwoArguments reports whether the call with its "(" at i starts with a
+// piece of text followed by another argument.
+func (s *scanner) hasTwoArguments(i int) bool {
+	j := i + 1
+	switch s.toks[j].kind {
+	case tokTemplateHead:
+		j = s.pair[j]
+	case tokString, tokTemplate:
+	default:
+		return false
+	}
+	return s.is(j+1, ",") || s.is(j+1, "+")
+}
+
+// titleAt reads the first argument, between tokens i and end. ok is false when
+// it is not fixed text: strings and plain templates, joined with "+".
+func (s *scanner) titleAt(i, end int) (title string, ok bool) {
+	var b strings.Builder
+	for ; i < end; i += 2 {
+		switch t := s.toks[i]; t.kind {
+		case tokString, tokTemplate:
+			decode(&b, t.text, t.kind == tokTemplate)
+		default:
+			return b.String(), false
+		}
+		if i+1 == end || s.is(i+1, ",") {
+			return b.String(), true
+		}
+		if !s.is(i+1, "+") {
+			break
+		}
+	}
+	return b.String(), false
+}
+
+// decode writes the value of a string's or template's source text to b.
+func decode(b *strings.Builder, raw string, template bool) {
+	if template {
+		raw = strings.ReplaceAll(raw, "\r\n", "\n")
+	}
+	for {
+		i := strings.IndexByte(raw, '\\')
+		if i < 0 || i+1 == len(raw) {
+			b.WriteString(raw)
+			return
+		}
+		b.WriteString(raw[:i])
+		raw = raw[i+1:]
+		r, n := utf8.DecodeRuneInString(raw)
+		switch r {
+		case 'n':
+			b.WriteByte('\n')
+		case 't':
+			b.WriteByte('\t')
+		case 'r':
+			b.WriteByte('\r')
+		case 'b':
+			b.WriteByte('\b')
+		case 'f':
+			b.WriteByte('\f')
+		case 'v':
+			b.WriteByte('\v')
+		case '0':
+			b.WriteByte(0)
+		case '\n', 0x2028, 0x2029: // a line continuation adds nothing
+		case '\r':
+			if strings.HasPrefix(raw, "\r\n") {
+				n = 2
+			}
+		case 'x', 'u':
+			v, size, ok := escape(raw)
+			if !ok {
+				b.WriteRune(r)
+				break
+			}
+			n = size
+			// Characters above U+FFFF may be written as two \u escapes.
+			if utf16.IsSurrogate(v) && strings.HasPrefix(raw[n:], `\u`) {
+				if low, size, ok := escape(raw[n+1:]); ok && utf16.DecodeRune(v, low) != utf8.RuneError {
+					v = utf16.DecodeRune(v, low)
+					n += 1 + size
+				}
+			}
+			b.WriteRune(v)
+		default:
+			b.WriteString(raw[:n])
+		}
+		raw = raw[n:]
+	}
+}
+
+// escape reads "xHH", "uHHHH" or "u{H...}" at the start of s.
+func escape(s string) (v rune, size int, ok bool) {
+	digits := ""
+	switch {
+	case strings.HasPrefix(s, "u{"):
+		e := strings.IndexByte(s, '}')
+		if e < 0 || e > 10 {
+			return 0, 0, false
+		}
+		digits, size = s[2:e], e+1
+	case s[0] == 'x' && len(s) >= 3:
+		digits, size = s[1:3], 3
+	case s[0] == 'u' && len(s) >= 5:
+		digits, size = s[1:5], 5
+	default:
+		return 0, 0, false
+	}
+	n, err := strconv.ParseUint(digits, 16, 32)
+	return rune(n), size, err == nil && n <= utf8.MaxRune
+}
+
+// block is a run of "//" comments on consecutive lines, alone on their lines.
+type block struct {
+	last  int // line of the last comment
+	links []declared
+}
+
+// attachComments gives the links of each comment block to the call in the
+// statement that starts on the next line.
+func (s *scanner) attachComments(comments []comment) {
+	var blocks []block
+	starts := map[int]bool{} // lines right below a comment block
+	for i := 0; i < len(comments); i++ {
+		if !comments[i].own {
+			continue
+		}
+		b := block{last: comments[i].line}
+		for ; ; i++ {
+			c := comments[i]
+			b.last = c.line
+			if disabledCallRe.MatchString(c.text) {
+				b.links = nil // they belong to the disabled call
+			} else if d, ok := commentLink(c.text, core.Location{Path: s.rel, Line: c.line}); ok {
+				b.links = append(b.links, d)
+			}
+			if i+1 == len(comments) || !comments[i+1].own || comments[i+1].line != c.line+1 {
+				break
+			}
+		}
+		blocks = append(blocks, b)
+		starts[b.last+1] = true
+	}
+
+	callAt := map[int]*call{}
+	for _, c := range s.calls {
+		callAt[c.at] = c
+	}
+	next := 0
+	for _, b := range blocks {
+		for next < len(s.toks) && s.toks[next].line <= b.last {
+			next++
+		}
+		if len(b.links) == 0 || next == len(s.toks) || s.toks[next].line != b.last+1 {
+			continue
+		}
+		if c := s.callInStatement(next, callAt, starts); c != nil {
+			c.comment = b.links
+		}
+	}
+}
+
+// callInStatement returns the first call of the statement that starts at token
+// i, not looking inside brackets; nil if there is none.
+func (s *scanner) callInStatement(i int, callAt map[int]*call, starts map[int]bool) *call {
+	for k := i; k < len(s.toks); k++ {
+		t := s.toks[k]
+		if k > i && s.startsStatement(k) || k > i && t.line != s.toks[k-1].line && starts[t.line] {
+			return nil
+		}
+		if c := callAt[k]; c != nil {
+			return c
+		}
+		switch {
+		case t.is(";"), t.is(")"), t.is("]"), t.is("}"), t.is("$}"):
+			return nil
+		case t.kind == tokTemplateHead, t.is("("), t.is("["), t.is("{"):
+			k = s.pair[k]
+		}
+	}
+	return nil
+}
+
+// continues lists the names that go on with an expression on the next line.
+var continues = map[string]bool{"in": true, "instanceof": true, "of": true, "as": true, "satisfies": true}
+
+// startsStatement reports whether token k > 0 begins a statement without a ";"
+// before it: after a block, or on a new line after a complete expression.
+func (s *scanner) startsStatement(k int) bool {
+	prev, t := s.toks[k-1], s.toks[k]
+	if prev.is("}") && !prev.operand {
+		return true
+	}
+	if !prev.operand || prev.line == t.line {
+		return false
+	}
+	return t.is("{") || t.kind != tokPunct && !continues[t.text]
+}

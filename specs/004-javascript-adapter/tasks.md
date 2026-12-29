@@ -41,9 +41,11 @@ it). `J…` means a section of [contracts/conventions.md](contracts/conventions.
 
 **Purpose**: a green CI from the first commit, and real reports to build against
 
+> `run_javascript_test.go` cannot be called `run_js_test.go`: Go would build it only for `GOOS=js`.
+
 - [X] T001 Create the package doc of the new adapter in internal/javascript/doc.go (one paragraph, as the existing doc.go files)
 - [X] T002 Create internal/javascript/pending_test.go with one skipped test per requirement FR-001 to FR-020, each linked with its `// Spec: 004/FR-NNN` line and calling `t.Skip("spec 004: not implemented")`; confirm the self-audit reports no findings (R12). A later task that adds a real linked test for a requirement deletes its placeholder
-- [X] T003  Ask the maintainer once for all the downloads this feature needs, to a scratch folder outside the repository: Node 20, 22, 24 and 26, TypeScript 5, Vitest 3, 4 and 5, and Jest 29 and 30 with jest-junit 16 and 17. Then run invented tests with every Node version and confirm in the real JUnit output: the `file` attribute from Node 24 on, its value for TypeScript compiled with source maps and `--enable-source-maps`, the escaping of quotes and line breaks, and the entry of a test marked `expectFailure`. Run the same invented tests with every Vitest and Jest version too, and save one report per version in internal/javascript/testdata/reports/ for the matcher tests. Record the results in specs/004-javascript-adapter/research.md (R7, R8); if a fact is wrong, stop and correct spec.md and the contract first
+- [X] T003 Ask the maintainer once for all the downloads this feature needs, to a scratch folder outside the repository: Node 20, 22, 24 and 26, TypeScript 5, Vitest 3, 4 and 5, and Jest 29 and 30 with jest-junit 16 and 17. Then run invented tests with every Node version and confirm in the real JUnit output: the `file` attribute from Node 24 on, its value for TypeScript compiled with source maps and `--enable-source-maps`, the escaping of quotes and line breaks, and the entry of a test marked `expectFailure`. Run the same invented tests with every Vitest and Jest version too, and save one report per version in internal/javascript/testdata/reports/ for the matcher tests. Record the results in specs/004-javascript-adapter/research.md (R7, R8); if a fact is wrong, stop and correct spec.md and the contract first
 - [X] T004 Create testdata/fixtures/js-README.md: per result file, here and in internal/javascript/testdata/reports/, the runner, its exact version and the command; how machine paths are replaced with `/repo/...`; the rule that result files are never edited by hand to pass a test (R12; RO-005)
 
 **Checkpoint**: CI is green with 20 placeholders; the Node facts of the spec are confirmed by real
@@ -77,21 +79,21 @@ and exits 1 (quickstart.md scenario 2).
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] [FR-002] [FR-003] [FR-004] [FR-008] Write failing scanner tests in internal/javascript/scanner_test.go: every test and group name and variant of J3, calls that are not tests (`x.test(...)`, `test.before`, method definitions), type arguments, `await`, nested groups, subtests, tests in loops and helper functions, decoded titles, comment blocks (blank line, other lines, block comments), several links, and a commented-out test that must not pass its link on
-- [ ] T012 [P] [US1] [FR-005] [FR-020] Write failing tests in internal/javascript/links_test.go: a table of every value given as an example in FR-005 and J1 (link, malformed, ignored; letter case; spaces in brackets), and equal, different and partly malformed sets in both forms with the error text's file, line and values, including a form that is wrong only in letter case
-- [ ] T013 [P] [US1] [FR-001] [FR-008] Write failing source tests in internal/javascript/source_test.go: the eight extensions, default names and `__tests__`, exact case, folders never searched, exclusion, identities and their display, merged identities, sorted output, `InputFiles`
-- [ ] T014 [P] [US1] [FR-009] [FR-010] [FR-011] [FR-012] [FR-013] Write failing matcher tests in internal/javascript/match_test.go for the Node reports in internal/javascript/testdata/reports/: with and without `file`, whole titles with `(`, `/`, `,`, ` > `, quotes and line breaks from each Node version, repeated titles in test files and in other files, absolute path of the repository, a parent hidden by its subtests, failed, skipped and repeated results
-- [ ] T015 [P] [US1] Create the fixtures js-node-clean, js-node-drift, js-skipped, js-link-mismatch, js-malformed-link and js-commented-out in testdata/fixtures/ with result files from real Node runs, listed in js-README.md (quickstart.md scenarios 1–5 and 18)
-- [ ] T016 [US1] [FR-001] [FR-005] [FR-009] [FR-020] Write failing end-to-end tests with golden reports (text, and JSON for js-node-drift) in cmd/aprumo/run_js_test.go and testdata/golden/
+- [X] T011 [P] [US1] [FR-002] [FR-003] [FR-004] [FR-008] Write failing scanner tests in internal/javascript/scanner_test.go: every test and group name and variant of J3, calls that are not tests (`x.test(...)`, `test.before`, method definitions), type arguments, `await`, nested groups, subtests, tests in loops and helper functions, decoded titles, comment blocks (blank line, other lines, block comments), several links, and a commented-out test that must not pass its link on
+- [X] T012 [P] [US1] [FR-005] [FR-020] Write failing tests in internal/javascript/links_test.go: a table of every value given as an example in FR-005 and J1 (link, malformed, ignored; letter case; spaces in brackets), and equal, different and partly malformed sets in both forms with the error text's file, line and values, including a form that is wrong only in letter case
+- [X] T013 [P] [US1] [FR-001] [FR-008] Write failing source tests in internal/javascript/source_test.go: the eight extensions, default names and `__tests__`, exact case, folders never searched, exclusion, identities and their display, merged identities, sorted output, `InputFiles`
+- [X] T014 [P] [US1] [FR-009] [FR-010] [FR-011] [FR-012] [FR-013] Write failing matcher tests in internal/javascript/match_test.go for the Node reports in internal/javascript/testdata/reports/: with and without `file`, whole titles with `(`, `/`, `,`, ` > `, quotes and line breaks from each Node version, repeated titles in test files and in other files, absolute path of the repository, a parent hidden by its subtests, failed, skipped and repeated results
+- [X] T015 [P] [US1] Create the fixtures js-node-clean, js-node-drift, js-skipped, js-link-mismatch, js-malformed-link and js-commented-out in testdata/fixtures/ with result files from real Node runs, listed in js-README.md (quickstart.md scenarios 1–5 and 18)
+- [X] T016 [US1] [FR-001] [FR-005] [FR-009] [FR-020] Write failing end-to-end tests with golden reports (text, and JSON for js-node-drift) in cmd/aprumo/run_javascript_test.go and testdata/golden/
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] [FR-003] [FR-004] [FR-005] Implement link reading, values close to a link and link text in internal/javascript/links.go with the patterns of J1; make the table of T012 pass
-- [ ] T018 [US1] [FR-002] [FR-003] [FR-004] [FR-008] [FR-020] Implement the scanner (data-model.md → Scanned call.kind, Scanned call.path, Scanned call.line, Scanned call.comment links, Scanned call.title links) in internal/javascript/scanner.go; make T011 and T012 pass
-- [ ] T019 [US1] [FR-001] [FR-008] Implement the source and its index of all tests (data-model.md → Source.Root, Source.Files with `nil` only, Source.Exclude, Test.Name) in internal/javascript/source.go; make T013 pass
-- [ ] T020 [US1] [FR-009] [FR-010] [FR-011] [FR-012] [FR-013] Implement the matcher for Node reports in internal/javascript/match.go: runner recognition, title comparison (R7), file by absolute path, titles alone with the lazily read other files (R8), hidden parents (R10); make T014 pass
-- [ ] T021 [US1] [FR-001] [FR-009] Wire the adapter as test source and matcher, and its input files, in cmd/aprumo/run.go; make T016 pass
-- [ ] T022 [US1] Delete the placeholders of the requirements now covered from internal/javascript/pending_test.go, and run the self-audit
+- [X] T017 [US1] [FR-003] [FR-004] [FR-005] Implement link reading, values close to a link and link text in internal/javascript/links.go with the patterns of J1; make the table of T012 pass
+- [X] T018 [US1] [FR-002] [FR-003] [FR-004] [FR-008] [FR-020] Implement the scanner (data-model.md → Scanned call.kind, Scanned call.path, Scanned call.line, Scanned call.comment links, Scanned call.title links) in internal/javascript/scanner.go; make T011 and T012 pass
+- [X] T019 [US1] [FR-001] [FR-008] Implement the source and its index of all tests (data-model.md → Source.Root, Source.Files with `nil` only, Source.Exclude, Test.Name) in internal/javascript/source.go; make T013 pass
+- [X] T020 [US1] [FR-009] [FR-010] [FR-011] [FR-012] [FR-013] Implement the matcher for Node reports in internal/javascript/match.go: runner recognition, title comparison (R7), file by absolute path, titles alone with the lazily read other files (R8), hidden parents (R10); make T014 pass
+- [X] T021 [US1] [FR-001] [FR-009] Wire the adapter as test source and matcher, and its input files, in cmd/aprumo/run.go; make T016 pass
+- [X] T022 [US1] Delete the placeholders of the requirements now covered from internal/javascript/pending_test.go, and run the self-audit
 
 **Checkpoint**: quickstart.md scenarios 1–5 and 18 pass; all earlier fixtures give the same reports
 
@@ -108,7 +110,7 @@ and exits 1 (quickstart.md scenario 2).
 
 - [ ] T023 [P] [US2] [FR-015] Write failing tests in internal/javascript/source_test.go: a file that cannot be parsed is skipped without link text and an error with it (each kind of link text of J2), unlinked run-time titles, prose `// Spec:` comments, Flow syntax without links
 - [ ] T024 [P] [US2] Create the fixture testdata/fixtures/js-adoption: 150 invented unlinked tests in varied styles, one file that is not valid code, one prose `// Spec:` comment, failing old results, and one new feature with a passing linked test (quickstart.md scenario 6; SC-002)
-- [ ] T025 [US2] [FR-015] [FR-018] Write the failing end-to-end test with its golden report in cmd/aprumo/run_js_test.go
+- [ ] T025 [US2] [FR-015] [FR-018] Write the failing end-to-end test with its golden report in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 2
 
@@ -132,7 +134,7 @@ js-repeated-title-other-file, js-hidden-parent and js-no-result report the done 
 - [ ] T028 [P] [US3] [FR-011] [FR-013] [FR-014] Write failing matcher tests in internal/javascript/match_test.go: relative and foreign absolute paths that mean one or several files, excluded and unselected files as candidates, titles deciding between readable candidates, an exact path that is not preferred, a drive letter in another case, and each reason of J6 except the Jest and marked-test ones, including the shared sentence when no report has JavaScript results
 - [ ] T029 [P] [US3] [FR-014] [FR-018] Write failing rule tests in internal/rules/unproven_task_test.go: reasons in test order, equal reasons printed once, requirements that also have tests without reasons, no language name in the rule's own text, and a byte-identical message without unused results
 - [ ] T030 [P] [US3] Create the fixtures js-runtime-title, js-repeated-title, js-repeated-title-files, js-link-on-group, js-hidden-parent, js-compiled (with and without source maps), js-repeated-title-other-file and js-no-result in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 7–11, 17, 22 and 23). Add an exception for the `dist/` folder of js-compiled to .gitignore, as for the existing `bin/` fixtures, and confirm with `git status` that its files are listed
-- [ ] T031 [US3] [FR-006] [FR-007] [FR-011] [FR-013] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_js_test.go
+- [ ] T031 [US3] [FR-006] [FR-007] [FR-011] [FR-013] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 3
 
@@ -157,7 +159,7 @@ scenarios 12 and 13).
 - [ ] T036 [P] [US4] [FR-009] [FR-010] Write failing matcher tests in internal/javascript/match_test.go for the Vitest and Jest reports in internal/javascript/testdata/reports/: recognition, relative paths with `/` and `\`, top-level tests with an empty class name, default Jest settings (a linked test recognized by its titles joined with spaces), unknown reports
 - [ ] T037 [US4] [FR-012] [FR-014] Write failing tests in internal/javascript/scanner_test.go and internal/javascript/match_test.go for tests marked to-do or expected to fail (every modifier and option of J5, `false`, a condition, a mark on a group, with and without a result) and for tests that passed in one run and were skipped in another
 - [ ] T038 [P] [US4] Create the fixtures js-vitest (TypeScript), js-jest, js-jest-default, js-partly-skipped, js-expected-failure, and js-monorepo and js-monorepo-excluded with Vitest reports, in testdata/fixtures/ with result files from real runs, listed in js-README.md (quickstart.md scenarios 12–16, 19 and 24)
-- [ ] T039 [US4] [FR-009] [FR-011] [FR-012] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_js_test.go
+- [ ] T039 [US4] [FR-009] [FR-011] [FR-012] [FR-014] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go
 
 ### Implementation for User Story 4
 
@@ -180,7 +182,7 @@ exits 0 (quickstart.md scenario 20), and every earlier golden report is unchange
 - [ ] T042 [P] [US5] [FR-017] Write failing configuration tests in internal/config/config_test.go: `tests.javascript.files` absent, a list and empty, invalid globs, and `tests.javascript.projects` as an unknown key (contracts/config.md)
 - [ ] T043 [P] [US5] [FR-017] Write failing tests in internal/javascript/source_test.go: globs replace the default names, other extensions ignored, no match is not an error, exclusion wins, empty list reads nothing
 - [ ] T044 [P] [US5] Create the fixtures mixed-three-languages (with js-off.yml) and js-custom-files in testdata/fixtures/ with real result files (quickstart.md scenarios 20, 21 and 25)
-- [ ] T045 [US5] [FR-016] [FR-017] [FR-018] Write failing end-to-end tests with golden reports in cmd/aprumo/run_js_test.go, including a .NET and a Go fixture copied to `t.TempDir()` with an unlinked JavaScript front end and its report, whose findings must not change
+- [ ] T045 [US5] [FR-016] [FR-017] [FR-018] Write failing end-to-end tests with golden reports in cmd/aprumo/run_javascript_test.go, including a .NET and a Go fixture copied to `t.TempDir()` with an unlinked JavaScript front end and its report, whose findings must not change
 
 ### Implementation for User Story 5
 
@@ -232,7 +234,7 @@ Setup → Foundational → US1 (P1, MVP) → US2 (P1) → US3 (P1) → US4 (P2) 
 ```
 
 The stories run in sequence because they share internal/javascript/source.go, match.go and
-cmd/aprumo/run_js_test.go. Each stays testable on its own through its fixtures.
+cmd/aprumo/run_javascript_test.go. Each stays testable on its own through its fixtures.
 
 ### Within Each Phase
 

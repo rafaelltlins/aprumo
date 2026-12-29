@@ -52,3 +52,22 @@ npx jest -c default.config.js
 
 The runs end with a failure on purpose: the sources have a failing test. In Node before 24.24 the
 test marked `expectFailure` may also fail, because those versions do not know the option.
+
+## Fixtures (`testdata/fixtures/`)
+
+Run in the fixture's folder, with the report renamed to the file listed.
+
+| File | Runner | Command |
+|---|---|---|
+| `js-node-clean/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-node-drift/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-skipped/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-malformed-link/TestResults/node.xml` | Node 22.24.0 | F |
+| `js-commented-out/TestResults/node.xml` | Node 22.24.0 | F |
+
+`js-link-mismatch` has no report: its audit stops before reading results.
+
+```sh
+# F
+node --test --test-reporter=junit --test-reporter-destination=TestResults/node.xml "tests/**/*.test.mjs"
+```
