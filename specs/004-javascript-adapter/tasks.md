@@ -199,16 +199,16 @@ testdata/golden` shows only new files
 
 **Purpose**: guarantees that span stories, documents, the trial and the pull request
 
-- [ ] T049 [P] [FR-019] Add mixed-three-languages and js-node-drift to cmd/aprumo/determinism_test.go (10 identical runs; SC-007) and cmd/aprumo/readonly_test.go
-- [ ] T050 [P] [FR-015] Write `TestJavaScriptAuditWithinBudget` (50 features, 1,000 requirements, 5,000 tests, about 10 MB of source, under 5 s; SC-006) and a 10 MB worst-case file read or refused in under 5 s, both skipped with `-short`, in internal/javascript/perf_test.go
-- [ ] T051 [P] Compare the finished scanner with the TypeScript parser on public projects, as in R2, outside the repository; turn every difference into an invented case in internal/javascript/scanner_test.go and record the numbers in specs/004-javascript-adapter/research.md
-- [ ] T052 [P] Update README.md and README.pt-BR.md in the same commit with everything RO-003 lists: both link forms, the commands of each runner, Jest settings, configuration, default file names, unsupported cases, first steps in an existing project, CI step and both pre-push hooks, compiled TypeScript, unique titles with Node before 24.11.1, tests that skip themselves, prose and lone numbers after `Spec:`
-- [ ] T053 [P] Update docs/roadmap.md and docs/roadmap.pt-BR.md in the same commit: JavaScript/TypeScript next, the first real use is an existing JavaScript project (not named), Refinei later, and the note about the future "unlinked test" rule (RO-001)
-- [ ] T054 [P] Mark T037 as done, with the publication date 2026-12-15, in specs/003-release-distribution/tasks.md (RO-002)
-- [ ] T055 [P] Add a one-line note pointing to this feature's contracts at the top of config.md and conventions.md in specs/002-go-adapter-self-audit/contracts/
-- [ ] T056 Add the `Added` and `Breaking` entries of RO-004 under Unreleased in CHANGELOG.md, with the way to turn the language off
-- [ ] T057 Delete internal/javascript/pending_test.go once it is empty; run `gofmt -l .`, `go vet ./...`, `go test ./...` and the self-audit; build the six platforms with `CGO_ENABLED=0`
-- [ ] T058 Run every scenario of specs/004-javascript-adapter/quickstart.md with the built binary, and those of specs 001 and 002, and fill in its "Validation results" section
+- [X] T049 [P] [FR-019] Add mixed-three-languages and js-node-drift to cmd/aprumo/determinism_test.go (10 identical runs; SC-007) and cmd/aprumo/readonly_test.go
+- [X] T050 [P] [FR-015] Write `TestJavaScriptAuditWithinBudget` (50 features, 1,000 requirements, 5,000 tests, about 10 MB of source, under 5 s; SC-006) and a 10 MB worst-case file read or refused in under 5 s, both skipped with `-short`, in internal/javascript/perf_test.go
+- [X] T051 [P] Compare the finished scanner with the TypeScript parser on public projects, as in R2, outside the repository; turn every difference into an invented case in internal/javascript/scanner_test.go and record the numbers in specs/004-javascript-adapter/research.md
+- [X] T052 [P] Update README.md and README.pt-BR.md in the same commit with everything RO-003 lists: both link forms, the commands of each runner, Jest settings, configuration, default file names, unsupported cases, first steps in an existing project, CI step and both pre-push hooks, compiled TypeScript, unique titles with Node before 24.11.1, tests that skip themselves, prose and lone numbers after `Spec:`
+- [X] T053 [P] Update docs/roadmap.md and docs/roadmap.pt-BR.md in the same commit: JavaScript/TypeScript next, the first real use is an existing JavaScript project (not named), Refinei later, and the note about the future "unlinked test" rule (RO-001)
+- [X] T054 [P] Mark T037 as done, with the publication date 2026-12-15, in specs/003-release-distribution/tasks.md (RO-002)
+- [X] T055 [P] Add a one-line note pointing to this feature's contracts at the top of config.md and conventions.md in specs/002-go-adapter-self-audit/contracts/
+- [X] T056 Add the `Added` and `Breaking` entries of RO-004 under Unreleased in CHANGELOG.md, with the way to turn the language off
+- [X] T057 Delete internal/javascript/pending_test.go once it is empty; run `gofmt -l .`, `go vet ./...`, `go test ./...` and the self-audit; build the six platforms with `CGO_ENABLED=0`
+- [X] T058 Run every scenario of specs/004-javascript-adapter/quickstart.md with the built binary, and those of specs 001 and 002, and fill in its "Validation results" section
 - [ ] T059 With the maintainer, run the trial on the first real project (quickstart.md "Real project"; RO-006): linked test passing and made to fail, no finding about old tests, time to the first passing audit (SC-005). The maintainer makes any change to that project. Record the outcome, without its code, in specs/004-javascript-adapter/quickstart.md
 - [ ] T060 Open the pull request to `main`, stating the one case that can change existing findings (R11), and confirm CI is green. Before the merge, move the Unreleased entries of CHANGELOG.md to a `## [0.2.0]` section with the merge day, in this same pull request. The maintainer merges and decides when to push the tag
 

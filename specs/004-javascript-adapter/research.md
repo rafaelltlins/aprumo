@@ -32,6 +32,10 @@ hold unless a decision below replaces them. Facts about runners and libraries we
   false. The 8 misses had two causes, `test.each<T>(...)` and a call followed by a bare block; with
   both fixed, it found **9,917 of 9,917, with nothing false, in 965 files**. With a warm file
   cache, about 10 MB took 0.6 s in total.
+- **Finished scanner** (2026-12-29): compared again with TypeScript 5 by kind, line and decoded title,
+  on 827 files of the four public projects: **9,758 of 9,758 calls, with nothing false** (2 more files
+  are not valid for TypeScript itself). The first real project gave 152 of 152 in 138 files. There
+  was no difference to turn into a new unit test.
 - **Alternatives considered**:
 
 | Option | Why not |

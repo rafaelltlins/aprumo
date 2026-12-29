@@ -90,4 +90,26 @@ project's code into this repository.
 
 ## Validation results
 
-Filled in by the last phase of `tasks.md`.
+Run on 2026-12-29 (T058) with `bin/aprumo.exe` built from branch `004-javascript-adapter`, on Windows
+11 with Go 1.27.4. `gofmt -l .` was empty, and `go vet ./...` and `go test ./...` passed. The six
+platforms built with `CGO_ENABLED=0`.
+
+| # | Exit | Report (last line or stderr) | Result |
+|---|---|---|---|
+| 1, 6, 9, 15, 20, 25 | 0 | `Result: no findings` | Pass |
+| 2, 12, 13 | 1 | 3 findings, one per rule | Pass |
+| 3, 8, 11, 14, 16, 19, 22, 23, 24 | 1 | 1 finding: the done task, with the reason except in 3 | Pass |
+| 4 | 2 | `tests/name.test.mjs:6: the comment links to 001/FR-003 but the title links to 001/FR-004; …` | Pass |
+| 5 | 1 | 3 orphan tests | Pass |
+| 7 | 2 | `tests/name.test.mjs:8: a linked test needs a fixed title; …` | Pass |
+| 10 | 2 | `tests/name.test.mjs:3: "// Spec:" is on describe, which is not a test; …` | Pass |
+| 17 | 1, 0 | 2 findings that name the `dist/…` file; with source maps, no findings | Pass |
+| 18 | 1 | 1 requirement without a test | Pass |
+| 21 | 1 | 2 findings, both about `001/FR-003` | Pass |
+
+- **Specs 001 and 002**: their 15 and 14 scenarios gave the same exit codes as before. Pass.
+- **Nothing changes for .NET and Go**: no earlier file in `testdata/golden` changed. Pass.
+- **Determinism**: 10 runs on `mixed-three-languages` gave 1 distinct report. Pass.
+- **Speed**: 5,000 tests in about 10 MB of source were audited in about 0.7 s; the slowest of 21
+  hostile files of 10 MB took about 2 s (budget 5 s). Pass.
+- **Real project (T059)**: pending; its owner runs it.

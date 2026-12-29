@@ -166,7 +166,7 @@ copy matches
 - [X] T034 [P] Ask the maintainer to add a repository rule protecting `v*` tags from being moved or deleted (spec Assumptions; recommended by the policy) — done 2026-12-15: tag ruleset "Protect release tags (v*)", active, refs/tags/v*, rules deletion + update + non_fast_forward, no bypass, creation allowed
 - [X] T035 [P] Fix the plan.md summary, which still says local builds report `dev` (now the `-dev` scheme of FR-005), the plan.md structure comment for release.yml (the publishing job rebuilds, compares checksums, then creates the draft), and the data-model.md Version rule about "latest" (RO-024: the highest stable version not yanked, not RO-009)
 - [X] T036 [P] Mark the distribution item in docs/roadmap.md and docs/roadmap.pt-BR.md as done in spec 003, effective with the first stable release
-- [ ] T037 Run the full quickstart.md once more on the final branch state and open the pull request to `main`; before merging, set the `## [0.1.0]` date to the merge day in this PR; after the merge, the maintainer pushes `v0.1.0` from `main`
+- [X] T037 Run the full quickstart.md once more on the final branch state and open the pull request to `main`; before merging, set the `## [0.1.0]` date to the merge day in this PR; after the merge, the maintainer pushes `v0.1.0` from `main` (v0.1.0 published on 2026-12-15)
 
 ---
 
