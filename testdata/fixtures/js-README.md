@@ -1,0 +1,54 @@
+# JavaScript and TypeScript result files
+
+Every JUnit file used to test the JavaScript adapter comes from a real run of the runner (spec 004,
+RO-005). Two places have them:
+
+- `testdata/fixtures/js-*` and the JavaScript part of `testdata/fixtures/mixed-*`: sample
+  repositories, listed here as they are added.
+- `internal/javascript/testdata/reports/`: one report per supported runner version, all from the
+  invented tests in its `source/` folder.
+
+## Rules
+
+- Never edit a result file by hand to make a test pass. Change the tests, run them again and replace
+  the whole file.
+- Only these replacements are made, by a script, right after the run:
+  - the folder where the tests ran becomes `/repo`, with `/` as the separator of that path;
+  - the machine name in `hostname` becomes `machine`;
+  - line ends become LF.
+- Relative paths stay as the runner wrote them, so the Jest reports, made on Windows, have `\`.
+- The tests are invented. Never copy a test, a title or a report from another project.
+
+## Runner reports (`internal/javascript/testdata/reports/`)
+
+All were made on Windows on 2026-12-29. Run the commands in the matching folder of `source/`, with
+the runner installed next to it.
+
+| File | Runner | Command |
+|---|---|---|
+| `node-20.20.2.xml` | Node 20.20.2 | N |
+| `node-22.24.0.xml` | Node 22.24.0 | N |
+| `node-24.11.1.xml` | Node 24.11.1, the first 24 that names the file | N |
+| `node-24.24.0.xml` | Node 24.24.0 | N |
+| `node-26.15.1.xml` | Node 26.15.1 | N |
+| `vitest-3.2.7.xml` | Vitest 3.2.7 | V |
+| `vitest-4.1.12.xml` | Vitest 4.1.12 | V |
+| `vitest-5.1.2.xml` | Vitest 5.1.2 | V |
+| `jest-29.7.0.xml` | Jest 29.7.0, jest-junit 16.0.0 | J |
+| `jest-30.5.2.xml` | Jest 30.5.2, jest-junit 17.0.0 | J |
+| `jest-29.7.0-default.xml` | Jest 29.7.0, jest-junit 16.0.0, default settings | D |
+| `jest-30.5.2-default.xml` | Jest 30.5.2, jest-junit 17.0.0, default settings | D |
+
+```sh
+# N
+node --test --test-reporter=junit --test-reporter-destination=node.xml tests/orders.test.mjs tests/other.test.mjs
+# V
+npx vitest run --reporter=junit --outputFile=TestResults/vitest.xml
+# J
+npx jest -c jest.config.js
+# D
+npx jest -c default.config.js
+```
+
+The runs end with a failure on purpose: the sources have a failing test. In Node before 24.24 the
+test marked `expectFailure` may also fail, because those versions do not know the option.

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="10" failures="1" errors="0" time="2.01">
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-29T04:30:06" time="1.425" tests="1">
+    <testcase classname="" name="same title" time="0.015" file="src\other.test.js">
+    </testcase>
+  </testsuite>
+  <testsuite name="orders" errors="0" failures="1" skipped="1" timestamp="2026-12-29T04:30:06" time="1.462" tests="9">
+    <testcase classname="orders &gt; totals (net/gross)" name="adds, then rounds" time="0.015" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="orders &gt; totals (net/gross)" name="a &gt; b keeps order" time="0" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="orders" name="accepts &quot;quoted&quot; &amp; &apos;single&apos; &lt;names&gt;" time="0" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="orders" name="line one
+line two" time="0.001" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="orders" name="fails on purpose" time="0.002" file="src\orders.test.js">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 2
+Received: 1
+    at Object.toBe (/repo/src/orders.test.js:8:44)
+    at Promise.then.completed (/repo/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/repo/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/repo/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/repo/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/repo/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/repo/node_modules/jest-circus/build/run.js:121:9)
+    at run (/repo/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/repo/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/repo/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/repo/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/repo/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/repo/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
+    </testcase>
+    <testcase classname="orders" name="skipped" time="0" file="src\orders.test.js">
+      <skipped/>
+    </testcase>
+    <testcase classname="orders" name="to do" time="0" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="orders" name="expected to fail" time="0" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="" name="preço válido" time="0" file="src\orders.test.js">
+    </testcase>
+    <testcase classname="" name="same title" time="0.001" file="src\orders.test.js">
+    </testcase>
+  </testsuite>
+</testsuites>
