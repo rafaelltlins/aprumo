@@ -21,7 +21,7 @@ não protege contra uma versão comprometida, porque o `SHA256SUMS` é publicado
 arquivos.
 
 As versões cobrem Windows, Linux e macOS em amd64 (x86-64) e arm64. Em outros sistemas,
-[compile a partir do código-fonte](#compilar-a-partir-do-código-fonte). Fixe uma versão (`0.1.0`
+[compile a partir do código-fonte](#compilar-a-partir-do-código-fonte). Fixe uma versão (`0.2.0`
 abaixo) e use a mesma em todas as máquinas e no CI; a
 [política de versões](docs/versioning.pt-BR.md) diz o que uma versão nova pode mudar.
 
@@ -30,7 +30,7 @@ abaixo) e use a mesma em todas as máquinas e no CI; a
 **Linux / macOS** (`sh`; ajuste `os` e `arch`; não precisa de administrador):
 
 ```sh
-version=0.1.0; os=linux; arch=amd64            # os: linux | darwin; arch: amd64 | arm64
+version=0.2.0; os=linux; arch=amd64            # os: linux | darwin; arch: amd64 | arm64
 sum="sha256sum"                                # macOS: sum="shasum -a 256"
 base=https://github.com/rafaelltlins/aprumo/releases/download/v$version
 dir="$HOME/.local/bin"; mkdir -p "$dir"; cd "$(mktemp -d)"
@@ -50,7 +50,7 @@ use `dir=/usr/local/bin` e `sudo mv`.
 **Windows** (PowerShell 5.1 ou 7; instala para o usuário atual):
 
 ```powershell
-$version = '0.1.0'; $arch = 'amd64'            # amd64 | arm64
+$version = '0.2.0'; $arch = 'amd64'            # amd64 | arm64
 $base = "https://github.com/rafaelltlins/aprumo/releases/download/v$version"
 $file = "aprumo-windows-$arch.exe"
 $dir = "$env:LOCALAPPDATA\Programs\aprumo"; New-Item -ItemType Directory -Force $dir | Out-Null
@@ -97,7 +97,7 @@ outra vez, abra uma issue. As mensagens dentro dos comandos ficam em inglês.
   mão, mas uma versão nova pode trazer novos apontamentos; para uso real, fixe uma.
 - **Ferramentas**: `sha256sum` do GNU coreutils 8.25 ou mais recente, `shasum` do macOS 12 ou
   mais recente, PowerShell 5.1 ou 7.
-- **Com Go** (opcional): `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.1.0`. Os
+- **Com Go** (opcional): `go install github.com/rafaelltlins/aprumo/cmd/aprumo@v0.2.0`. Os
   executáveis baixados são o caminho suportado.
 
 ### No CI (GitHub Actions)
@@ -108,7 +108,7 @@ ferramentas que os runners já têm, sem Action de terceiros. Para mudar de vers
 
 ```yaml
 env:
-  APRUMO_VERSION: 0.1.0
+  APRUMO_VERSION: 0.2.0
 
 steps:
   - name: Install Aprumo (unsupported runner)
@@ -250,7 +250,7 @@ go build -o bin/aprumo ./cmd/aprumo         # Linux e macOS
 Executáveis para todas as plataformas, como o processo de release os gera:
 
 ```powershell
-pwsh scripts/build.ps1 -Version 0.1.0       # ou: scripts/build.sh 0.1.0
+pwsh scripts/build.ps1 -Version 0.2.0       # ou: scripts/build.sh 0.2.0
 ```
 
 ## Usar
@@ -262,7 +262,7 @@ aprumo help
 ```
 
 ```text
-Aprumo 0.1.0 — Spec Kit 1.5.0 (detected: 1.5.0)
+Aprumo 0.2.0 — Spec Kit 1.5.0 (detected: 1.5.0)
 
 requirement-without-test (1)
   specs/001-sample/spec.md:9  001/FR-003  Requirement 001/FR-003 has no linked test.

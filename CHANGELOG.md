@@ -10,6 +10,8 @@ Aprumo's addition: each entry there says what breaks and gives the migration ste
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Breaking
 
 - JavaScript and TypeScript test files are now audited. A repository whose test files (named
